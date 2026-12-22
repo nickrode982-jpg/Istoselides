@@ -5,6 +5,7 @@
 import '../../js/doc.js';
 import { DAY, PRODUCTS, TRIAL, bearer, hash, isSlug, json, open, read, same, today, update, word } from '../lib.mjs';
 import { tell } from '../mail.mjs';
+import { settle } from './pay.mjs';
 
 const { clean, web } = globalThis.DOC;
 export const key = (rec, req) => !!rec && !!bearer(req) && same(hash(bearer(req)), rec.key);
@@ -52,7 +53,9 @@ const shown = async (store, slug, rec) => {
 
 export default async (req, context, store = open()) => {
   if (req.method === 'GET') {
-    const s = new URL(req.url).searchParams.get('s'), rec = isSlug(s) && await store.get('page/' + s, { type: 'json' });
+    const s = new URL(req.url).searchParams.get('s'); let rec = isSlug(s) && await store.get('page/' + s, { type: 'json' });
+    // whoever paid and closed the tab before coming back is noticed here; if Stripe does not answer, the page is shown as it was
+    if (rec?.cs) rec = await settle(store, s, rec).catch(() => rec);
     if (!rec) return json({ error: 'not found' }, 404);
     if (bearer(req)) return key(rec, req) ? json({ doc: rec.doc, until: rec.until, paid: !!rec.paid, live: live(rec), by: rec.by, views: (await store.get('views/' + s, { type: 'json' })) || {} }) : json({ error: 'wrong key' }, 401);
     if (!live(rec)) return json({ error: 'ended', name: rec.doc.n, t: rec.doc.t }, 410);

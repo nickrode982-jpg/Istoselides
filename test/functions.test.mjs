@@ -99,6 +99,10 @@ test('one card payment counts once', async t => {
   status = 'complete'; paid = 'paid';
   const [x, y] = await Promise.all([1, 2].map(() => ask(pay, s, 'POST', { slug: a.slug, done: true }, a.key))); assert.ok(x.paid && y.paid);
   const rec = await s.get('page/' + a.slug); assert.equal(rec.pays.length, 1); assert.equal(rec.until.slice(0, 4), String(new Date().getUTCFullYear() + 1)); assert.equal(rec.cs, undefined);
+  // paid, but the tab was closed before coming back: the next visitor's request notices it, even after the trial has ended
+  const b = await ask(page, s, 'POST', { doc: menu }); status = 'open'; paid = 'unpaid'; await ask(pay, s, 'POST', { slug: b.slug }, b.key);
+  await s.setJSON('page/' + b.slug, { ...(await s.get('page/' + b.slug)), until: today(Date.now() - DAY) }); status = 'complete'; paid = 'paid';
+  const seen = await ask(page, s, 'GET', null, null, '?s=' + b.slug); assert.equal(seen.status, 200); assert.equal(seen.mark, false);
   delete process.env.STRIPE_KEY;
 });
 test('messages and counts', async () => {
