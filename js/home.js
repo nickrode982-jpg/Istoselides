@@ -44,20 +44,21 @@ if(calm)$('nights').classList.add('off');else new IntersectionObserver(([e],o)=>
 const K={vila:['alismari/img/hero.jpg','Η βίλα  Παροχές  Κρατήσεις','Όλο το σπίτι δικό σας, με πισίνα','Δείτε ημερομηνίες',/βιλ|vil/],
  domatia:['elati/img/summer.jpg','Δωμάτια  Τιμές  Χάρτης','Ένα δωμάτιο με το ηλιοβασίλεμα μέσα','Βρείτε δωμάτιο',/δωματ|ενοικ|room|studio|στουντ/],
  xenonas:['elati/img/chalet.jpg','Ο ξενώνας  Δωμάτια  Γύρω μας','Ξύλο, τζάκι και η λίμνη μπροστά σας','Κλείστε διαμονή',/ξενων|πανσιον|hotel|ξενοδ|σαλε|chalet/],
+ taverna:['../img/p/taverna.jpg','Κατάλογος  Το μαγαζί  Ώρες','Ψάρι και μαγειρευτά, κάθε μέρα','Δείτε τον κατάλογο',/ταβερν|εστιατ|ψησταρ|μεζεδ|ουζερ|taver|restaurant/],
  kafe:['dentro/img/pagkos.jpg','Κατάλογος  Το μαγαζί  Ώρες','Καφές από τις 7 το πρωί','Παραγγείλτε',/καφε|cafe|coffee|μπαρ/],
  fournos:['dentro/img/krouasan.jpg','Ψωμιά  Γλυκά  Ώρες','Το πρώτο ταψί βγαίνει στις 7','Δείτε τι έχει σήμερα',/φουρν|αρτο|ψωμ|bak|ζαχαρ/]};
 const biz=$('biz'),site=$('site'),hero=$('top'),big=$('big'),pen=document.createElement('canvas').getContext('2d');let kind='vila',yours=false,chose=false;
 const {plain}=DOC,web=s=>DOC.web(s)||'to-onoma-sas';
 // the largest size at which the name fills its place, on one line or two
-function fit(){const t=(biz.value.trim()||'Το όνομά σας').replace(/\s+/g,' '),y=getComputedStyle(big),box=site.querySelector('.pg'),w=box.clientWidth-52,h=box.clientHeight*(w<400?.33:.40);pen.font=`${y.fontWeight} 100px ${y.fontFamily}`;
+function fit(){const t=(biz.value.trim()||'Το όνομά σας').replace(/\s+/g,' '),y=getComputedStyle(big),box=site.querySelector('.pg'),w=(box.clientWidth-52)*(kind==='taverna'?.55:1),h=box.clientHeight*(w<400?.33:.40);pen.font=`${y.fontWeight} 100px ${y.fontFamily}`;
  const wide=s=>pen.measureText(s).width/100,size=l=>Math.min(w/Math.max(...l.map(wide)),h/(l.length*1.02),230);let best=[t];const q=t.split(' ');for(let i=1;i<q.length;i++){const l=[q.slice(0,i).join(' '),q.slice(i).join(' ')];if(size(l)>size(best)*1.12)best=l}
  big.style.fontSize=Math.max(20,size(best)*.97)+'px';big.textContent=best.join('\n');$('logo').textContent=t;$('url').textContent=`www.${web(t)}.gr`;site.setAttribute('aria-label',`Παράδειγμα ιστοσελίδας για: ${t}`)}
 function show(k){kind=k;const [src,menu,tag,b]=K[k];hero.dataset.k=site.dataset.k=k;let im=site.querySelector(`img[data-k=${k}]`);if(!im){im=new Image;im.alt='';im.dataset.k=k;im.src='deigmata/'+src;site.querySelector('.pg').prepend(im)}
  const on=()=>{if(kind===k)site.querySelectorAll('img').forEach(i=>i.classList.toggle('on',i===im))};im.complete?on():im.onload=on;$('menu').textContent=menu.replaceAll('  ','\u2003');$('tag').textContent=tag;$('sb').textContent=b;document.querySelectorAll('#kinds button').forEach(x=>{const is=x.dataset.k===k;x.setAttribute('aria-pressed',is);if(is)$('kinds').scrollTo({left:x.offsetLeft-$('kinds').offsetLeft-60,behavior:calm?'auto':'smooth'})});fit()}
 const guess=()=>{const p=plain(biz.value),k=Object.keys(K).find(k=>K[k][4].test(p));if(k&&k!==kind&&!chose)show(k);else fit()};
-const DEMO=[['vila','Βίλα Μελτέμι'],['kafe','Καφέ Ο Πλάτανος'],['domatia','Δωμάτια Ανατολή'],['fournos','Φούρνος Το Σιτάρι'],['xenonas','Ξενώνας Βελανιδιά']];let turn=0,timer,inView=true;
+const DEMO=[['vila','Βίλα Μελτέμι'],['taverna','Ταβέρνα Το Κύμα'],['kafe','Καφέ Ο Πλάτανος'],['domatia','Δωμάτια Ανατολή'],['fournos','Φούρνος Το Σιτάρι'],['xenonas','Ξενώνας Βελανιδιά']];let turn=0,timer,inView=true;
 const later=(f,t)=>{clearTimeout(timer);timer=setTimeout(f,t)};
-function type(){if(yours||calm||!inView||document.hidden)return;const v=biz.value,n=DEMO[(turn+1)%5];if(v&&!n[1].startsWith(v)){biz.value=v.slice(0,-1);fit();return later(type,34)}
+function type(){if(yours||calm||!inView||document.hidden)return;const v=biz.value,n=DEMO[(turn+1)%DEMO.length];if(v&&!n[1].startsWith(v)){biz.value=v.slice(0,-1);fit();return later(type,34)}
  if(kind!==n[0])show(n[0]);if(v.length<n[1].length){biz.value=n[1].slice(0,v.length+1);fit();return later(type,85)}turn++;later(type,3200)}
 biz.onfocus=()=>{if(yours!==true){yours=true;clearTimeout(timer);biz.value='';fit()}};biz.oninput=()=>{guess();$('share').hidden=!typed()};biz.onkeydown=e=>{if(e.key==='Enter')biz.blur()};
 $('kinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;clearTimeout(timer);chose=true;if(yours!==true){yours='demo';biz.value=DEMO.find(d=>d[0]===b.dataset.k)[1]}show(b.dataset.k)};
@@ -65,14 +66,14 @@ const typed=()=>yours===true?biz.value.trim():'';
 // a link that opens this page with the name already on it: ?n=name&k=kind
 $('share').onclick=async()=>{const url=`${SITE.base}?${new URLSearchParams({n:typed(),k:kind})}`,b=$('share');if(navigator.share&&matchMedia('(pointer:coarse)').matches)return navigator.share({title:typed(),url}).catch(()=>{});if(await SITE.copy(url)){b.textContent='Ο σύνδεσμος αντιγράφηκε';setTimeout(()=>{b.textContent='Στείλτε το σε κάποιον'},2500)}};
 biz.addEventListener('blur',()=>{if(typed().length>2)SITE.hit('named')},{once:true});
-$('want').onclick=()=>{const n=typed();if(n)letter(`Ιστοσελίδα για: ${n}`,`Θα ήθελα ένα δείγμα για: ${n}.\n\nΒρίσκεται: \nΣύνδεσμος ή φωτογραφίες: `,`Το μήνυμα για «${n}» είναι έτοιμο. Πατήστε το email, ή πείτε το στο τηλέφωνο.`)};
-const q=new URLSearchParams(location.search),given=(q.get('n')||'').replace(/\s+/g,' ').trim().slice(0,30);
+$('want').onclick=()=>{const n=typed();if(n)letter(`Ιστοσελίδα για: ${n}`,`Θα ήθελα ένα δείγμα για: ${n}.\n\nΒρίσκεται: \nΣύνδεσμος ή φωτογραφίες: `,`Δείγμα για «${n}».`)};
+const q=new URLSearchParams(location.search),given=(q.get('n')||'').replace(/\s+/g,' ').trim().slice(0,45);
 if(given){yours=true;biz.value=given;$('share').hidden=false}
 show(Object.hasOwn(K,q.get('k'))?q.get('k'):given&&Object.keys(K).find(k=>K[k][4].test(plain(given)))||'vila');new ResizeObserver(fit).observe(site);document.fonts.ready.then(fit);later(type,3600);
 new IntersectionObserver(([e])=>{const was=inView;inView=e.isIntersecting;if(inView&&!was&&!yours)later(type,1200)}).observe(hero);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!yours)later(type,1200)});
 
 // a message ready to send, in the email link and in the form
-function letter(subject,body,note){const m='Καλησπέρα σας. '+body+(SITE.ref()?`\n(Από συνεργάτη: ${SITE.ref()})`:'');$('pick').hidden=false;$('pick').textContent=note;$('c-txt').value=m;$('c-biz').value=typed();if($('to'))$('to').href=`mailto:${ME.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(m)}`}
+function letter(subject,body,note){const m='Καλησπέρα σας. '+body+(SITE.ref()?`\n(Από συνεργάτη: ${SITE.ref()})`:'');$('pick').hidden=false;$('pick').textContent=`${note} ${$('f').hidden?'Το μήνυμα είναι έτοιμο: πατήστε το email, ή πείτε μου τα στο τηλέφωνο.':'Το μήνυμα είναι έτοιμο στη φόρμα. Γράψτε όνομα και τηλέφωνο και στείλτε το.'}`;$('c-txt').value=m;$('c-biz').value=typed();if($('to'))$('to').href=`mailto:${ME.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(m)}`}
 
 // choosing a package shows the extras and the sum; the button writes the message
 const packs=[...document.querySelectorAll('.bells button')],boxes=[...$('extra').querySelectorAll('input')];let pack;
@@ -81,7 +82,7 @@ const total=()=>{$('sumup').innerHTML='<b></b><span></span>';$('sumup').firstChi
 packs.forEach(b=>b.onclick=()=>{const first=!pack;pack=b;packs.forEach(o=>{o.classList.toggle('on',o===b);o.setAttribute('aria-pressed',o===b)});$('extra').hidden=$('total').hidden=false;$('extra').querySelectorAll('[data-shop]').forEach(l=>{l.hidden=!b.closest('.shopb')});total();if(first)SITE.hit('package');
   $('extra').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})});
 $('extra').onchange=total;
-$('go').onclick=()=>{const p=pack.dataset.p,x=picked();letter('Ιστοσελίδα: '+p,`Με ενδιαφέρει: ${p}.${x.length?`\nΜαζί με: ${x.map(b=>`${b.dataset.x} (${b.value} €)`).join(', ')}.`:''}\nΣύνολο: ${cost()}.\n\nΗ επιχείρησή μου λέγεται: ${typed()}\nΒρίσκεται: \nΣύνδεσμος ή φωτογραφίες: `,`Διαλέξατε: ${$('sumup').lastChild.textContent}, ${cost()}. Πείτε το στο τηλέφωνο ή πατήστε το email, το μήνυμα είναι έτοιμο.`);$('mail').scrollIntoView({behavior:calm?'auto':'smooth'})};
+$('go').onclick=()=>{const p=pack.dataset.p,x=picked();letter('Ιστοσελίδα: '+p,`Με ενδιαφέρει: ${p}.${x.length?`\nΜαζί με: ${x.map(b=>`${b.dataset.x} (${b.value} €)`).join(', ')}.`:''}\nΣύνολο: ${cost()}.\n\nΗ επιχείρησή μου λέγεται: ${typed()}\nΒρίσκεται: \nΣύνδεσμος ή φωτογραφίες: `,`Διαλέξατε: ${$('sumup').lastChild.textContent}, ${cost()}.`);($('f').hidden?$('mail'):$('f')).scrollIntoView({behavior:calm?'auto':'smooth'})};
 
 // our server, or formspree.io, takes the message and emails it
 $('f').onsubmit=async e=>{e.preventDefault();const need=[$('c-name'),$('c-to')],to=$('c-to').value.trim(),say=t=>$('msg').textContent=t;

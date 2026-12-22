@@ -1,0 +1,30 @@
+// The pasted menu, in the ways people really write one: npm test
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import '../js/doc.js';
+import '../js/dishes.js';
+const { parse, find } = globalThis.DISHES;
+// «Κατηγορία: Πιάτο 4.5 | Πιάτο 6kg (περιγραφή)»
+const flat = s => parse(s).map(g => `${g.n.el}: ${g.i.map(i => `${i.n.el} ${i.p}${i.kg ? 'kg' : ''}${i.d.el ? ` (${i.d.el})` : ''}`).join(' | ')}`);
+
+const CASES = [
+  ['plain, with sections', 'Ορεκτικά\nΤζατζίκι 4,50\nΣαγανάκι 6€\nΨάρια\nΓαύρος 8,50', ['Ορεκτικά: Τζατζίκι 4.5 | Σαγανάκι 6', 'Ψάρια: Γαύρος 8.5']],
+  ['dots, dashes and stars that touch', 'Πατάτες.....4,00\nΤυροκροκέτες-6€\nΣαγανάκι: 7€*\nΦέτα 6,-€\nΦάβα €5', ['Κατάλογος: Πατάτες 4 | Τυροκροκέτες 6 | Σαγανάκι 7 | Φέτα 6 | Φάβα 5']],
+  ['a description on the next line', 'Μαγειρευτά\n\nΜουσακάς 9,50€\nΜε φρέσκο κιμά\nΠαστίτσιο 9€\nμακαρόνια και κρέμα\n\nΤα δικά μας\nΚεφτέδες 8', ['Μαγειρευτά: Μουσακάς 9.5 (Με φρέσκο κιμά) | Παστίτσιο 9 (μακαρόνια και κρέμα)', 'Τα δικά μας: Κεφτέδες 8']],
+  ['two sizes in one line', 'Τζατζίκι μικρό 3€ / μεγάλο 5€\nΚρασί λευκό κιλό 10€ μισόκιλο 5€', ['Κατάλογος: Τζατζίκι (μικρό) 3 | Τζατζίκι (μεγάλο) 5 | Κρασί λευκό (κιλό) 10 | Κρασί λευκό (μισόκιλο) 5']],
+  ['two columns in one line', 'Μουσακάς 9,50€   Παστίτσιο 9,00€\nΦραπέ 2,50 / 3,00', ['Κατάλογος: Μουσακάς 9.5 | Παστίτσιο 9 | Φραπέ 2.5 (ή 3 €)']],
+  ['a price on its own line', 'Μαγειρευτά\nΣτιφάδο\n11€\nΓεμιστά\nμε ρύζι\n8,50', ['Μαγειρευτά: Στιφάδο 11 | Γεμιστά 8.5 (με ρύζι)']],
+  ['numbers in front', '1. Τζατζίκι 4\n2) Φάβα 5\n• Χόρτα 4,50', ['Κατάλογος: Τζατζίκι 4 | Φάβα 5 | Χόρτα 4.5']],
+  ['by the kilo and by the person', 'Παϊδάκια (ανά κιλό) 32€\nΛαβράκι 45€/κιλό\nΤσιπούρα 40 € (ΚΙΛΟ)\nΚουβέρ 1,00 € / άτομο', ['Κατάλογος: Παϊδάκια 32kg | Λαβράκι 45kg | Τσιπούρα 40kg | Κουβέρ 1 (το άτομο)']],
+  ['all in capitals', 'ΟΡΕΚΤΙΚΑ\nΤΖΑΤΖΙΚΙ 4\nΤΥΡΟΚΑΥΤΕΡΗ 5\nΠΙΠΕΡΙΕΣ ΦΛΩΡΙΝΗΣ 6\nΤΗΣ ΩΡΑΣ\nΜΠΡΙΖΟΛΑ ΧΟΙΡΙΝΗ 9', ['Ορεκτικά: Τζατζίκι 4 | Τυροκαυτερή 5 | Πιπεριές Φλωρίνης 6', 'Της ώρας: Μπριζόλα χοιρινή 9']],
+  ['numbers that are not prices', 'Πίτσα 4 τυριά 9€\nΜπύρα 500ml 4,50\nΑνοιχτά 12:00 με 00:00', ['Κατάλογος: Πίτσα 4 τυριά 9 | Μπύρα 500ml 4.5 (Ανοιχτά 12:00 με 00:00)']],
+  ['an empty line between all lines', 'Σαλάτες\n\nΧωριάτικη 8\n\nΝτάκος 7\n\nΨητά\n\nΜπιφτέκι 9', ['Σαλάτες: Χωριάτικη 8 | Ντάκος 7', 'Ψητά: Μπιφτέκι 9']],
+];
+for (const [name, text, want] of CASES) test('paste: ' + name, () => assert.deepEqual(flat(text), want));
+test('paste: sizes keep their translations', () => { const [a, b] = parse('Τζατζίκι μικρό 3€ μεγάλο 5€')[0].i; assert.match(a.n.en, /^Tzatziki.*\(small\)$/); assert.match(b.n.de, /\(groß\)$/); });
+test('a long line of anything is read quickly', () => { const t = Date.now(); for (const c of ['.', ' ', 'α ', '1 ', '1€ ', '- ']) parse(c.repeat(4000) + '!'); assert.ok(Date.now() - t < 2000, `${Date.now() - t} ms`); });
+test('a dish is never taken for another', () => {
+  const en = s => find(s)?.en ?? null;
+  assert.equal(en('Καλαμάρι'), 'Grilled squid'); assert.equal(en('Καλαμάκι'), 'Souvlaki skewer'); assert.equal(en('Τσίπουρο').startsWith('Tsipouro'), true); assert.equal(en('Τσιπούρα'), 'Sea bream'); assert.equal(en('Σαλάτα με μουσακά'), null);
+  for (const d of ['Κοτόπουλο σχάρας', 'Μπριζόλα', 'Μπιφτέκια', 'Λουκάνικο', 'Σνίτσελ', 'Αστακός', 'Γαρίδες', 'Σαρδέλες', 'Μαρίδες', 'Μακαρόνια', 'Μπύρα', 'Κουβέρ', 'Ντολμάδες', 'Σουτζουκάκια σμυρναίικα', 'Φάβα Σαντορίνης', 'Μουσακάς σπιτικός']) assert.ok(en(d), d);
+});

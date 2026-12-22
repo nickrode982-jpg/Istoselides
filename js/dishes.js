@@ -40,8 +40,10 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Σκορδαλιά|Garlic dip|Knoblauchcreme|Purée à l’ail
 Χούμους|Hummus|Hummus|Houmous
 Φάβα|Fava (yellow split pea purée)|Fava (Püree aus gelben Platterbsen)|Fava (purée de pois cassés jaunes)
+Φάβα Σαντορίνης|Santorini fava (yellow split pea purée)|Fava aus Santorin (Püree aus gelben Platterbsen)|Fava de Santorin (purée de pois cassés jaunes)
 Ντολμαδάκια|Stuffed vine leaves|Gefüllte Weinblätter|Feuilles de vigne farcies
 Ντολμαδάκια γιαλαντζί|Vine leaves stuffed with rice and herbs|Weinblätter mit Reis und Kräutern|Feuilles de vigne farcies au riz et aux herbes
+Ντολμάδες|Stuffed vine leaves|Gefüllte Weinblätter|Feuilles de vigne farcies
 Σαγανάκι|Saganaki (fried cheese)|Saganaki (gebratener Käse)|Saganaki (fromage poêlé)
 Φέτα|Feta cheese|Feta|Feta
 Φέτα ψητή|Baked feta|Gebackener Feta|Feta au four
@@ -60,11 +62,14 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Πατάτες φούρνου|Oven potatoes with lemon|Ofenkartoffeln mit Zitrone|Pommes de terre au four et citron
 Ελιές|Olives|Oliven|Olives
 Ψωμί|Bread|Brot|Pain
+Πίτα|Pita bread|Pitabrot|Pain pita
+Κουβέρ|Cover charge with bread|Gedeck mit Brot|Couvert avec pain
 Σκορδόψωμο|Garlic bread|Knoblauchbrot|Pain à l’ail
 Γίγαντες|Giant beans in tomato sauce|Riesenbohnen in Tomatensauce|Haricots géants à la tomate
 Απάκι|Apaki (smoked pork from Crete)|Apaki (geräuchertes Schweinefleisch aus Kreta)|Apaki (porc fumé de Crète)
 Στάκα|Staka (warm creamy butter from Crete)|Staka (warme Rahmbutter aus Kreta)|Staka (crème de beurre chaude de Crète)
-Λουκάνικο χωριάτικο|Village sausage|Bauernwurst|Saucisse paysanne
+Λουκάνικο χωριάτικο|Country-style sausage|Bauernwurst|Saucisse paysanne
+Λουκάνικο|Grilled sausage|Gegrillte Wurst|Saucisse grillée
 Ποικιλία|Mixed platter|Gemischte Platte|Assortiment
 Ποικιλία τυριών|Cheese platter|Käseplatte|Plateau de fromages
 Μπουγιουρντί|Bougiourdi (hot baked feta with tomato and peppers)|Bougiourdi (scharf gebackener Feta mit Tomate und Paprika)|Bougiourdi (feta au four, tomate et piment)
@@ -73,7 +78,8 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Ντάκος|Dakos (barley rusk with tomato and soft cheese)|Dakos (Gerstenzwieback mit Tomate und Weichkäse)|Dakos (biscotte d’orge, tomate et fromage frais)
 Σαλάτα εποχής|Seasonal salad|Salat der Saison|Salade de saison
 Πράσινη σαλάτα|Green salad|Grüner Salat|Salade verte
-Μαρούλι|Lettuce with spring onion and dill|Kopfsalat mit Frühlingszwiebeln und Dill|Laitue, oignon frais et aneth
+Σαλάτα ρόκα|Rocket salad|Rucolasalat|Salade de roquette
+Μαρούλι|Lettuce with spring onion and dill|Römersalat mit Frühlingszwiebeln und Dill|Laitue romaine, oignon frais et aneth
 Λάχανο καρότο|Cabbage and carrot salad|Kraut-Karotten-Salat|Salade de chou et carotte
 Ντομάτα αγγούρι|Tomato and cucumber salad|Tomaten-Gurken-Salat|Salade tomate et concombre
 Παντζάρια|Beetroot salad|Rote-Bete-Salat|Salade de betterave
@@ -104,6 +110,7 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Λαχανοντολμάδες|Cabbage rolls with egg and lemon sauce|Kohlrouladen mit Ei-Zitronen-Sauce|Feuilles de chou farcies, sauce œuf-citron
 Γιουβαρλάκια|Meatballs in egg and lemon sauce|Fleischbällchen in Ei-Zitronen-Sauce|Boulettes de viande, sauce œuf-citron
 Σουτζουκάκια|Spiced meatballs in tomato sauce|Gewürzte Hackröllchen in Tomatensauce|Boulettes épicées à la sauce tomate
+Σουτζουκάκια σμυρναίικα|Smyrna-style spiced meatballs in tomato sauce|Gewürzte Hackröllchen nach Smyrna-Art in Tomatensauce|Boulettes épicées à la façon de Smyrne, sauce tomate
 Στιφάδο|Stifado (meat stew with small onions)|Stifado (Schmorfleisch mit kleinen Zwiebeln)|Stifado (ragoût de viande aux petits oignons)
 Κουνέλι στιφάδο|Rabbit stew with small onions|Kaninchen mit kleinen Zwiebeln geschmort|Lapin mijoté aux petits oignons
 Μοσχάρι κοκκινιστό|Beef in tomato sauce|Rindfleisch in Tomatensauce|Bœuf à la sauce tomate
@@ -116,7 +123,7 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Αρνάκι φούρνου|Roast lamb|Lamm aus dem Ofen|Agneau rôti
 Αρνί κλέφτικο|Kleftiko (lamb slow-baked in paper)|Kleftiko (Lamm, im Papier langsam gegart)|Kleftiko (agneau cuit lentement en papillote)
 Κατσικάκι φούρνου|Roast kid goat|Zicklein aus dem Ofen|Chevreau rôti
-Αρνάκι φρικασέ|Lamb fricassee with greens|Lammfrikassee mit Gemüse|Fricassée d’agneau aux herbes
+Αρνάκι φρικασέ|Lamb fricassee with greens|Lammfrikassee mit Gemüse|Fricassée d’agneau, laitue et sauce œuf-citron
 Χοιρινό με σέλινο|Pork with celery|Schweinefleisch mit Sellerie|Porc au céleri
 Χοιρινό πρασοσέλινο|Pork with leek and celery|Schweinefleisch mit Lauch und Sellerie|Porc aux poireaux et au céleri
 Τηγανιά|Tigania (pan-fried pork with lemon)|Tigania (Schweinefleisch aus der Pfanne mit Zitrone)|Tigania (porc sauté au citron)
@@ -129,6 +136,7 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Παϊδάκια|Lamb chops|Lammkoteletts|Côtelettes d’agneau
 Μπριζόλα χοιρινή|Pork chop|Schweinekotelett|Côte de porc
 Μπριζόλα μοσχαρίσια|Beef steak on the bone|Rinderkotelett|Côte de bœuf
+Μπριζόλα|Grilled chop|Gegrilltes Kotelett|Côte grillée
 Πανσέτα|Grilled pork belly|Gegrillter Schweinebauch|Poitrine de porc grillée
 Συκώτι|Grilled liver|Gegrillte Leber|Foie grillé
 Σουβλάκι χοιρινό|Pork souvlaki|Schweine-Souvlaki|Souvlaki de porc
@@ -140,19 +148,25 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Κεμπάπ|Kebab|Kebab|Kebab
 Σουτζούκι|Spicy beef sausage|Würzige Rinderwurst|Saucisse de bœuf épicée
 Φιλέτο κοτόπουλο|Chicken fillet|Hähnchenfilet|Filet de poulet
+Κοτόπουλο σχάρας|Grilled chicken|Gegrilltes Hähnchen|Poulet grillé
+Σνίτσελ|Schnitzel (breaded cutlet)|Schnitzel|Escalope panée
+Σνίτσελ κοτόπουλο|Chicken schnitzel|Hähnchenschnitzel|Escalope de poulet panée
+Μπέργκερ|Burger|Burger|Burger
 Ψαρονέφρι|Pork tenderloin|Schweinefilet|Filet mignon de porc
 Κοκορέτσι|Kokoretsi (lamb offal on the spit)|Kokoretsi (Lamminnereien vom Spieß)|Kokoretsi (abats d’agneau à la broche)
 Ποικιλία κρεατικών|Mixed grill|Gemischte Grillplatte|Assortiment de grillades
 #Ψάρια και θαλασσινά|Fish and seafood|Fisch und Meeresfrüchte|Poissons et fruits de mer
 Χταπόδι ψητό|Grilled octopus|Gegrillter Oktopus|Poulpe grillé
 Χταπόδι ξιδάτο|Octopus in vinegar|Oktopus in Essig|Poulpe au vinaigre
-Καλαμαράκια τηγανητά|Fried squid|Frittierte Tintenfische|Calamars frits
+Καλαμαράκια τηγανητά|Fried squid|Frittierte Calamari|Calamars frits
 Καλαμάρι ψητό|Grilled squid|Gegrillter Kalmar|Calamar grillé
 Καλαμάρι γεμιστό|Stuffed squid|Gefüllter Kalmar|Calamar farci
 Θράψαλο|Thrapsalo (Aegean flying squid)|Thrapsalo (Pfeilkalmar)|Thrapsalo (encornet)
 Σουπιές με μελάνι|Cuttlefish in its ink|Sepia in eigener Tinte|Seiche à l’encre
 Γαρίδες σαγανάκι|Prawns with tomato and feta|Garnelen mit Tomate und Feta|Crevettes à la tomate et à la feta
 Γαρίδες ψητές|Grilled prawns|Gegrillte Garnelen|Crevettes grillées
+Γαρίδες|Prawns|Garnelen|Crevettes
+Αστακός|Lobster|Hummer|Homard
 Γαριδομακαρονάδα|Spaghetti with prawns|Spaghetti mit Garnelen|Spaghetti aux crevettes
 Αστακομακαρονάδα|Spaghetti with lobster|Spaghetti mit Hummer|Spaghetti au homard
 Μύδια αχνιστά|Steamed mussels|Gedämpfte Miesmuscheln|Moules à la vapeur
@@ -160,6 +174,8 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Γαύρος τηγανητός|Fried anchovies|Frittierte Sardellen|Anchois frits
 Γαύρος μαρινάτος|Marinated anchovies|Marinierte Sardellen|Anchois marinés
 Σαρδέλες ψητές|Grilled sardines|Gegrillte Sardinen|Sardines grillées
+Σαρδέλες|Sardines|Sardinen|Sardines
+Μαρίδες|Fried picarel (small whole fish)|Frittierte Schnauzenbrassen (kleine ganze Fische)|Picarels frits (petits poissons entiers)
 Αθερίνα|Fried whitebait|Frittierte Ährenfische|Petite friture
 Μπακαλιάρος σκορδαλιά|Fried cod with garlic dip|Frittierter Kabeljau mit Knoblauchcreme|Morue frite et purée à l’ail
 Τσιπούρα|Sea bream|Goldbrasse (Dorade)|Daurade
@@ -182,6 +198,7 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Πρασόπιτα|Leek pie|Lauchpastete|Feuilleté aux poireaux
 Μακαρόνια με κιμά|Spaghetti with minced meat sauce|Spaghetti mit Hackfleischsauce|Spaghetti à la viande hachée
 Μακαρόνια ναπολιτέν|Spaghetti with tomato sauce|Spaghetti mit Tomatensauce|Spaghetti à la sauce tomate
+Μακαρόνια|Spaghetti|Spaghetti|Spaghetti
 Καρμπονάρα|Spaghetti carbonara|Spaghetti Carbonara|Spaghetti carbonara
 Κριθαρότο|Orzo pasta cooked like risotto|Reisnudeln nach Risotto-Art|Pâtes kritharaki façon risotto
 Χυλοπίτες|Hylopites (traditional egg pasta)|Hylopites (traditionelle Eiernudeln)|Hylopites (pâtes traditionnelles aux œufs)
@@ -221,6 +238,8 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Χυμός πορτοκάλι|Fresh orange juice|Frisch gepresster Orangensaft|Jus d’orange frais
 Κουλούρι|Koulouri (sesame bread ring)|Koulouri (Sesamkringel)|Koulouri (anneau de pain au sésame)
 Τοστ|Toasted sandwich|Toast|Croque
+Κλαμπ σάντουιτς|Club sandwich|Clubsandwich|Club sandwich
+Σάντουιτς|Sandwich|Sandwich|Sandwich
 Ομελέτα|Omelette|Omelett|Omelette
 Στραπατσάδα|Strapatsada (scrambled eggs with tomato)|Strapatsada (Rührei mit Tomate)|Strapatsada (œufs brouillés à la tomate)
 Αυγά μάτια|Fried eggs|Spiegeleier|Œufs au plat
@@ -231,7 +250,10 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 #Ποτά|Drinks|Getränke|Boissons
 Νερό|Water|Wasser|Eau
 Ανθρακούχο νερό|Sparkling water|Mineralwasser mit Kohlensäure|Eau gazeuse
+Αναψυκτικό|Soft drink|Erfrischungsgetränk|Boisson sans alcool
+Κόκα Κόλα|Coca-Cola|Coca-Cola|Coca-Cola
 Κρασί λευκό|White wine|Weißwein|Vin blanc
+Κρασί|Wine|Wein|Vin
 Κρασί κόκκινο|Red wine|Rotwein|Vin rouge
 Κρασί ροζέ|Rosé wine|Roséwein|Vin rosé
 Χύμα κρασί|House wine|Offener Wein|Vin de la maison
@@ -242,14 +264,16 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Ρακόμελο|Rakomelo (warm raki with honey)|Rakomelo (warmer Raki mit Honig)|Rakomelo (raki chaud au miel)
 Μαστίχα|Mastiha liqueur|Mastix-Likör|Liqueur de mastic
 Μπίρα βαρελίσια|Draught beer|Bier vom Fass|Bière pression
+Μπίρα|Beer|Bier|Bière
 Λεμονάδα|Lemonade|Zitronenlimonade|Limonade
 Πορτοκαλάδα|Orangeade|Orangenlimonade|Orangeade
 Σπιτική λεμονάδα|Home-made lemonade|Hausgemachte Limonade|Citronnade maison`;
 const groups = []; for (const l of LIST.split('\n')) { const [el, en, de, fr] = l.replace(/^#/, '').split('|'); l[0] === '#' ? groups.push({ el, en, de, fr, i: [] }) : groups.at(-1).i.push({ el, en, de, fr }); }
 // other names for the same thing
-const ALSO = { 'χωριατικη σαλατα': 'Χωριάτικη', 'ελληνικη σαλατα': 'Χωριάτικη', 'μαρουλοσαλατα': 'Μαρούλι', 'λαχανοσαλατα': 'Λάχανο καρότο', 'αγγουροντοματα': 'Ντομάτα αγγούρι', 'πατατες': 'Πατάτες τηγανητές', 'κολοκυθακια': 'Κολοκυθάκια τηγανητά', 'καλαμαρακια': 'Καλαμαράκια τηγανητά', 'γαυρος': 'Γαύρος τηγανητός', 'χταποδι': 'Χταπόδι ψητό', 'κεφτεδες': 'Κεφτεδάκια', 'σουβλακι': 'Καλαμάκι', 'φρεντο': 'Φρέντο εσπρέσο', 'μυδια': 'Μύδια αχνιστά', 'μακαροναδα γαριδες': 'Γαριδομακαρονάδα', 'τσιπουρο χωρις γλυκανισο': 'Τσίπουρο', 'πορτοκαλι χυμος': 'Χυμός πορτοκάλι', 'κυριως': 'Κυρίως πιάτα', 'επιδορπιο': 'Επιδόρπια' };
+const ALSO = { 'χωριατικη σαλατα': 'Χωριάτικη', 'ελληνικη σαλατα': 'Χωριάτικη', 'μαρουλοσαλατα': 'Μαρούλι', 'λαχανοσαλατα': 'Λάχανο καρότο', 'αγγουροντοματα': 'Ντομάτα αγγούρι', 'πατατες': 'Πατάτες τηγανητές', 'κολοκυθακια': 'Κολοκυθάκια τηγανητά', 'καλαμαρακια': 'Καλαμαράκια τηγανητά', 'καλαμαρι': 'Καλαμάρι ψητό', 'κοτοπουλο σχαρα': 'Κοτόπουλο σχάρας', 'κοτοπουλο στη σχαρα': 'Κοτόπουλο σχάρας', 'κεφτεδακια τηγανητα': 'Κεφτεδάκια', 'γαυρος': 'Γαύρος τηγανητός', 'χταποδι': 'Χταπόδι ψητό', 'κεφτεδες': 'Κεφτεδάκια', 'σουβλακι': 'Καλαμάκι', 'φρεντο': 'Φρέντο εσπρέσο', 'μυδια': 'Μύδια αχνιστά', 'μακαροναδα γαριδες': 'Γαριδομακαρονάδα', 'τσιπουρο χωρις γλυκανισο': 'Τσίπουρο', 'πορτοκαλι χυμος': 'Χυμός πορτοκάλι', 'κυριως': 'Κυρίως πιάτα', 'επιδορπιο': 'Επιδόρπια' };
 const norm = s => DOC.plain(s).replace(/[^α-ωa-z0-9 ]/g, ' ').replace(/μπυρ/g, 'μπιρ').replace(/τηγανιτ/g, 'τηγανητ').replace(/\s+/g, ' ').trim();
-const stem = s => norm(s).split(' ').filter(x => x && !/^(σπιτικ|φρεσκ|παραδοσιακ|μεριδ|ντοπι|μας$|το$|του$|της$|τα$|η$|ο$|με$|και$|στο$|στη$|στα$|ψιλοκομμεν)/.test(x)).map(x => x.length > 5 ? x.slice(0, -2) : x).sort().join(' ');
+// only the ending goes, so that καλαμάρι (squid) and καλαμάκι (a skewer of meat) stay apart
+const stem = s => norm(s).split(' ').filter(x => x && !/^(σπιτικ|φρεσκ|παραδοσιακ|μεριδ|ντοπι|μας$|το$|του$|της$|τα$|η$|ο$|με$|και$|στο$|στη$|στα$|ψιλοκομμεν)/.test(x)).map(x => x.length > 5 ? x.replace(/(?:ι?[αε][σς]?|ι?ου[σς]?|ιων|ων|[ηοι][σς]?)$/, '') : x).sort().join(' ');
 let exact, near;
 // the line for a Greek name, or undefined. Never a guess from only part of the name, so «Σαλάτα με μουσακά» is not moussaka; and endings are ignored only
 // where that leaves one dish, because τσιπούρα is a fish and τσίπουρο is not
@@ -257,5 +281,56 @@ const find = s => {
   if (!exact) { exact = new Map(); near = new Map(); for (const d of groups.flatMap(g => g.i)) { const a = norm(d.el), b = stem(d.el); if (!exact.has(a)) exact.set(a, d); near.set(b, near.has(b) && near.get(b)?.en !== d.en ? null : d); } }
   const n = norm(s); return exact.get(n) ?? (Object.hasOwn(ALSO, n) ? exact.get(norm(ALSO[n])) : undefined) ?? near.get(stem(s)) ?? undefined;
 };
-return { groups, find };
+
+// a name typed all in capitals, in small letters; the accents come from the list, for the words it has
+let words;
+const calm = x => {
+  if (x !== x.toUpperCase() || x === x.toLowerCase() || x.length < 4) return x;
+  if (!words) { words = new Map(); for (const d of groups.flatMap(g => [g, ...g.i])) d.el.split(/[^Α-Ωα-ωΆ-ώΐΰ]+/).forEach((w, i) => { const k = norm(w); if (k && !words.has(k)) words.set(k, i ? w : w.toLowerCase()); }); }
+  const t = x.toLowerCase().replace(/[α-ωά-ώΐΰ]+/g, w => words.get(norm(w)) ?? w.replace(/σ$/, 'ς')); return t[0].toUpperCase() + t.slice(1);
+};
+
+// a menu as people already have it, in a message or a Word file: the price ends the line, a line without one is a section or describes the dish above it.
+// A size or a weight before a price («μικρό 3 μεγάλο 5») makes one dish for each
+const SIZE = [[/^μικρ[όήο]ς?$/i, 'small', 'klein', 'petit'], [/^μεγάλ[οηό]ς?$/i, 'large', 'groß', 'grand'], [/^(?:το\s+)?κιλ[όο]$/i, '1 kg', '1 kg', '1 kg'], [/^μισ[όο]κιλο$/i, '½ kg', '½ kg', '½ kg'], [/^τέταρτο$/i, '¼ kg', '¼ kg', '¼ kg'], [/^ποτήρι$/i, 'glass', 'Glas', 'verre'], [/^μπουκάλι$/i, 'bottle', 'Flasche', 'bouteille'], [/^μερίδα$/i, 'portion', 'Portion', 'portion'], [/^μον[όήο]ς?$/i, 'single', 'einfach', 'simple'], [/^διπλ[όήο]ς?$/i, 'double', 'doppelt', 'double']];
+const N = '\\d{1,3}(?:[.,]\\d{1,2})?', EUR = '(?:€|ευρ[ώω]|eur)', GAP = '[\\s.…·:\\-–—_|]';
+const ROW = new RegExp(`^(.*?[^\\s.…·:\\-–—_|])(${GAP}+)\\(?(?:€\\s*)?(${N})(?:,-)?\\s*${EUR}?\\)?\\*{0,2}\\s*(\\/?\\s*\\(?\\s*(?:(?:το|ανά|/)\\s*)?(?:κιλ[όο]|kg|κ\\.|άτομο|μερίδα|τεμάχιο|τεμ\\.?)\\)?)?$`, 'i');
+const INNER = new RegExp(`^(.*?)${GAP}*(?:€\\s*(${N})|(${N})\\s*${EUR}|(\\d{1,3}[.,]\\d{2}))(?=[\\s/|,+]|$)[\\s/|,+]*(.*)$`, 'i');
+const ALONE = new RegExp(`^(?:€\\s*${N}|${N}\\s*${EUR}|\\d{1,3}[.,]\\d{1,2})\\*?$`, 'i'), num = v => +v.replace(',', '.');
+const named = (el, size) => { const base = find(el), z = size && SIZE.find(x => x[0].test(size)), o = size ? `${el} (${size})` : el; return base ? { ...base, el: o, ...(z && Object.fromEntries(['en', 'de', 'fr'].map((l, i) => [l, `${base[l]} (${z[i + 1]})`]))) } : { el: o }; };
+const priced = l => {
+  const m = l.replace(/^(?:\d{1,2}[.)]\s+|[•*·\-–]\s*)/, '').match(ROW);
+  if (!m || !/[a-zα-ωά-ώ]/i.test(m[1]) || (/\d$/.test(m[1]) && !/\s/.test(m[2]))) return null;
+  const parts = [], unit = (m[4] || '').toLowerCase(); let name = m[1], x;
+  while ((x = name.match(INNER))) { parts.push([x[1].trim(), num(x[2] || x[3] || x[4])]); name = x[5].trim(); }
+  parts.push([name, num(m[3])]);
+  const out = []; let base = '';
+  for (let [n, p] of parts) {
+    const isSize = SIZE.some(z => z[0].test(n));
+    if (!n && out.length) { const d = out.at(-1).d; d.el = `${d.el ? d.el + ' ' : ''}ή ${String(p).replace('.', ',')} €`; continue; }
+    let size = isSize && base ? n : ''; const w = !size && parts.length > 1 && n.match(/^(.*\S)\s+\(?(\S+?)\)?$/);
+    if (w && SIZE.some(z => z[0].test(w[2]))) { base = calm(w[1]); size = w[2]; } else if (!size) base = calm(n);
+    const kilo = !size && base.match(/^(.*\S)\s*(?:\((?:το\s+|ανά\s+)?κιλ[όο]\)|ανά\s+κιλ[όο])$/i);
+    out.push({ n: named(kilo ? calm(kilo[1]) : base, size.toLowerCase()), d: {}, p, kg: !!kilo || /κιλ|kg|κ\./.test(unit), al: [] });
+  }
+  if (/άτομο|τεμ/.test(unit)) out.at(-1).d.el = /άτομο/.test(unit) ? 'το άτομο' : 'το τεμάχιο';
+  return out;
+};
+const parse = s => {
+  let gap = false; const L = [];
+  for (const raw of s.split('\n')) { const l = raw.replace(/[\t\u00a0]+/g, ' ').trim(); if (l) L.push({ l, gap }); gap = !l; }
+  const low = l => /^[(a-zα-ωά-ώ]/.test(l);
+  // a price alone on its line belongs to the name above it
+  for (let i = L.length - 1; i > 0; i--) if (ALONE.test(L[i].l)) { const k = i > 1 && low(L[i - 1].l) && !priced(L[i - 2].l) ? i - 2 : i - 1; if (!priced(L[k].l)) { L[k].l += ' ' + L[i].l; L.splice(i, 1); } }
+  // empty lines mean something only where they are not between all the lines
+  const blanks = L.filter(x => x.gap).length, spaced = blanks > 0 && blanks < L.length * .6, rows = L.map(x => priced(x.l)), g = [];
+  const known = l => { const k = norm(l.replace(/:$/, '')); return groups.some((x, i) => norm(x.el) === k || (!i && x.i.some(d => norm(d.el) === k))); };
+  L.forEach(({ l, gap }, i) => { const last = g.at(-1);
+    if (rows[i]) { if (!last) g.push({ n: named('Κατάλογος'), i: [] }); g.at(-1).i.push(...rows[i]); return; }
+    const caps = l === l.toUpperCase() && /[Α-ΩA-Z]{3}/.test(DOC.plain(l).toUpperCase()), title = !last?.i.length || known(l) || (!low(l) && (caps || /:$/.test(l) || (spaced ? gap : rows[i + 1] && !/,|^(Με|Σε|Από|Και) /.test(l) && l.split(' ').length < 5)));
+    if (title) g.push({ n: named(calm(l.replace(/^[•*·\-–]\s*|:$/g, ''))), i: [] });
+    else { const d = last.i.at(-1).d; d.el = ((d.el ? d.el + ' ' : '') + l.replace(/^\((.*)\)$/, '$1')).slice(0, 220); } });
+  return g.filter(x => x.i.length);
+};
+return { groups, find, parse };
 })();

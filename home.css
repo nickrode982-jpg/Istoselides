@@ -1,6 +1,6 @@
 /* type your name, get your site */
 .hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:#0f4454;color:#fff;transition:background-color .7s var(--ease);overflow:hidden}
-.hero[data-k=domatia]{background:#5b2238}.hero[data-k=xenonas]{background:#26402c}.hero[data-k=kafe]{background:#5a3217}.hero[data-k=fournos]{background:#33363b}
+.hero[data-k=domatia]{background:#5b2238}.hero[data-k=xenonas]{background:#26402c}.hero[data-k=taverna]{background:#431636}.hero[data-k=kafe]{background:#5a3217}.hero[data-k=fournos]{background:#33363b}
 .naming{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.62fr);grid-template-rows:auto 1fr;gap:0 clamp(30px,4vw,76px);padding-left:max(5vw,20px,(100vw - 1600px)/2 + 5vw)}
 .you{align-self:end;padding-top:2svh}
 h1{font-size:clamp(40px,4.3vw,72px)}
@@ -27,6 +27,7 @@ h1{font-size:clamp(40px,4.3vw,72px)}
 [data-k=domatia] .mid{justify-content:center}[data-k=domatia] .pg::before{background:linear-gradient(#2a0b1c99,#2a0b1c33 40%,#2a0b1ca8)}[data-k=domatia] .big{font-style:normal;font-weight:600}[data-k=domatia] .sb{border-radius:24px;background:#ffd27a;color:#3a1220}
 [data-k=xenonas] .mid{align-items:flex-end;text-align:right}[data-k=xenonas] .sb{background:#c8431f;color:#fff}
 [data-k=kafe] .big,[data-k=fournos] .big{font-family:'Sofia X','Arial Narrow',sans-serif;font-weight:800;line-height:.88;letter-spacing:-.01em}[data-k=kafe] .big{color:#ffdca6}[data-k=kafe] .sb{border-radius:24px}
+[data-k=taverna] .pg{color:#3a1230;background:#ccd79b}[data-k=taverna] .pg::before{background:linear-gradient(90deg,#d3dfa3b0,#d3dfa300 55%)}[data-k=taverna] .mid{justify-content:center}[data-k=taverna] .mid p{max-width:12em}[data-k=taverna] .sn{background:#431636;color:#fff}[data-k=taverna] .big{font-weight:600}[data-k=taverna] .sb{background:#431636;color:#fff}
 [data-k=fournos] .mid{justify-content:flex-start;padding-top:8px}[data-k=fournos] .sb{background:#e2ab5c;color:#20140a}
 @media(max-width:860px){
  .naming{display:flex;flex-direction:column;padding:0 20px}.you{align-self:auto;padding-top:4px}h1{font-size:min(9.6vw,46px)}#biz{font-size:min(9vw,40px);margin-top:10px}

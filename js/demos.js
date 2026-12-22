@@ -1,4 +1,4 @@
-// Made-up businesses, for the phones on the product pages and the builder's «Δείξε μου παράδειγμα».
+// Made-up businesses, for the phones on the product pages and the builder's «Δείτε ένα παράδειγμα».
 globalThis.DEMO = (() => {
 const d = (el, p, o = {}) => { const { de = '', ...r } = o, k = globalThis.DISHES?.find(el); return { n: k ? { ...k, el } : { el }, d: de ? { el: de, ...o.t } : {}, p, al: [], ...r, t: undefined }; }, c = el => { const k = globalThis.DISHES?.find(el); return k ? { ...k } : { el }; };
 return {

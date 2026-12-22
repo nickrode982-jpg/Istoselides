@@ -57,6 +57,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px}footer div{displ
 /* guide */
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px;background:var(--line);margin:0 -20px;border-bottom:1px solid var(--line)}
 .tiles>*{background:var(--bg);padding:16px 20px;min-height:92px;text-align:left;border:0;text-decoration:none;display:block}
+.tiles>:last-child:nth-child(odd){grid-column:1/-1}
 .tiles span{display:block;font-size:16px;color:var(--soft)}.tiles b{font:var(--hw) 30px/1.15 var(--head);font-variant-numeric:lining-nums}
 .wifi{grid-column:1/-1;background:var(--tint)!important;width:100%}.wifi b{display:block;font-family:'Ysabeau Office',sans-serif;font-weight:600;font-size:22px}.wifi em{font-style:normal;font-weight:600;text-decoration:underline;text-underline-offset:.2em;font-size:17px}
 details{border-bottom:1px solid var(--line)}summary{list-style:none;cursor:pointer;padding:18px 34px 18px 0;position:relative;font:var(--hw) calc(29px*var(--hs))/1.15 var(--head)}summary::-webkit-details-marker{display:none}
