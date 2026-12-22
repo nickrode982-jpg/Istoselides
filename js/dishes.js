@@ -1,0 +1,261 @@
+// What Greek menus say, in English, German and French. The builder fills in translations from here and /piata/ lists them all (after a change run: node test/piata.mjs).
+// Each line: Greek|English|German|French. Groups start with #. A dish the owner writes with small differences («Μουσακάς σπιτικός») still finds its line.
+globalThis.DISHES = (() => {
+const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
+Ορεκτικά|Starters|Vorspeisen|Entrées
+Κρύα ορεκτικά|Cold starters|Kalte Vorspeisen|Entrées froides
+Ζεστά ορεκτικά|Hot starters|Warme Vorspeisen|Entrées chaudes
+Μεζέδες|Meze, small plates|Meze, kleine Gerichte|Mezzés
+Σαλάτες|Salads|Salate|Salades
+Αλοιφές|Dips and spreads|Dips und Aufstriche|Tartinades
+Σούπες|Soups|Suppen|Soupes
+Μαγειρευτά|Slow-cooked dishes|Schmorgerichte|Plats mijotés
+Κυρίως πιάτα|Main courses|Hauptgerichte|Plats principaux
+Της ώρας|From the grill|Vom Grill|Grillades
+Ψητά|Grilled dishes|Vom Grill|Grillades
+Κρεατικά|Meat|Fleisch|Viandes
+Θαλασσινά|Seafood|Meeresfrüchte|Fruits de mer
+Ψάρια|Fish|Fisch|Poissons
+Ζυμαρικά|Pasta|Nudelgerichte|Pâtes
+Λαδερά|Vegetables cooked in olive oil|Gemüse in Olivenöl geschmort|Légumes mijotés à l’huile d’olive
+Πίτες|Pies|Teigpasteten|Feuilletés
+Πιάτα ημέρας|Dishes of the day|Tagesgerichte|Plats du jour
+Παιδικό μενού|Children’s menu|Kinderkarte|Menu enfant
+Επιδόρπια|Desserts|Nachspeisen|Desserts
+Γλυκά|Sweets|Süßes|Douceurs
+Πρωινό|Breakfast|Frühstück|Petit-déjeuner
+Καφέδες|Coffee|Kaffee|Cafés
+Ροφήματα|Hot drinks|Heiße Getränke|Boissons chaudes
+Αναψυκτικά|Soft drinks|Alkoholfreie Getränke|Boissons sans alcool
+Χυμοί|Juices|Säfte|Jus
+Κρασιά|Wines|Weine|Vins
+Μπίρες|Beers|Biere|Bières
+Ποτά|Drinks|Getränke|Boissons
+Κοκτέιλ|Cocktails|Cocktails|Cocktails
+#Ορεκτικά και αλοιφές|Starters and dips|Vorspeisen und Dips|Entrées et tartinades
+Τζατζίκι|Tzatziki (yoghurt, cucumber and garlic)|Tzatziki (Joghurt, Gurke und Knoblauch)|Tzatziki (yaourt, concombre et ail)
+Ταραμοσαλάτα|Taramasalata (fish roe dip)|Taramosalata (Fischrogencreme)|Tarama (crème d’œufs de poisson)
+Μελιτζανοσαλάτα|Aubergine dip|Auberginencreme|Caviar d’aubergine
+Τυροκαυτερή|Spicy feta dip|Scharfe Fetacreme|Crème de feta pimentée
+Σκορδαλιά|Garlic dip|Knoblauchcreme|Purée à l’ail
+Χούμους|Hummus|Hummus|Houmous
+Φάβα|Fava (yellow split pea purée)|Fava (Püree aus gelben Platterbsen)|Fava (purée de pois cassés jaunes)
+Ντολμαδάκια|Stuffed vine leaves|Gefüllte Weinblätter|Feuilles de vigne farcies
+Ντολμαδάκια γιαλαντζί|Vine leaves stuffed with rice and herbs|Weinblätter mit Reis und Kräutern|Feuilles de vigne farcies au riz et aux herbes
+Σαγανάκι|Saganaki (fried cheese)|Saganaki (gebratener Käse)|Saganaki (fromage poêlé)
+Φέτα|Feta cheese|Feta|Feta
+Φέτα ψητή|Baked feta|Gebackener Feta|Feta au four
+Φέτα με μέλι και σουσάμι|Feta with honey and sesame|Feta mit Honig und Sesam|Feta au miel et au sésame
+Χαλούμι ψητό|Grilled halloumi|Gegrillter Halloumi|Halloumi grillé
+Κολοκυθοκεφτέδες|Courgette fritters|Zucchinipuffer|Beignets de courgette
+Ντοματοκεφτέδες|Tomato fritters|Tomatenpuffer|Beignets de tomate
+Ρεβιθοκεφτέδες|Chickpea fritters|Kichererbsenpuffer|Beignets de pois chiches
+Τυροκροκέτες|Cheese croquettes|Käsekroketten|Croquettes de fromage
+Κολοκυθάκια τηγανητά|Fried courgettes|Frittierte Zucchini|Courgettes frites
+Μελιτζάνες τηγανητές|Fried aubergines|Frittierte Auberginen|Aubergines frites
+Πιπεριές Φλωρίνης|Roasted red peppers from Florina|Geröstete rote Paprika aus Florina|Poivrons rouges rôtis de Florina
+Πιπεριές γεμιστές με τυρί|Peppers stuffed with cheese|Mit Käse gefüllte Paprika|Poivrons farcis au fromage
+Μανιτάρια ψητά|Grilled mushrooms|Gegrillte Pilze|Champignons grillés
+Πατάτες τηγανητές|Fried potatoes|Pommes frites|Frites
+Πατάτες φούρνου|Oven potatoes with lemon|Ofenkartoffeln mit Zitrone|Pommes de terre au four et citron
+Ελιές|Olives|Oliven|Olives
+Ψωμί|Bread|Brot|Pain
+Σκορδόψωμο|Garlic bread|Knoblauchbrot|Pain à l’ail
+Γίγαντες|Giant beans in tomato sauce|Riesenbohnen in Tomatensauce|Haricots géants à la tomate
+Απάκι|Apaki (smoked pork from Crete)|Apaki (geräuchertes Schweinefleisch aus Kreta)|Apaki (porc fumé de Crète)
+Στάκα|Staka (warm creamy butter from Crete)|Staka (warme Rahmbutter aus Kreta)|Staka (crème de beurre chaude de Crète)
+Λουκάνικο χωριάτικο|Village sausage|Bauernwurst|Saucisse paysanne
+Ποικιλία|Mixed platter|Gemischte Platte|Assortiment
+Ποικιλία τυριών|Cheese platter|Käseplatte|Plateau de fromages
+Μπουγιουρντί|Bougiourdi (hot baked feta with tomato and peppers)|Bougiourdi (scharf gebackener Feta mit Tomate und Paprika)|Bougiourdi (feta au four, tomate et piment)
+#Σαλάτες και σούπες|Salads and soups|Salate und Suppen|Salades et soupes
+Χωριάτικη|Greek salad (tomato, cucumber, onion, olives, feta)|Griechischer Bauernsalat (Tomate, Gurke, Zwiebel, Oliven, Feta)|Salade grecque (tomate, concombre, oignon, olives, feta)
+Ντάκος|Dakos (barley rusk with tomato and soft cheese)|Dakos (Gerstenzwieback mit Tomate und Weichkäse)|Dakos (biscotte d’orge, tomate et fromage frais)
+Σαλάτα εποχής|Seasonal salad|Salat der Saison|Salade de saison
+Πράσινη σαλάτα|Green salad|Grüner Salat|Salade verte
+Μαρούλι|Lettuce with spring onion and dill|Kopfsalat mit Frühlingszwiebeln und Dill|Laitue, oignon frais et aneth
+Λάχανο καρότο|Cabbage and carrot salad|Kraut-Karotten-Salat|Salade de chou et carotte
+Ντομάτα αγγούρι|Tomato and cucumber salad|Tomaten-Gurken-Salat|Salade tomate et concombre
+Παντζάρια|Beetroot salad|Rote-Bete-Salat|Salade de betterave
+Χόρτα|Boiled wild greens with lemon and olive oil|Gekochtes Wildgemüse mit Zitrone und Olivenöl|Herbes sauvages bouillies, citron et huile d’olive
+Πατατοσαλάτα|Potato salad|Kartoffelsalat|Salade de pommes de terre
+Μαυρομάτικα|Black-eyed bean salad|Salat aus Augenbohnen|Salade de haricots à œil noir
+Σαλάτα του Καίσαρα|Caesar salad|Caesar-Salat|Salade César
+Φασολάδα|Bean soup|Bohnensuppe|Soupe de haricots blancs
+Φακές|Lentil soup|Linsensuppe|Soupe de lentilles
+Ρεβίθια|Chickpea stew|Kichererbseneintopf|Ragoût de pois chiches
+Κοτόσουπα|Chicken soup with egg and lemon|Hühnersuppe mit Ei und Zitrone|Soupe de poulet œuf-citron
+Ψαρόσουπα|Fish soup|Fischsuppe|Soupe de poisson
+Κακαβιά|Kakavia (fisherman’s soup)|Kakavia (Fischersuppe)|Kakavia (soupe du pêcheur)
+Πατσάς|Tripe soup|Kuttelsuppe|Soupe de tripes
+Μαγειρίτσα|Magiritsa (Easter soup with lamb offal and herbs)|Magiritsa (Ostersuppe mit Lamminnereien und Kräutern)|Magiritsa (soupe pascale aux abats d’agneau et aux herbes)
+#Μαγειρευτά και λαδερά|Slow-cooked dishes|Schmorgerichte|Plats mijotés
+Μουσακάς|Moussaka (aubergine, minced meat and béchamel)|Moussaka (Aubergine, Hackfleisch und Béchamel)|Moussaka (aubergine, viande hachée et béchamel)
+Παστίτσιο|Pastitsio (baked pasta with minced meat and béchamel)|Pastitsio (Nudelauflauf mit Hackfleisch und Béchamel)|Pastitsio (gratin de pâtes, viande hachée et béchamel)
+Γεμιστά|Tomatoes and peppers stuffed with rice|Mit Reis gefüllte Tomaten und Paprika|Tomates et poivrons farcis au riz
+Παπουτσάκια|Aubergines stuffed with minced meat|Mit Hackfleisch gefüllte Auberginen|Aubergines farcies à la viande hachée
+Ιμάμ μπαϊλντί|Imam (aubergine stuffed with onion and tomato)|Imam (Aubergine mit Zwiebeln und Tomaten gefüllt)|Imam (aubergine farcie à l’oignon et à la tomate)
+Μπριάμ|Briam (roasted vegetables)|Briam (Ofengemüse)|Briam (légumes rôtis au four)
+Φασολάκια|Green beans in tomato sauce|Grüne Bohnen in Tomatensauce|Haricots verts à la tomate
+Μπάμιες|Okra in tomato sauce|Okraschoten in Tomatensauce|Gombos à la tomate
+Αρακάς|Peas with tomato and dill|Erbsen mit Tomate und Dill|Petits pois à la tomate et à l’aneth
+Αγκινάρες αλά πολίτα|Artichokes with potatoes, carrots and lemon|Artischocken mit Kartoffeln, Karotten und Zitrone|Artichauts aux pommes de terre, carottes et citron
+Σπανακόρυζο|Spinach rice|Spinatreis|Riz aux épinards
+Λαχανοντολμάδες|Cabbage rolls with egg and lemon sauce|Kohlrouladen mit Ei-Zitronen-Sauce|Feuilles de chou farcies, sauce œuf-citron
+Γιουβαρλάκια|Meatballs in egg and lemon sauce|Fleischbällchen in Ei-Zitronen-Sauce|Boulettes de viande, sauce œuf-citron
+Σουτζουκάκια|Spiced meatballs in tomato sauce|Gewürzte Hackröllchen in Tomatensauce|Boulettes épicées à la sauce tomate
+Στιφάδο|Stifado (meat stew with small onions)|Stifado (Schmorfleisch mit kleinen Zwiebeln)|Stifado (ragoût de viande aux petits oignons)
+Κουνέλι στιφάδο|Rabbit stew with small onions|Kaninchen mit kleinen Zwiebeln geschmort|Lapin mijoté aux petits oignons
+Μοσχάρι κοκκινιστό|Beef in tomato sauce|Rindfleisch in Tomatensauce|Bœuf à la sauce tomate
+Μοσχάρι λεμονάτο|Beef in lemon sauce|Rindfleisch in Zitronensauce|Bœuf au citron
+Γιουβέτσι|Giouvetsi (meat baked with orzo pasta)|Giouvetsi (Fleisch mit Reisnudeln aus dem Ofen)|Giouvetsi (viande au four avec pâtes kritharaki)
+Κόκορας κρασάτος|Rooster in wine sauce|Hahn in Weinsauce|Coq au vin
+Κοτόπουλο κοκκινιστό|Chicken in tomato sauce|Hähnchen in Tomatensauce|Poulet à la sauce tomate
+Κοτόπουλο λεμονάτο|Lemon chicken|Zitronenhähnchen|Poulet au citron
+Κοτόπουλο φούρνου με πατάτες|Roast chicken with potatoes|Hähnchen aus dem Ofen mit Kartoffeln|Poulet rôti aux pommes de terre
+Αρνάκι φούρνου|Roast lamb|Lamm aus dem Ofen|Agneau rôti
+Αρνί κλέφτικο|Kleftiko (lamb slow-baked in paper)|Kleftiko (Lamm, im Papier langsam gegart)|Kleftiko (agneau cuit lentement en papillote)
+Κατσικάκι φούρνου|Roast kid goat|Zicklein aus dem Ofen|Chevreau rôti
+Αρνάκι φρικασέ|Lamb fricassee with greens|Lammfrikassee mit Gemüse|Fricassée d’agneau aux herbes
+Χοιρινό με σέλινο|Pork with celery|Schweinefleisch mit Sellerie|Porc au céleri
+Χοιρινό πρασοσέλινο|Pork with leek and celery|Schweinefleisch mit Lauch und Sellerie|Porc aux poireaux et au céleri
+Τηγανιά|Tigania (pan-fried pork with lemon)|Tigania (Schweinefleisch aus der Pfanne mit Zitrone)|Tigania (porc sauté au citron)
+Σπετσοφάι|Spetsofai (sausage with peppers)|Spetsofai (Wurst mit Paprika)|Spetsofai (saucisse aux poivrons)
+Κοντοσούβλι|Kontosouvli (large pork pieces on the spit)|Kontosouvli (große Schweinestücke vom Spieß)|Kontosouvli (gros morceaux de porc à la broche)
+#Της ώρας|From the grill|Vom Grill|Grillades
+Μπιφτέκι|Grilled beef patty|Gegrilltes Hacksteak|Steak haché grillé
+Μπιφτέκι γεμιστό|Beef patty stuffed with cheese|Mit Käse gefülltes Hacksteak|Steak haché farci au fromage
+Κεφτεδάκια|Fried meatballs|Gebratene Fleischbällchen|Boulettes de viande frites
+Παϊδάκια|Lamb chops|Lammkoteletts|Côtelettes d’agneau
+Μπριζόλα χοιρινή|Pork chop|Schweinekotelett|Côte de porc
+Μπριζόλα μοσχαρίσια|Beef steak on the bone|Rinderkotelett|Côte de bœuf
+Πανσέτα|Grilled pork belly|Gegrillter Schweinebauch|Poitrine de porc grillée
+Συκώτι|Grilled liver|Gegrillte Leber|Foie grillé
+Σουβλάκι χοιρινό|Pork souvlaki|Schweine-Souvlaki|Souvlaki de porc
+Σουβλάκι κοτόπουλο|Chicken souvlaki|Hähnchen-Souvlaki|Souvlaki de poulet
+Καλαμάκι|Souvlaki skewer|Souvlaki-Spieß|Brochette souvlaki
+Γύρος χοιρινός|Pork gyros|Schweine-Gyros|Gyros de porc
+Γύρος κοτόπουλο|Chicken gyros|Hähnchen-Gyros|Gyros de poulet
+Πίτα γύρο|Gyros in pita bread|Gyros im Pitabrot|Gyros dans un pain pita
+Κεμπάπ|Kebab|Kebab|Kebab
+Σουτζούκι|Spicy beef sausage|Würzige Rinderwurst|Saucisse de bœuf épicée
+Φιλέτο κοτόπουλο|Chicken fillet|Hähnchenfilet|Filet de poulet
+Ψαρονέφρι|Pork tenderloin|Schweinefilet|Filet mignon de porc
+Κοκορέτσι|Kokoretsi (lamb offal on the spit)|Kokoretsi (Lamminnereien vom Spieß)|Kokoretsi (abats d’agneau à la broche)
+Ποικιλία κρεατικών|Mixed grill|Gemischte Grillplatte|Assortiment de grillades
+#Ψάρια και θαλασσινά|Fish and seafood|Fisch und Meeresfrüchte|Poissons et fruits de mer
+Χταπόδι ψητό|Grilled octopus|Gegrillter Oktopus|Poulpe grillé
+Χταπόδι ξιδάτο|Octopus in vinegar|Oktopus in Essig|Poulpe au vinaigre
+Καλαμαράκια τηγανητά|Fried squid|Frittierte Tintenfische|Calamars frits
+Καλαμάρι ψητό|Grilled squid|Gegrillter Kalmar|Calamar grillé
+Καλαμάρι γεμιστό|Stuffed squid|Gefüllter Kalmar|Calamar farci
+Θράψαλο|Thrapsalo (Aegean flying squid)|Thrapsalo (Pfeilkalmar)|Thrapsalo (encornet)
+Σουπιές με μελάνι|Cuttlefish in its ink|Sepia in eigener Tinte|Seiche à l’encre
+Γαρίδες σαγανάκι|Prawns with tomato and feta|Garnelen mit Tomate und Feta|Crevettes à la tomate et à la feta
+Γαρίδες ψητές|Grilled prawns|Gegrillte Garnelen|Crevettes grillées
+Γαριδομακαρονάδα|Spaghetti with prawns|Spaghetti mit Garnelen|Spaghetti aux crevettes
+Αστακομακαρονάδα|Spaghetti with lobster|Spaghetti mit Hummer|Spaghetti au homard
+Μύδια αχνιστά|Steamed mussels|Gedämpfte Miesmuscheln|Moules à la vapeur
+Μύδια σαγανάκι|Mussels with tomato and feta|Miesmuscheln mit Tomate und Feta|Moules à la tomate et à la feta
+Γαύρος τηγανητός|Fried anchovies|Frittierte Sardellen|Anchois frits
+Γαύρος μαρινάτος|Marinated anchovies|Marinierte Sardellen|Anchois marinés
+Σαρδέλες ψητές|Grilled sardines|Gegrillte Sardinen|Sardines grillées
+Αθερίνα|Fried whitebait|Frittierte Ährenfische|Petite friture
+Μπακαλιάρος σκορδαλιά|Fried cod with garlic dip|Frittierter Kabeljau mit Knoblauchcreme|Morue frite et purée à l’ail
+Τσιπούρα|Sea bream|Goldbrasse (Dorade)|Daurade
+Λαβράκι|Sea bass|Wolfsbarsch|Bar (loup de mer)
+Μπαρμπούνια|Red mullet|Rote Meerbarben|Rougets
+Κουτσομούρα|Small red mullet|Kleine Meerbarben|Petits rougets
+Φαγκρί|Red porgy|Sackbrasse|Pagre
+Σφυρίδα|White grouper|Weißer Zackenbarsch|Mérou blanc
+Ξιφίας|Swordfish|Schwertfisch|Espadon
+Τόνος|Tuna|Thunfisch|Thon
+Σολομός|Salmon|Lachs|Saumon
+Λακέρδα|Lakerda (salt-cured bonito)|Lakerda (in Salz gereifter Bonito)|Lakerda (bonite salée)
+Ποικιλία θαλασσινών|Seafood platter|Meeresfrüchteplatte|Assortiment de fruits de mer
+#Πίτες και ζυμαρικά|Pies and pasta|Teigpasteten und Nudeln|Feuilletés et pâtes
+Τυρόπιτα|Cheese pie|Käsepastete|Feuilleté au fromage
+Σπανακόπιτα|Spinach pie|Spinatpastete|Feuilleté aux épinards
+Σπανακοτυρόπιτα|Spinach and feta pie|Spinat-Feta-Pastete|Feuilleté épinards-feta
+Χορτόπιτα|Pie with wild greens|Pastete mit Wildgemüse|Feuilleté aux herbes sauvages
+Κοτόπιτα|Chicken pie|Hähnchenpastete|Feuilleté au poulet
+Πρασόπιτα|Leek pie|Lauchpastete|Feuilleté aux poireaux
+Μακαρόνια με κιμά|Spaghetti with minced meat sauce|Spaghetti mit Hackfleischsauce|Spaghetti à la viande hachée
+Μακαρόνια ναπολιτέν|Spaghetti with tomato sauce|Spaghetti mit Tomatensauce|Spaghetti à la sauce tomate
+Καρμπονάρα|Spaghetti carbonara|Spaghetti Carbonara|Spaghetti carbonara
+Κριθαρότο|Orzo pasta cooked like risotto|Reisnudeln nach Risotto-Art|Pâtes kritharaki façon risotto
+Χυλοπίτες|Hylopites (traditional egg pasta)|Hylopites (traditionelle Eiernudeln)|Hylopites (pâtes traditionnelles aux œufs)
+Ριζότο|Risotto|Risotto|Risotto
+Ρύζι|Rice|Reis|Riz
+#Γλυκά|Desserts|Nachspeisen|Desserts
+Μπακλαβάς|Baklava (filo, nuts and syrup)|Baklava (Filoteig, Nüsse und Sirup)|Baklava (pâte filo, noix et sirop)
+Κανταΐφι|Kataifi (shredded pastry with nuts and syrup)|Kataifi (Fadenteig mit Nüssen und Sirup)|Kataïfi (cheveux d’ange, noix et sirop)
+Γαλακτομπούρεκο|Galaktoboureko (custard in filo with syrup)|Galaktoboureko (Grießcreme in Filoteig mit Sirup)|Galaktoboureko (crème de semoule en pâte filo, sirop)
+Ραβανί|Ravani (semolina cake with syrup)|Ravani (Grießkuchen mit Sirup)|Ravani (gâteau de semoule au sirop)
+Πορτοκαλόπιτα|Orange cake with syrup|Orangenkuchen mit Sirup|Gâteau à l’orange et au sirop
+Καρυδόπιτα|Walnut cake with syrup|Walnusskuchen mit Sirup|Gâteau aux noix et au sirop
+Λουκουμάδες|Loukoumades (small doughnuts with honey)|Loukoumades (kleine Krapfen mit Honig)|Loukoumades (petits beignets au miel)
+Ρυζόγαλο|Rice pudding|Milchreis|Riz au lait
+Γιαούρτι με μέλι|Yoghurt with honey|Joghurt mit Honig|Yaourt au miel
+Γιαούρτι με μέλι και καρύδια|Yoghurt with honey and walnuts|Joghurt mit Honig und Walnüssen|Yaourt au miel et aux noix
+Χαλβάς|Halva|Halva|Halva
+Κρέμα καραμελέ|Crème caramel|Karamellpudding|Crème caramel
+Σοκολατόπιτα|Chocolate cake|Schokoladenkuchen|Gâteau au chocolat
+Μηλόπιτα|Apple pie|Apfelkuchen|Tarte aux pommes
+Παγωτό|Ice cream|Eis|Glace
+Γλυκό του κουταλιού|Fruit preserved in syrup|In Sirup eingelegte Früchte|Fruits confits au sirop
+Μπουγάτσα με κρέμα|Bougatsa with custard|Bougatsa mit Creme|Bougatsa à la crème
+Φρούτα εποχής|Seasonal fruit|Obst der Saison|Fruits de saison
+Καρπούζι|Watermelon|Wassermelone|Pastèque
+#Πρωινό και καφέδες|Breakfast and coffee|Frühstück und Kaffee|Petit-déjeuner et cafés
+Ελληνικός καφές|Greek coffee|Griechischer Kaffee|Café grec
+Φραπέ|Frappé (iced instant coffee)|Frappé (kalter Schaumkaffee)|Frappé (café glacé mousseux)
+Φρέντο εσπρέσο|Freddo espresso (iced)|Freddo Espresso (kalt)|Freddo espresso (glacé)
+Φρέντο καπουτσίνο|Freddo cappuccino (iced)|Freddo Cappuccino (kalt)|Freddo cappuccino (glacé)
+Εσπρέσο|Espresso|Espresso|Expresso
+Καπουτσίνο|Cappuccino|Cappuccino|Cappuccino
+Καφές φίλτρου|Filter coffee|Filterkaffee|Café filtre
+Τσάι του βουνού|Greek mountain tea|Griechischer Bergtee|Thé des montagnes
+Τσάι|Tea|Tee|Thé
+Ζεστή σοκολάτα|Hot chocolate|Heiße Schokolade|Chocolat chaud
+Χυμός πορτοκάλι|Fresh orange juice|Frisch gepresster Orangensaft|Jus d’orange frais
+Κουλούρι|Koulouri (sesame bread ring)|Koulouri (Sesamkringel)|Koulouri (anneau de pain au sésame)
+Τοστ|Toasted sandwich|Toast|Croque
+Ομελέτα|Omelette|Omelett|Omelette
+Στραπατσάδα|Strapatsada (scrambled eggs with tomato)|Strapatsada (Rührei mit Tomate)|Strapatsada (œufs brouillés à la tomate)
+Αυγά μάτια|Fried eggs|Spiegeleier|Œufs au plat
+Βάφλα|Waffle|Waffel|Gaufre
+Κρέπα|Crêpe|Crêpe|Crêpe
+Κρουασάν|Croissant|Croissant|Croissant
+Βούτυρο και μαρμελάδα|Butter and jam|Butter und Marmelade|Beurre et confiture
+#Ποτά|Drinks|Getränke|Boissons
+Νερό|Water|Wasser|Eau
+Ανθρακούχο νερό|Sparkling water|Mineralwasser mit Kohlensäure|Eau gazeuse
+Κρασί λευκό|White wine|Weißwein|Vin blanc
+Κρασί κόκκινο|Red wine|Rotwein|Vin rouge
+Κρασί ροζέ|Rosé wine|Roséwein|Vin rosé
+Χύμα κρασί|House wine|Offener Wein|Vin de la maison
+Ρετσίνα|Retsina (white wine with pine resin)|Retsina (geharzter Weißwein)|Retsina (vin blanc résiné)
+Ούζο|Ouzo|Ouzo|Ouzo
+Τσίπουρο|Tsipouro (grape spirit)|Tsipouro (Tresterbrand)|Tsipouro (eau-de-vie de raisin)
+Ρακή|Raki (grape spirit from Crete)|Raki (Tresterbrand aus Kreta)|Raki (eau-de-vie de Crète)
+Ρακόμελο|Rakomelo (warm raki with honey)|Rakomelo (warmer Raki mit Honig)|Rakomelo (raki chaud au miel)
+Μαστίχα|Mastiha liqueur|Mastix-Likör|Liqueur de mastic
+Μπίρα βαρελίσια|Draught beer|Bier vom Fass|Bière pression
+Λεμονάδα|Lemonade|Zitronenlimonade|Limonade
+Πορτοκαλάδα|Orangeade|Orangenlimonade|Orangeade
+Σπιτική λεμονάδα|Home-made lemonade|Hausgemachte Limonade|Citronnade maison`;
+const groups = []; for (const l of LIST.split('\n')) { const [el, en, de, fr] = l.replace(/^#/, '').split('|'); l[0] === '#' ? groups.push({ el, en, de, fr, i: [] }) : groups.at(-1).i.push({ el, en, de, fr }); }
+// other names for the same thing
+const ALSO = { 'χωριατικη σαλατα': 'Χωριάτικη', 'ελληνικη σαλατα': 'Χωριάτικη', 'μαρουλοσαλατα': 'Μαρούλι', 'λαχανοσαλατα': 'Λάχανο καρότο', 'αγγουροντοματα': 'Ντομάτα αγγούρι', 'πατατες': 'Πατάτες τηγανητές', 'κολοκυθακια': 'Κολοκυθάκια τηγανητά', 'καλαμαρακια': 'Καλαμαράκια τηγανητά', 'γαυρος': 'Γαύρος τηγανητός', 'χταποδι': 'Χταπόδι ψητό', 'κεφτεδες': 'Κεφτεδάκια', 'σουβλακι': 'Καλαμάκι', 'φρεντο': 'Φρέντο εσπρέσο', 'μυδια': 'Μύδια αχνιστά', 'μακαροναδα γαριδες': 'Γαριδομακαρονάδα', 'τσιπουρο χωρις γλυκανισο': 'Τσίπουρο', 'πορτοκαλι χυμος': 'Χυμός πορτοκάλι', 'κυριως': 'Κυρίως πιάτα', 'επιδορπιο': 'Επιδόρπια' };
+const norm = s => DOC.plain(s).replace(/[^α-ωa-z0-9 ]/g, ' ').replace(/μπυρ/g, 'μπιρ').replace(/τηγανιτ/g, 'τηγανητ').replace(/\s+/g, ' ').trim();
+const stem = s => norm(s).split(' ').filter(x => x && !/^(σπιτικ|φρεσκ|παραδοσιακ|μεριδ|ντοπι|μας$|το$|του$|της$|τα$|η$|ο$|με$|και$|στο$|στη$|στα$|ψιλοκομμεν)/.test(x)).map(x => x.length > 5 ? x.slice(0, -2) : x).sort().join(' ');
+let exact, near;
+// the line for a Greek name, or undefined. Never a guess from only part of the name, so «Σαλάτα με μουσακά» is not moussaka; and endings are ignored only
+// where that leaves one dish, because τσιπούρα is a fish and τσίπουρο is not
+const find = s => {
+  if (!exact) { exact = new Map(); near = new Map(); for (const d of groups.flatMap(g => g.i)) { const a = norm(d.el), b = stem(d.el); if (!exact.has(a)) exact.set(a, d); near.set(b, near.has(b) && near.get(b)?.en !== d.en ? null : d); } }
+  const n = norm(s); return exact.get(n) ?? (Object.hasOwn(ALSO, n) ? exact.get(norm(ALSO[n])) : undefined) ?? near.get(stem(s)) ?? undefined;
+};
+return { groups, find };
+})();
