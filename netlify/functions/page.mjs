@@ -56,7 +56,7 @@ export default async (req, context, store = open()) => {
     if (!rec) return json({ error: 'not found' }, 404);
     if (bearer(req)) return key(rec, req) ? json({ doc: rec.doc, until: rec.until, paid: !!rec.paid, live: live(rec), by: rec.by, views: (await store.get('views/' + s, { type: 'json' })) || {} }) : json({ error: 'wrong key' }, 401);
     if (!live(rec)) return json({ error: 'ended', name: rec.doc.n, t: rec.doc.t }, 410);
-    return json({ doc: await shown(store, s, rec), mark: !rec.paid, by: rec.by }, 200, { 'cache-control': 'public, max-age=60' });
+    return json({ doc: await shown(store, s, rec), mark: !rec.paid, by: rec.by }, 200, { 'cache-control': 'public, max-age=0, must-revalidate', 'netlify-cdn-cache-control': 'public, max-age=60' });
   }
   const body = await read(req);
   if (!body) return json({ error: 'invalid data' }, 400);
