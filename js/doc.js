@@ -41,13 +41,43 @@ const clean = d => {
 const b64 = b => { let s = ''; for (const x of b) s += String.fromCharCode(x); return btoa(s).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, ''); };
 const un64 = s => Uint8Array.from(atob(s.replaceAll('-', '+').replaceAll('_', '/')), c => c.charCodeAt(0));
 const pipe = async (bytes, stream) => new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+// for phones that cannot unpack by themselves (iPhones before iOS 16.4): the standard "deflate" format, RFC 1951
+const inflate = src => {
+  let at = 0, end = false; const out = [];
+  const bits = n => { let v = 0; for (let i = 0; i < n; i++, at++) { if (at >> 3 >= src.length) throw Error('short'); v |= (src[at >> 3] >> (at & 7) & 1) << i; } return v; };
+  // the canonical code of each symbol follows from the lengths alone
+  const tree = lens => { const t = new Map(); let code = 0; for (let l = 1; l < 16; l++) { lens.forEach((x, i) => { if (x === l) t.set((1 << l) | code++, i); }); code <<= 1; } return t; };
+  const next = t => { let c = 1; for (let l = 1; l < 16; l++) { c = c << 1 | bits(1); if (t.has(c)) return t.get(c); } throw Error('code'); };
+  const fill = (n, f) => Array.from({ length: n }, (_, i) => f(i));
+  while (!end) {
+    end = !!bits(1); const kind = bits(2); let lit, far;
+    if (kind === 3) throw Error('kind');
+    if (!kind) { at = at + 7 & ~7; const n = bits(16); bits(16); for (let i = 0; i < n; i++) out.push(bits(8)); continue; }
+    if (kind === 1) { lit = fill(288, i => i < 144 ? 8 : i < 256 ? 9 : i < 280 ? 7 : 8); far = fill(30, () => 5); }
+    else {
+      const a = bits(5) + 257, b = bits(5) + 1, c = bits(4) + 4, sizes = Array(19).fill(0), all = [];
+      for (const i of [16, 17, 18, 0, 8, 7, 9, 6, 10, 5, 11, 4, 12, 3, 13, 2, 14, 1, 15].slice(0, c)) sizes[i] = bits(3);
+      const t = tree(sizes);
+      while (all.length < a + b) { const s = next(t); if (s < 16) all.push(s); else { const v = s === 16 ? all.at(-1) : 0; for (let n = s === 16 ? 3 + bits(2) : s === 17 ? 3 + bits(3) : 11 + bits(7); n--;) all.push(v); } }
+      lit = all.slice(0, a); far = all.slice(a);
+    }
+    lit = tree(lit); far = tree(far);
+    for (let s; (s = next(lit)) !== 256;) {
+      if (s < 256) { out.push(s); continue; }
+      const e = s < 265 || s === 285 ? 0 : s - 261 >> 2, n = s === 285 ? 258 : s < 265 ? s - 254 : (4 + (s - 261 & 3) << e) + 3 + bits(e), f = next(far), x = f < 4 ? 0 : (f >> 1) - 1, d = (f < 4 ? f : (2 + (f & 1)) << x) + 1 + bits(x);
+      if (d > out.length || out.length > 1e6) throw Error('far');
+      for (let i = 0; i < n; i++) out.push(out[out.length - d]);
+    }
+  }
+  return Uint8Array.from(out);
+};
 const pack = async d => { const b = new TextEncoder().encode(JSON.stringify(d)); return globalThis.CompressionStream ? 'z' + b64(await pipe(b, new CompressionStream('deflate-raw'))) : 'j' + b64(b); };
-const unpack = async s => { try { const b = un64(s.slice(1)); if (b.length > 100_000) return null; return clean(JSON.parse(new TextDecoder().decode(s[0] === 'z' ? await pipe(b, new DecompressionStream('deflate-raw')) : b))); } catch { return null; } };
+const unpack = async s => { try { const b = un64(s.slice(1)); if (b.length > 100_000) return null; return clean(JSON.parse(new TextDecoder().decode(s[0] !== 'z' ? b : globalThis.DecompressionStream ? await pipe(b, new DecompressionStream('deflate-raw')) : inflate(b)))); } catch { return null; } };
 
 // «Ταβέρνα Το Κύμα» to taverna-to-kyma, the way Greeks write it in an address
 const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const LAT = { α: 'a', β: 'v', γ: 'g', δ: 'd', ε: 'e', ζ: 'z', η: 'i', θ: 'th', ι: 'i', κ: 'k', λ: 'l', μ: 'm', ν: 'n', ξ: 'x', ο: 'o', π: 'p', ρ: 'r', σ: 's', ς: 's', τ: 't', υ: 'y', φ: 'f', χ: 'ch', ψ: 'ps', ω: 'o' };
 const web = s => plain(s).replace(/ου/g, 'ou').replace(/([αε])υ(?=[θκξπσςτφχψ]|$)/g, '$1φ').replace(/([αε])υ/g, '$1β').replace(/μπ/g, 'b').replace(/[α-ως]/g, c => LAT[c] || '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-return { LANGS, LOOKS, clean, pack, unpack, plain, web };
+return { LANGS, LOOKS, clean, pack, unpack, inflate, plain, web };
 })();
