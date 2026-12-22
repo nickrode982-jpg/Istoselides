@@ -3,186 +3,65 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Ιστοσελίδες για δωμάτια, βίλες και μικρές επιχειρήσεις</title>
+<title>Κατώφλι, ιστοσελίδες για δωμάτια, βίλες και μικρές επιχειρήσεις</title>
 <meta name="description" content="Ιστοσελίδα για το κατάλυμα ή το μαγαζί σας, στα ελληνικά και στα αγγλικά. Ημερολόγιο κρατήσεων, πίνακας για τις τιμές από το κινητό, πληρωμή με κάρτα και IRIS στον λογαριασμό σας.">
-<meta property="og:title" content="Ιστοσελίδες για δωμάτια, βίλες και μικρές επιχειρήσεις">
-<meta property="og:description" content="Δική σας σελίδα, δικές σας κρατήσεις. Δείτε δείγματα και δοκιμάστε τον πίνακα.">
+<meta name="theme-color" content="#1b120c">
+<meta property="og:title" content="Κατώφλι, ιστοσελίδες για δωμάτια, βίλες και μικρές επιχειρήσεις">
+<meta property="og:description" content="Απόψε, κάποιος ονειρεύεται καλοκαίρι. Ας βρει τη δική σας πόρτα ανοιχτή.">
 <meta property="og:image" content="https://nickrode982-jpg.github.io/Istoselides/img/share.jpg">
 <meta property="og:url" content="https://nickrode982-jpg.github.io/Istoselides/">
 <meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%236d1826'/></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2313263d'/><path d='M10 5h12v20H10z' fill='%23fff'/><path d='M10 5l8 3v20l-8-3z' fill='%23f0b13a'/><path d='M7 25h18v3H7z' fill='%23fff'/></svg>">
+<link rel="preload" href="img/p/frame.webp" as="image">
 <link rel="stylesheet" href="fonts/base.css">
-<style>
-:root{color-scheme:light;--red:#6d1826;--ink:#1d1715;--soft:#6a605c;--line:#dfdad6;--pale:#f3f2f0;--free:#2c6e50;--shut:#a5473c;--head:'EB Garamond',Georgia,serif;--ease:cubic-bezier(.23,1,.32,1)}
-*{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:24px}
-body{margin:0;background:#fff;color:var(--ink);font:400 18px/1.6 'Ysabeau Office',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
-img{display:block;max-width:100%;height:auto}
-h1,h2,h3{font-family:var(--head);font-weight:400;line-height:1.02;margin:0;text-wrap:balance}
-h2{font-size:clamp(40px,4.8vw,70px)}
-h3{font-size:28px;line-height:1.15}
-p{margin:0}
-a{color:inherit;text-underline-offset:.2em}
-button,input,textarea{font:inherit;color:inherit}
-:focus-visible{outline:2px solid currentColor;outline-offset:3px}
-[hidden]{display:none!important}
-.w{max-width:1280px;margin:0 auto;padding-inline:max(5vw,20px)}
-.band{padding-block:clamp(84px,10vw,150px)}
-.lead{color:var(--soft);max-width:46ch;margin-top:20px}
-.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 28px;border:1px solid var(--red);border-radius:2px;background:var(--red);color:#fff;font-weight:600;text-decoration:none;cursor:pointer;transition:background-color .2s var(--ease),transform .15s var(--ease)}
-.btn:active{transform:scale(.97)}
-.btn.inv{background:#fff;color:var(--red);border-color:#fff}
-@media(hover:hover) and (pointer:fine){.btn:hover{background:#541019}.btn.inv:hover{background:#f3e3e4}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
-
-.top{background:var(--red);color:#fff;padding-bottom:clamp(150px,20vw,290px)}
-nav{display:flex;align-items:center;gap:8px 28px;min-height:84px;font-size:17px}
-nav a{text-decoration:none;padding:10px 0}
-nav a:first-child{font:400 25px/1.1 var(--head);margin-right:auto}
-@media(hover:hover){nav a:hover{text-decoration:underline}}
-.top h1{font-size:clamp(50px,8.4vw,132px);line-height:.94;margin-top:clamp(36px,6vw,84px);letter-spacing:-.012em}
-.say{display:flex;flex-wrap:wrap;gap:28px 64px;align-items:center;margin-top:clamp(26px,3vw,44px)}
-.say p{max-width:46ch;font-size:clamp(18px,1.5vw,21px);color:#f2dfe0}
-@media(max-width:760px){nav a:nth-child(n+2):not(:last-child){display:none}nav a:first-child{font-size:22px}}
-
-/* the samples: a still strip with arrows */
-.strip{margin-top:calc(-1*clamp(110px,15vw,220px))}
-.gal{list-style:none;margin:0;display:flex;gap:clamp(12px,1.6vw,24px);overflow-x:auto;scroll-snap-type:x mandatory;padding:0 max(5vw,20px,(100vw - 1280px)/2 + 5vw) 6px;scroll-padding-inline:max(5vw,20px,(100vw - 1280px)/2 + 5vw);scrollbar-width:none}
-.gal::-webkit-scrollbar{display:none}
-.gal li{flex:none;width:min(82vw,720px);scroll-snap-align:start}
-.gal a{display:block;text-decoration:none}
-.gal img{width:100%;aspect-ratio:16/10;object-fit:cover;object-position:top;border:1px solid var(--line);background:var(--pale)}
-.gal b{display:block;font:400 28px/1.2 var(--head);margin-top:18px}
-.gal span{color:var(--soft)}
-@media(hover:hover){.gal a:hover b{text-decoration:underline;text-decoration-thickness:1px}}
-.row{display:flex;justify-content:space-between;align-items:center;gap:20px;margin-top:26px;color:var(--soft);font-size:16px}
-.gb{width:50px;height:50px;border:1px solid var(--ink);border-radius:2px;background:none;color:var(--ink);cursor:pointer;display:inline-grid;place-items:center;margin-left:6px}
-.gb svg{width:20px;height:20px}
-@media(hover:hover){.gb:hover{background:var(--ink);color:#fff}}
-
-/* the working example */
-.try{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,44px);align-items:start;margin-top:clamp(36px,4vw,60px)}
-.try h3{font:600 17px 'Ysabeau Office',sans-serif;margin-bottom:12px}
-.own{background:var(--ink);color:#f5f1ee;padding:clamp(18px,2.2vw,30px)}
-.own .g button{color:#f5f1ee}
-.guest{background:var(--pale);padding:clamp(18px,2.6vw,38px)}
-.mon{font:400 30px/1 var(--head);display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
-.mon small{font:400 15px 'Ysabeau Office',sans-serif;opacity:.75}
-.g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;text-align:center}
-.g i{font-style:normal;font-size:13px;opacity:.7;padding-bottom:4px}
-.g button,.g span{min-height:50px;border:0;background:none;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;font-weight:600;font-size:17px;border-radius:2px;font-variant-numeric:tabular-nums}
-.g button{cursor:pointer;background:#2e2623}
-.g small{font-size:12px;font-weight:500;opacity:.85}
-.g [aria-pressed=true]{outline:2px solid #fff;outline-offset:-2px}
-.own .x{background:#7b2d2a}
-.guest .g span{background:#fff}
-.guest .g small{color:var(--free);opacity:1}
-.guest .g .x{background:none;color:var(--shut);text-decoration:line-through}
-.guest .new{box-shadow:inset 0 0 0 2px var(--red)}
-.act{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:20px;min-height:52px}
-.act button{min-height:48px;min-width:48px;padding:0 16px;border:1px solid #8d817b;border-radius:2px;background:none;color:inherit;cursor:pointer;font-weight:600}
-.act button:active{transform:scale(.97)}
-.act b{font:400 32px/1 var(--head);min-width:3.1em;text-align:center}
-.act #shut{margin-left:auto}
-@media(max-width:480px){.act{gap:6px}.act button{padding:0 12px}.act b{font-size:28px;min-width:2.5em}}
-.hint{margin-top:14px;font-size:16px;opacity:.85;min-height:3.2em}
-@media(max-width:860px){.try{grid-template-columns:minmax(0,1fr)}}
-
-.flow{background:var(--pale)}
-.shots{list-style:none;padding:0;margin:clamp(36px,4vw,60px) 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(16px,2.4vw,36px)}
-.shots img{width:100%;aspect-ratio:390/700;object-fit:cover;object-position:top;border:1px solid var(--line);background:#fff}
-.shots h3{margin-top:20px;font-size:25px}
-.shots p{color:var(--soft);font-size:17px;margin-top:6px}
-@media(max-width:860px){.shots{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;margin-inline:calc(-1*max(5vw,20px));padding-inline:max(5vw,20px);scroll-padding-inline:max(5vw,20px)}.shots li{flex:none;width:min(68vw,300px);scroll-snap-align:start}}
-
-.sum{background:var(--red);color:#fff}
-.sum .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(36px,6vw,96px);align-items:center}
-.sum label{display:block;margin-top:34px;font-weight:600}
-.sum input{width:100%;height:44px;margin:6px 0 0;accent-color:#fff;cursor:pointer}
-.sum dl{margin:0}
-.sum dt{color:#f0d6d8}
-.sum dd{margin:0 0 26px;font:400 clamp(60px,8vw,118px)/1 var(--head);font-variant-numeric:lining-nums tabular-nums}
-.sum dd+dt+dd{font-size:clamp(40px,4.4vw,64px);margin:0}
-.sum small{display:block;margin-top:30px;color:#f0d6d8;font-size:16px;max-width:52ch}
-@media(max-width:860px){.sum .w{grid-template-columns:minmax(0,1fr)}}
-
-.shop{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(32px,5vw,80px);align-items:center}
-.shop img{border:1px solid var(--line)}
-.shop .btn{margin-top:28px}
-@media(max-width:860px){.shop{grid-template-columns:minmax(0,1fr)}}
-
-.pr{margin-top:clamp(36px,4vw,56px);border-top:1px solid var(--ink)}
-.pr div{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,6fr) auto;gap:6px 32px;align-items:baseline;padding:22px 0;border-bottom:1px solid var(--line)}
-.pr p{color:var(--soft)}
-.pr b{font:400 38px/1 var(--head);text-align:right;white-space:nowrap;font-variant-numeric:lining-nums}
-.pr .big{padding:34px 0}
-.pr .big h3{font-size:38px}
-.pr .big b{font-size:clamp(56px,6vw,84px)}
-.fine{color:var(--soft);font-size:16px;margin-top:20px;max-width:74ch}
-@media(max-width:700px){.pr div{grid-template-columns:minmax(0,1fr) auto}.pr p{grid-column:1/-1;grid-row:2}}
-
-.how{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(32px,5vw,80px)}
-.how ol{list-style:none;margin:0;padding:0}
-.how li{padding:0 0 28px 30px;border-left:2px solid var(--red);position:relative}
-.how li:last-child{border-color:transparent;padding-bottom:0}
-.how li::before{content:"";position:absolute;left:-7px;top:9px;width:12px;height:12px;border-radius:50%;background:var(--red)}
-.how li p{color:var(--soft)}
-details{border-bottom:1px solid var(--line)}
-summary{cursor:pointer;padding:18px 0;font:400 25px/1.25 var(--head)}
-details p{padding:0 0 22px;max-width:62ch;color:var(--soft)}
-.qa{border-top:1px solid var(--line)}
-@media(max-width:860px){.how{grid-template-columns:minmax(0,1fr)}}
-
-#mail{background:var(--ink);color:#f5f1ee}
-#mail .w{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(36px,6vw,96px)}
-#mail .lead{color:#c9beb8}
-.me{margin-top:30px;display:grid;gap:10px;justify-items:start}
-.me a{font:400 30px/1.2 var(--head);overflow-wrap:anywhere}
-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-content:start}
-form label{display:grid;gap:6px;font-weight:600;font-size:16px}
-form .full{grid-column:1/-1}
-form input,form textarea{width:100%;min-height:52px;padding:10px 14px;background:#fff;color:var(--ink);border:0;border-radius:2px;font-size:17px;font-weight:400}
-form textarea{min-height:130px;resize:vertical}
-form [aria-invalid=true]{box-shadow:0 0 0 3px #e08a80}
-form small{color:#c9beb8;font-size:15px}
-#msg{min-height:1.6em}
-@media(max-width:860px){#mail .w{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:520px){form{grid-template-columns:minmax(0,1fr)}}
-footer{background:var(--ink);color:#b8aca6;font-size:15px;padding:0 0 36px}
-footer p{border-top:1px solid #40352f;padding-top:24px}
-</style>
+<link rel="stylesheet" href="home.css">
 </head>
 <body>
-<header class="top" id="top"><div class="w">
-<nav aria-label="Μενού"><a href="#top" id="name">Ιστοσελίδες για καταλύματα</a><a href="#dokimi">Δοκιμάστε το</a><a href="#times">Τιμές</a><a href="#rotiseis">Ερωτήσεις</a><a href="#mail">Επικοινωνία</a></nav>
-<h1>Δική σας σελίδα, δικές σας κρατήσεις</h1>
-<div class="say"><p>Φτιάχνω ιστοσελίδες για δωμάτια, βίλες και μικρές επιχειρήσεις, στα ελληνικά και στα αγγλικά. Τις τιμές και τις μέρες τις αλλάζετε εσείς, από το κινητό.</p>
-<a class="btn inv" href="#mail">Ζητήστε δωρεάν δείγμα</a></div>
-</div></header>
+<header id="top" class="hero">
+<nav aria-label="Μενού"><a href="#top" class="brand" id="name">Κατώφλι</a><a href="#deigmata">Δείγματα</a><a href="#times">Τιμές</a><a href="#rotiseis">Ερωτήσεις</a><a href="#mail">Επικοινωνία</a></nav>
+<div class="stage" id="stage">
+<img class="out" src="deigmata/alismari/img/hero.jpg" alt="" width="1600" height="1067">
+<canvas id="glass" width="900" height="731" aria-hidden="true"></canvas>
+<img class="room" src="img/p/frame.webp" alt="Σαλόνι με ζεστό φως. Το παράθυρο είναι θαμπωμένο και πίσω του φαίνεται μια βίλα με πισίνα, το καλοκαίρι." width="1600" height="1067" fetchpriority="high">
+<img class="eve" id="eve" src="img/p/eve.webp" alt="" width="1600" height="1067" fetchpriority="high">
+<p class="wipe" id="wipe">Σκουπίστε το τζάμι</p>
+</div>
+<div class="say"><h1>Απόψε, κάποιος ονειρεύεται καλοκαίρι</h1><div class="foot"><p>Ας βρει τη δική σας πόρτα ανοιχτή. Φτιάχνω ιστοσελίδες για δωμάτια, βίλες και μικρές επιχειρήσεις, στα ελληνικά και στα αγγλικά.</p><a class="btn" href="#mail">Ζητήστε δωρεάν δείγμα</a></div></div>
+</header>
 
 <main>
-<section class="strip" aria-label="Δείγματα">
-<ul class="gal" id="gal" tabindex="0">
-<li><a href="deigmata/alismari/index.html"><img src="img/alismari.jpg" alt="Αρχική σελίδα για βίλα με πισίνα, με μπάρα για ημερομηνίες και άτομα" width="1280" height="800"><b>Villa Alismari</b><span>Βίλα και στούντιο, με ημερολόγιο τιμών</span></a></li>
-<li><a href="deigmata/elati/index.html"><img src="img/elati.jpg" alt="Αρχική σελίδα για ορεινό κατάλυμα" width="1280" height="800"><b>Ελάτη Mountain Lodge</b><span>Κατάλυμα στο βουνό</span></a></li>
-<li><a href="deigmata/nereida/index.html"><img src="img/nereida.jpg" alt="Αρχική σελίδα για ενοικίαση σκαφών" width="1280" height="800" loading="lazy"><b>Νηρηίδα</b><span>Βάρκες και εκδρομές</span></a></li>
-<li><a href="deigmata/strosi/index.html"><img src="img/strosi.jpg" alt="Αρχική σελίδα για ταβέρνα" width="1280" height="800" loading="lazy"><b>Στρώση</b><span>Οικογενειακή ταβέρνα</span></a></li>
-<li><a href="deigmata/dentro/index.html"><img src="img/dentro.jpg" alt="Αρχική σελίδα για καφέ" width="1280" height="800" loading="lazy"><b>Μικρό Δέντρο</b><span>Καφέ της γειτονιάς</span></a></li>
-<li><a href="deigmata/fota/index.html"><img src="img/fota.jpg" alt="Αρχική σελίδα για πέτρινο ξενώνα" width="1280" height="800" loading="lazy"><b>Επτά Φώτα</b><span>Πέτρινος ξενώνας</span></a></li>
-<li><a href="deigmata/stagona/index.html"><img src="img/stagona.jpg" alt="Αρχική σελίδα για μπαρ" width="1280" height="800" loading="lazy"><b>Σταγόνα</b><span>Μπαρ με κοκτέιλ και βινύλια</span></a></li>
-<li><a href="deigmata/pilos/index.html"><img src="img/pilos.jpg" alt="Αρχική σελίδα για εργαστήριο κεραμικής" width="1280" height="800" loading="lazy"><b>Πηλός</b><span>Εργαστήριο κεραμικής</span></a></li>
+<section class="work" id="deigmata"><div class="bgs" id="bgs" aria-hidden="true">
+<i style="background-image:url(img/p/b-alismari.jpg)"></i>
+<i style="background-image:url(img/p/b-pilos.jpg)"></i>
+<i style="background-image:url(img/p/b-elati.jpg)"></i>
+<i style="background-image:url(img/p/b-dentro.jpg)"></i>
+<i style="background-image:url(img/p/b-nereida.jpg)"></i>
+<i style="background-image:url(img/p/b-strosi.jpg)"></i>
+<i style="background-image:url(img/p/b-fota.jpg)"></i>
+<i style="background-image:url(img/p/b-stagona.jpg)"></i>
+</div>
+<div class="w"><h2>Κάθε τόπος έχει τον δικό του αέρα</h2><p class="lead">Οκτώ δείγματα, για φανταστικές επιχειρήσεις. Ανοίξτε ένα όπως θα το άνοιγε ο πελάτης σας, στο κινητό.</p></div>
+<ul class="phones" id="phones" tabindex="0" aria-label="Δείγματα ιστοσελίδων">
+<li><a href="deigmata/alismari/index.html"><span class="ph"><img src="img/doors/alismari.jpg" alt="Η σελίδα στο κινητό" width="546" height="1182" loading="lazy"></span><b>Villa Alismari</b><span>Βίλα και στούντιο, με ημερολόγιο τιμών</span></a></li>
+<li><a href="deigmata/pilos/index.html"><span class="ph"><img src="img/doors/pilos.jpg" alt="Η σελίδα στο κινητό" width="546" height="1182" loading="lazy"></span><b>Πηλός</b><span>Εργαστήριο κεραμικής, με πηλό που πλάθετε στην οθόνη</span></a></li>
+<li><a href="deigmata/elati/index.html"><span class="ph"><img src="img/doors/elati.jpg" alt="Η σελίδα στο κινητό" width="546" height="1182" loading="lazy"></span><b>Ελάτη Mountain Lodge</b><span>Κατάλυμα στο βουνό</span></a></li>
+<li><a href="deigmata/dentro/index.html"><span class="ph"><img src="img/doors/dentro.jpg" alt="Η σελίδα στο κινητό" width="546" height="1182" loading="lazy"></span><b>Μικρό Δέντρο</b><span>Καφέ της γειτονιάς</span></a></li>
+<li><a href="deigmata/nereida/index.html"><span class="ph"><img src="img/doors/nereida.jpg" alt="Η σελίδα στο κινητό" width="546" height="1182" loading="lazy"></span><b>Νηρηίδα</b><span>Βάρκες και εκδρομές</span></a></li>
+<li><a href="deigmata/strosi/index.html"><span class="ph"><img src="img/doors/strosi.jpg" alt="Η σελίδα στο κινητό" width="546" height="1182" loading="lazy"></span><b>Στρώση</b><span>Οικογενειακή ταβέρνα</span></a></li>
+<li><a href="deigmata/fota/index.html"><span class="ph"><img src="img/doors/fota.jpg" alt="Η σελίδα στο κινητό" width="546" height="1182" loading="lazy"></span><b>Επτά Φώτα</b><span>Πέτρινος ξενώνας</span></a></li>
+<li><a href="deigmata/stagona/index.html"><span class="ph"><img src="img/doors/stagona.jpg" alt="Η σελίδα στο κινητό" width="546" height="1182" loading="lazy"></span><b>Σταγόνα</b><span>Μπαρ με κοκτέιλ και βινύλια</span></a></li>
 </ul>
-<div class="w"><div class="row"><span>Οκτώ δείγματα για φανταστικές επιχειρήσεις. Πατήστε ένα για να το ανοίξετε.</span><span style="flex:none"><button class="gb" type="button" data-dir="-1" aria-label="Προηγούμενα δείγματα"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button><button class="gb" type="button" data-dir="1" aria-label="Επόμενα δείγματα"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button></span></div></div>
+<div class="w arrows"><button class="gb" type="button" data-dir="-1" aria-label="Προηγούμενο δείγμα"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button><button class="gb" type="button" data-dir="1" aria-label="Επόμενο δείγμα"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button></div>
 </section>
 
 <section class="band" id="dokimi"><div class="w">
-<h2>Αλλάξτε μια τιμή και δείτε τι γίνεται</h2>
-<p class="lead">Ο σκούρος πίνακας είναι ο δικός σας, ο ανοιχτός αυτό που βλέπει ο επισκέπτης. Πατήστε μια μέρα στον δικό σας, αλλάξτε την τιμή ή κλείστε τη μέρα.</p>
+<h2>Τα κλειδιά τα κρατάτε εσείς</h2>
+<p class="lead">Ο πίνακάς σας στο κινητό, και μαζί αυτό που βλέπει ο επισκέπτης. Διαλέξτε μια μέρα, αλλάξτε την τιμή ή κλείστε την.</p>
 <div class="try">
 <div class="own"><h3>Ο πίνακάς σας</h3><div class="mon">Ιούλιος<small>Δίκλινο</small></div><div class="g" id="own"></div>
 <div class="act"><button type="button" id="less" aria-label="5 ευρώ λιγότερα">−5</button><b id="val"></b><button type="button" id="more" aria-label="5 ευρώ περισσότερα">+5</button><button type="button" id="shut"></button></div>
 <p class="hint" id="hint" role="status"></p></div>
-<div class="guest"><h3>Η σελίδα σας</h3><div class="mon">Ιούλιος<small>τιμή ανά βράδυ</small></div><div class="g" id="guest"></div></div>
+<div class="guest"><div class="card"><h3 class="mon">Ιούλιος<small>τιμή ανά βράδυ</small></h3><div class="g" id="guest"></div></div></div>
 </div>
 </div></section>
 
@@ -190,42 +69,45 @@ footer p{border-top:1px solid #40352f;padding-top:24px}
 <h2>Από το αίτημα ως την πληρωμή</h2>
 <p class="lead">Τίποτα δεν κλείνει χωρίς εσάς. Τα χρήματα πηγαίνουν κατευθείαν στον δικό σας λογαριασμό.</p>
 <ol class="shots">
-<li><img src="img/flow1.jpg" alt="Ο επισκέπτης διαλέγει ημερομηνίες στο κινητό και βλέπει το σύνολο" width="390" height="700" loading="lazy"><h3>Ο επισκέπτης διαλέγει</h3><p>Βλέπει τιμή και διαθεσιμότητα για κάθε μέρα και στέλνει αίτημα.</p></li>
-<li><img src="img/flow2.jpg" alt="Ο πίνακας του ιδιοκτήτη με το νέο αίτημα" width="390" height="700" loading="lazy"><h3>Εσείς απαντάτε</h3><p>Το αίτημα έρχεται στον πίνακα και στο email σας. Το επιβεβαιώνετε με ένα κουμπί.</p></li>
-<li><img src="img/flow3.jpg" alt="Το email επιβεβαίωσης με τη φωτογραφία του καταλύματος" width="390" height="700" loading="lazy"><h3>Φεύγει το email</h3><p>Με τη φωτογραφία, τις ημερομηνίες, την τιμή και τους όρους σας.</p></li>
-<li><img src="img/flow4.jpg" alt="Η σελίδα όπου ο επισκέπτης επιλέγει τρόπο πληρωμής" width="390" height="700" loading="lazy"><h3>Πληρώνει ο επισκέπτης</h3><p>Με κάρτα, Apple Pay, IRIS ή όπως αλλιώς θέλετε εσείς.</p></li>
+<li><span class="ph"><img src="img/flow1.jpg" alt="Ο επισκέπτης διαλέγει ημερομηνίες στο κινητό και βλέπει το σύνολο" width="390" height="700" loading="lazy"></span><h3>Ο επισκέπτης διαλέγει</h3><p>Βλέπει τιμή και διαθεσιμότητα για κάθε μέρα και στέλνει αίτημα.</p></li>
+<li><span class="ph"><img src="img/flow2.jpg" alt="Ο πίνακας του ιδιοκτήτη με το νέο αίτημα" width="390" height="700" loading="lazy"></span><h3>Εσείς απαντάτε</h3><p>Το αίτημα έρχεται στον πίνακα και στο email σας. Το επιβεβαιώνετε με ένα κουμπί.</p></li>
+<li><span class="ph"><img src="img/flow3.jpg" alt="Το email επιβεβαίωσης με τη φωτογραφία του καταλύματος" width="390" height="700" loading="lazy"></span><h3>Φεύγει το email</h3><p>Με τη φωτογραφία, τις ημερομηνίες, την τιμή και τους όρους σας.</p></li>
+<li><span class="ph"><img src="img/flow4.jpg" alt="Η σελίδα όπου ο επισκέπτης επιλέγει τρόπο πληρωμής" width="390" height="700" loading="lazy"></span><h3>Πληρώνει ο επισκέπτης</h3><p>Με κάρτα, Apple Pay, IRIS ή όπως αλλιώς θέλετε εσείς.</p></li>
 </ol>
 <p class="fine">Εικόνες από δείγμα, με φανταστικά στοιχεία.</p>
 </div></section>
 
 <section class="band sum"><div class="w">
-<div><h2>Πόσα κρατάει η προμήθεια;</h2>
+<div><h2>Στα είκοσι βράδια, τα τρία τα δουλεύετε για την προμήθεια</h2>
 <label for="inc">Κρατήσεις μέσα από πλατφόρμες, τον χρόνο: <span id="incv"></span></label>
 <input type="range" id="inc" min="5000" max="80000" step="1000" value="20000">
-<small>Υπολογισμός με προμήθεια 15%, που είναι η πιο συνηθισμένη· δείτε τη δική σας στο συμβόλαιό σας. Είναι παράδειγμα, όχι υπόσχεση. Στις απευθείας κρατήσεις με κάρτα πληρώνετε μόνο το κόστος της κάρτας, περίπου 2%.</small></div>
-<dl><dt>Προμήθεια τον χρόνο</dt><dd id="com"></dd><dt>Αν μία στις τέσσερις έρθει απευθείας, γλιτώνετε</dt><dd id="sav"></dd></dl>
+<dl><div><dt>Προμήθεια τον χρόνο</dt><dd id="com"></dd></div><div><dt>Αν μία στις τέσσερις έρθει απευθείας, γλιτώνετε</dt><dd id="sav"></dd></div></dl></div>
+<div class="nights" id="nights" role="img" aria-label="Είκοσι δωμάτια με αναμμένα φώτα. Στα τρία τα φώτα σβήνουν: είναι η προμήθεια."></div>
+<small>Υπολογισμός με προμήθεια 15%, που είναι η πιο συνηθισμένη· δείτε τη δική σας στο συμβόλαιό σας. Είναι παράδειγμα, όχι υπόσχεση. Στις απευθείας κρατήσεις με κάρτα πληρώνετε μόνο το κόστος της κάρτας, περίπου 2%.</small>
 </div></section>
 
-<section class="band"><div class="w shop">
-<a href="deigmata/dentro/index.html"><img src="img/dentro.jpg" alt="Σελίδα για καφέ, με το όνομα μεγάλο δίπλα σε φωτογραφία με καφέδες" width="1280" height="800" loading="lazy"></a>
-<div><h2>Έχετε μαγαζί;</h2><p class="lead">Καφέ, ταβέρνα, κομμωτήριο, συνεργείο. Μία σελίδα με τις φωτογραφίες, τις τιμές και το ωράριό σας, και κουμπιά για κλήση και οδηγίες. Χωρίς πίνακα και κρατήσεις, γι’ αυτό κοστίζει λιγότερο.</p><a class="btn" href="#mail">Ζητήστε δωρεάν δείγμα</a></div>
+<section class="shop"><picture><source media="(max-width:700px)" srcset="deigmata/dentro/img/kapoutsino.jpg"><img src="deigmata/dentro/img/pagkos.jpg" alt="Ο πάγκος ενός μικρού καφέ, με αναμμένες λάμπες" width="1438" height="850" loading="lazy"></picture><div class="w">
+<h2>Έχετε μαγαζί;</h2><p class="lead">Καφέ, ταβέρνα, κομμωτήριο, συνεργείο. Μία σελίδα με τις φωτογραφίες, τις τιμές και το ωράριό σας, και κουμπιά για κλήση και οδηγίες. Χωρίς πίνακα και κρατήσεις, γι’ αυτό κοστίζει λιγότερο.</p><a class="btn" href="deigmata/dentro/index.html">Δείτε ένα καφέ</a>
 </div></section>
 
-<section class="band" id="times" style="padding-top:0"><div class="w">
+<section class="band" id="times"><div class="w">
 <h2>Τιμές</h2>
-<div class="pr">
-<div class="big"><h3>Κατάλυμα, με όλα</h3><p>Σελίδα σε δύο γλώσσες, ημερολόγιο, πίνακας, email επιβεβαίωσης, πληρωμή με κάρτα και IRIS, σύνδεση με το ημερολόγιο του Booking.com</p><b>550 €</b></div>
-<div><h3>Κατάλυμα, με πίνακα</h3><p>Τα ίδια χωρίς πληρωμές online: ο επισκέπτης πληρώνει στην άφιξη ή με κατάθεση</p><b>450 €</b></div>
-<div><h3>Κατάλυμα, απλή σελίδα</h3><p>Σελίδα σε δύο γλώσσες με φωτογραφίες, τιμές και στοιχεία επικοινωνίας, χωρίς πίνακα και ημερολόγιο</p><b>400 €</b></div>
-<div><h3>Μαγαζί, μία σελίδα</h3><p>Τι προσφέρετε, τιμές, ωράριο, κλήση και χάρτης</p><b>150 €</b></div>
-<div><h3>Μαγαζί, με φόρμα ή αγγλικά</h3><p>Μία σελίδα με φόρμα επικοινωνίας ή σε δύο γλώσσες</p><b>250 €</b></div>
-<div><h3>Μαγαζί, έως τέσσερις σελίδες</h3><p>Στα ελληνικά και στα αγγλικά, με φόρμα</p><b>450 €</b></div>
+<p class="lead">Πατήστε αυτό που σας ταιριάζει και το μήνυμά σας είναι έτοιμο.</p>
+<div class="bells">
+<div class="bp"><h3>Για κατάλυμα</h3>
+<button type="button" data-p="Κατάλυμα, με όλα (550 €)"><b>Με όλα</b><em>550 €</em><span>Σελίδα σε δύο γλώσσες, ημερολόγιο, πίνακας, email επιβεβαίωσης, πληρωμή με κάρτα και IRIS, σύνδεση με το ημερολόγιο του Booking.com</span></button>
+<button type="button" data-p="Κατάλυμα, με πίνακα (450 €)"><b>Με πίνακα</b><em>450 €</em><span>Τα ίδια χωρίς πληρωμές online: ο επισκέπτης πληρώνει στην άφιξη ή με κατάθεση</span></button>
+<button type="button" data-p="Κατάλυμα, απλή σελίδα (400 €)"><b>Απλή σελίδα</b><em>400 €</em><span>Δύο γλώσσες, φωτογραφίες, τιμές και στοιχεία επικοινωνίας, χωρίς πίνακα και ημερολόγιο</span></button></div>
+<div class="bp shopb"><h3>Για μαγαζί</h3>
+<button type="button" data-p="Μαγαζί, έως τέσσερις σελίδες (450 €)"><b>Έως τέσσερις σελίδες</b><em>450 €</em><span>Στα ελληνικά και στα αγγλικά, με φόρμα</span></button>
+<button type="button" data-p="Μαγαζί, με φόρμα ή αγγλικά (250 €)"><b>Με φόρμα ή αγγλικά</b><em>250 €</em><span>Μία σελίδα με φόρμα επικοινωνίας ή σε δύο γλώσσες</span></button>
+<button type="button" data-p="Μαγαζί, μία σελίδα (150 €)"><b>Μία σελίδα</b><em>150 €</em><span>Τι προσφέρετε, τιμές, ωράριο, κλήση και χάρτης</span></button></div>
 </div>
 <p class="fine">Μία φορά, τα μισά στην αρχή και τα μισά πριν ανέβει. Μετά, 30 € τον μήνα για κατάλυμα και 25 € για μαγαζί: λειτουργία και μικρές αλλαγές. Χωριστά είναι το domain, που το αγοράζετε στο όνομά σας, και η χρέωση της τράπεζας για κάθε πληρωμή με κάρτα.</p>
 </div></section>
 
-<section class="band" style="padding-top:0"><div class="w how">
-<h2>Πώς ξεκινάμε</h2>
+<section class="climb"><img src="deigmata/elati/img/spring.jpg" alt="Κάποιος με σακίδιο κοιτάζει μια πράσινη κοιλάδα" width="1600" height="1063" loading="lazy"><div class="steps">
+<h2>Πάμε μαζί, βήμα βήμα</h2>
 <ol>
 <li><h3>Μου γράφετε</h3><p>Τι έχετε, πού είναι, και έναν σύνδεσμο ή λίγες φωτογραφίες.</p></li>
 <li><h3>Βλέπετε δείγμα</h3><p>Δωρεάν, σε σύνδεσμο που ανοίγει στο κινητό σας. Αν δεν σας αρέσει, δεν χρωστάτε τίποτα.</p></li>
@@ -234,7 +116,7 @@ footer p{border-top:1px solid #40352f;padding-top:24px}
 </ol>
 </div></section>
 
-<section class="band" id="rotiseis" style="padding-top:0"><div class="w how">
+<section class="band" id="rotiseis"><div class="w how">
 <h2>Ερωτήσεις</h2>
 <div class="qa">
 <details><summary>Πρέπει να φύγω από το Booking;</summary><p>Όχι. Σας φέρνει νέους πελάτες, κρατήστε το. Η σελίδα είναι για όσους σας ξέρουν ήδη ή ψάχνουν το όνομά σας. Τα δύο ημερολόγια συνδέονται, ώστε μια κράτηση στο ένα να κλείνει τις μέρες και στο άλλο. Η ενημέρωση παίρνει λίγη ώρα.</p></details>
@@ -245,62 +127,27 @@ footer p{border-top:1px solid #40352f;padding-top:24px}
 </div>
 </div></section>
 
-<section class="band" id="mail"><div class="w">
-<div><h2>Ζητήστε ένα δείγμα</h2><p class="lead">Πείτε μου δυο λόγια για το κατάλυμα ή το μαγαζί σας. Το δείγμα είναι δωρεάν.</p><div class="me" id="me"></div></div>
+<section id="mail"><img src="deigmata/elati/img/stars.jpg" alt="" width="2000" height="1334" loading="lazy"><div class="w">
+<div><h2>Πείτε μου για τον τόπο σας</h2><p class="lead">Δυο λόγια για το κατάλυμα ή το μαγαζί σας φτάνουν. Το δείγμα είναι δωρεάν.</p><p class="pick" id="pick" role="status" hidden></p></div>
+<div class="me" id="me"></div>
 <form id="f" method="POST" novalidate hidden>
 <p hidden><label>Αφήστε το κενό<input name="_gotcha" tabindex="-1" autocomplete="off"></label></p>
 <label>Όνομα<input id="c-name" name="Όνομα" autocomplete="name" required></label>
 <label>Τηλέφωνο ή email<input id="c-to" name="Τηλέφωνο ή email" autocomplete="email" required></label>
 <label class="full">Επιχείρηση και περιοχή<input id="c-biz" name="Επιχείρηση" autocomplete="organization"></label>
 <label class="full">Τι θα θέλατε;<textarea id="c-txt" name="Μήνυμα"></textarea></label>
-<div class="full"><button class="btn inv" id="send" type="submit">Στείλτε το</button></div>
+<div class="full"><button class="btn" id="send" type="submit">Στείλτε το</button></div>
 <p class="full" id="msg" role="status"></p>
 <small class="full">Τα στοιχεία σας τα χρησιμοποιώ μόνο για να σας απαντήσω. Η φόρμα περνάει από την υπηρεσία Formspree· αν θέλετε να διαγραφούν, αρκεί να μου το πείτε.</small>
 </form>
-</div></section>
+</div>
+</section>
 </main>
 <footer><div class="w"><p>Όλα τα δείγματα είναι για φανταστικές επιχειρήσεις. Φωτογραφίες δειγμάτων: Unsplash.</p></div></footer>
 
 <script src="me.js"></script>
-<script>
-{
-const $=i=>document.getElementById(i),eur=n=>Math.round(n).toLocaleString('el-GR')+' €';
-if(ME.name)$('name').textContent=ME.name;
-for(const [k,href,label] of [['phone',v=>'tel:'+v.replace(/[^+\d]/g,''),''],['viber',v=>'viber://chat?number='+encodeURIComponent(v.replace(/[^+\d]/g,'')),'Viber '],['email',v=>'mailto:'+v,'']])
-  if(ME[k]){const a=document.createElement('a');a.href=href(ME[k]);a.textContent=label+ME[k];$('me').append(a)}
-
-if(ME.form)$('f').hidden=false;
-else if(!$('me').children.length)$('me').textContent='Λείπουν τα στοιχεία επικοινωνίας: συμπλήρωσέ τα στο αρχείο me.js πριν ανεβάσεις τη σελίδα.';
-
-const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-document.querySelectorAll('.gb').forEach(b=>b.onclick=()=>$('gal').scrollBy({left:+b.dataset.dir*$('gal').firstElementChild.offsetWidth,behavior:calm?'auto':'smooth'}));
-
-// the example: one month, one source for both calendars. 1 July 2027 is a Thursday
-const lead=3,day=Array.from({length:31},(_,i)=>({p:[4,5].includes((i+lead)%7)||i>14?95:85,x:[8,9,10,20,21].includes(i)}));let on=14,last=-1;
-const wd=['Δε','Τρ','Τε','Πε','Πα','Σα','Κυ'].map(d=>`<i>${d}</i>`).join('');
-const cells=f=>wd+day.map((d,i)=>f(d,i,i?'':` style="grid-column-start:${lead+1}"`)).join('');
-function draw(t){
-  $('own').innerHTML=cells((d,i,s)=>`<button type="button" data-i="${i}"${s} class="${d.x?'x':''}" aria-pressed="${i===on}" aria-label="${i+1} Ιουλίου, ${d.x?'κλειστή':d.p+' ευρώ'}">${i+1}<small>${d.x?'κλειστή':d.p}</small></button>`);
-  $('guest').innerHTML=cells((d,i,s)=>`<span${s} class="${d.x?'x':''}${i===last?' new':''}">${i+1}<small>${d.x?'':d.p+' €'}</small></span>`);
-  const d=day[on];$('val').textContent=d.x?'–':eur(d.p);$('less').disabled=$('more').disabled=d.x;$('shut').textContent=d.x?'Άνοιγμα':'Κλείσιμο';$('hint').textContent=t;
-}
-$('own').onclick=e=>{const b=e.target.closest('button');if(!b)return;on=+b.dataset.i;draw(`${on+1} Ιουλίου. Αλλάξτε την τιμή ή ${day[on].x?'ανοίξτε':'κλείστε'} τη μέρα.`);$('own').querySelector(`[data-i="${on}"]`).focus()};
-const price=n=>()=>{const d=day[on];d.p=Math.min(300,Math.max(20,d.p+n));last=on;draw(`${on+1} Ιουλίου: ο επισκέπτης βλέπει τώρα ${eur(d.p)}.`)};
-$('less').onclick=price(-5);$('more').onclick=price(5);
-$('shut').onclick=()=>{const d=day[on];d.x=!d.x;last=on;draw(d.x?`${on+1} Ιουλίου: κλειστή. Κανείς δεν μπορεί να τη ζητήσει.`:`${on+1} Ιουλίου: ανοιχτή ξανά, με ${eur(d.p)}.`)};
-draw('Διαλεγμένη: 15 Ιουλίου. Πατήστε +5 ή «Κλείσιμο».');
-
-const sum=()=>{const v=+$('inc').value;$('incv').textContent=eur(v);$('com').textContent=eur(v*.15);$('sav').textContent=eur(v*.15/4)};$('inc').oninput=sum;sum();
-
-// formspree.io takes the message and emails it
-$('f').onsubmit=async e=>{e.preventDefault();const need=[$('c-name'),$('c-to')],to=$('c-to').value.trim(),say=t=>$('msg').textContent=t;
-  need[0].setAttribute('aria-invalid',!need[0].value.trim());need[1].setAttribute('aria-invalid',!(/^\S+@\S+\.\S+$/.test(to)||to.replace(/\D/g,'').length>=10));
-  const bad=need.find(i=>i.getAttribute('aria-invalid')==='true');if(bad){say('Συμπληρώστε το όνομά σας και ένα σωστό τηλέφωνο ή email.');return bad.focus()}
-  $('send').disabled=true;say('Αποστολή…');
-  try{const r=await fetch(ME.form,{method:'POST',headers:{Accept:'application/json'},body:new FormData($('f'))});if(!r.ok)throw 0;$('f').reset();say('Ευχαριστώ! Το μήνυμα στάλθηκε και θα σας απαντήσω σύντομα.')}
-  catch{say('Δεν στάλθηκε. Δοκιμάστε ξανά σε λίγο.'+(ME.phone?' Ή καλέστε στο '+ME.phone+'.':''))}
-  $('send').disabled=false};
-}
-</script>
+<script src="js/gsap.min.js"></script>
+<script src="js/ScrollTrigger.min.js"></script>
+<script src="js/home.js"></script>
 </body>
 </html>
