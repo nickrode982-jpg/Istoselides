@@ -32,10 +32,12 @@ test('every page has its own title and description, valid structured data and la
   }
 });
 test('prices in the pages are the ones charged', () => {
-  const { menu, guide, cal } = globalThis.PRODUCTS, home = text('index.html');
-  assert.match(home, new RegExp(`Κατάλογος με QR.*?${menu.price} € τον χρόνο.*?Οδηγός επισκέπτη.*?${guide.price} € μία φορά.*?Ημερολόγιο κρατήσεων.*?${cal.price} € τον χρόνο`, 's'));
-  for (const [f, p] of [['katalogos', menu], ['odigos', guide], ['imerologio', cal]]) { const s = text(f + '/index.html'); assert.ok(s.includes(`Μετά ${p.price} €`), f); assert.ok(s.includes(`"price": "${p.price}"`), f); assert.ok(s.includes(`${globalThis.TRIAL} μέρες δωρεάν`), f); }
-  for (const p of Object.values(globalThis.PRODUCTS)) assert.ok(text('synergates/index.html').includes(`>${p.price} €<`));
-  assert.ok(text('en/index.html').includes(`€${cal.price} a year`));
+  const { menu, guide, cal } = globalThis.PRODUCTS, old = [], want = (f, x) => { const s = text(f + 'index.html'); if (!(x instanceof RegExp ? x.test(s) : s.includes(x))) old.push(`${f}index.html: ${x}`); };
+  for (const [name, p, how] of [['Κατάλογος με QR', menu, 'τον χρόνο'], ['Οδηγός επισκέπτη', guide, 'μία φορά'], ['Ημερολόγιο κρατήσεων', cal, 'τον χρόνο']]) {
+    want('', new RegExp(`<h3>${name}</h3>[^\\n]{0,160}<em>${p.price} € ${how}</em>`)); want('synergates/', `>${p.price} €<`);
+    for (const x of [`Μετά ${p.price} €`, `"price": "${p.price}"`, `${globalThis.TRIAL} μέρες δωρεάν`]) want(p.path + '/', x);
+  }
+  want('en/', `€${cal.price} a year`);
+  assert.deepEqual(old, [], 'pages that do not say this');
 });
 test('the list of dishes in /piata/ is the one the menu translates from', () => { const [a, b] = parts(); assert.equal(text('piata/index.html'), `${a}\n${table()}\n${b}`); });
