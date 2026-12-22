@@ -42,44 +42,41 @@ else{
   gsap.timeline({scrollTrigger:{trigger:'#nights',start:'top 55%'}}).to(off,{keyframes:{filter:['brightness(1)','brightness(.4)','brightness(.95)','brightness(.12)']},duration:.7,stagger:.55,ease:'none'});
 }
 
-// the lake moves: the still reflection is bent by small waves, and a touch leaves a ring
-if(!calm){
-  const cv=$('lake'),gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,powerPreference:'low-power'}),im=new Image;
-  if(gl){im.src='img/p/water.jpg';im.decode().then(()=>{
-    const p=gl.createProgram(),sh=(t,x)=>{const s=gl.createShader(t);gl.shaderSource(s,x);gl.compileShader(s);gl.attachShader(p,s)};
-    sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}');
-    sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 v;uniform sampler2D s;uniform float t;uniform vec3 r[4];
-// v is the strip of water, w the same point on the lake's surface seen from above
-vec2 lake(vec2 q){float z=1./(q.y+.16);return vec2((q.x-.5)*z*5.,z*3.);}
-float wave(vec2 w,vec2 d,float f,float k){return cos(dot(w,d)*f+t*k);}
-void main(){vec2 w=lake(v);vec2 g=vec2(0.);
-g+=vec2(.25,.9)*wave(w+.35*sin(w.yx*1.7+t*.23),vec2(.22,1.),5.2,1.25);
-g+=vec2(-.4,.7)*wave(w+.3*sin(w.yx*2.3-t*.31),vec2(-.45,.9),8.7,1.7)*.7;
-g+=vec2(.7,.5)*wave(w,vec2(.8,.6),13.,2.3)*.4;
-g+=vec2(-.3,.8)*wave(w+.2*sin(w.yx*4.1),vec2(-.15,1.),21.,3.1)*.3;
-float calmer=.55+.45*sin(w.x*.9+t*.11)*sin(w.y*1.3-t*.07);g*=calmer;
-for(int i=0;i<4;i++){float a=t-r[i].z;if(a>0.&&a<5.){vec2 d=w-lake(r[i].xy);float l=length(d)+.001,e=l-a*.55;g+=d/l*cos(e*22.)*exp(-e*e*26.)*exp(-a*.8)*3.;}}
-float n=.25+.75*v.y;vec2 q=v+vec2(g.x*.004,g.y*.052)*n;q.y=clamp(q.y,.045,.985);
-float m=texture2D(s,vec2(v.x,.5+v.y*.5)).r;vec3 c=texture2D(s,vec2(q.x,q.y*.5)).rgb;
-c+=vec3(1.,.86,.66)*smoothstep(.95,2.1,g.y)*.16*n;c*=1.+g.y*.05;
-gl_FragColor=vec4(c*m,m);}`);
-    gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return;gl.useProgram(p);
-    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const at=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);
-    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);for(const [k,x] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,x);
-    const T=gl.getUniformLocation(p,'t'),R=gl.getUniformLocation(p,'r'),rings=new Float32Array(12).fill(-99),now=()=>performance.now()/1000;let next=0,on=false;
-    const size=()=>{const b=cv.getBoundingClientRect(),k=Math.min(2,devicePixelRatio||1,1600/b.width);cv.width=b.width*k;cv.height=b.height*k;gl.viewport(0,0,cv.width,cv.height)};size();addEventListener('resize',size);
-    cv.addEventListener('pointerdown',e=>{const b=cv.getBoundingClientRect();rings.set([(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height,now()],next*3);next=(next+1)%4});
-    const loop=()=>{if(!on)return;gl.uniform1f(T,now());gl.uniform3fv(R,rings);gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(loop)};
-    new IntersectionObserver(([e])=>{const was=on;on=e.isIntersecting;if(on&&!was)loop()}).observe(cv);
-  }).catch(()=>{})}
-}
+// the visitor's own name becomes a site while they type; until then it shows a few made-up ones
+const K={vila:['alismari/img/hero.jpg','Η βίλα  Παροχές  Κρατήσεις','Όλο το σπίτι δικό σας, με πισίνα','Δείτε ημερομηνίες',/βιλ|vil/],
+ domatia:['elati/img/summer.jpg','Δωμάτια  Τιμές  Χάρτης','Ένα δωμάτιο με το ηλιοβασίλεμα μέσα','Βρείτε δωμάτιο',/δωματ|ενοικ|room|studio|στουντ/],
+ xenonas:['elati/img/chalet.jpg','Ο ξενώνας  Δωμάτια  Γύρω μας','Ξύλο, τζάκι και η λίμνη μπροστά σας','Κλείστε διαμονή',/ξενων|πανσιον|hotel|ξενοδ|σαλε|chalet/],
+ kafe:['dentro/img/pagkos.jpg','Κατάλογος  Το μαγαζί  Ώρες','Καφές από τις 7 το πρωί','Παραγγείλτε',/καφε|cafe|coffee|μπαρ/],
+ fournos:['dentro/img/krouasan.jpg','Ψωμιά  Γλυκά  Ώρες','Το πρώτο ταψί βγαίνει στις 7','Δείτε τι έχει σήμερα',/φουρν|αρτο|ψωμ|bak|ζαχαρ/]};
+const biz=$('biz'),site=$('site'),hero=$('top'),big=$('big'),pen=document.createElement('canvas').getContext('2d');let kind='vila',yours=false,chose=false;
+const plain=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),
+ LAT={α:'a',β:'v',γ:'g',δ:'d',ε:'e',ζ:'z',η:'i',θ:'th',ι:'i',κ:'k',λ:'l',μ:'m',ν:'n',ξ:'x',ο:'o',π:'p',ρ:'r',σ:'s',ς:'s',τ:'t',υ:'y',φ:'f',χ:'ch',ψ:'ps',ω:'o'},
+ web=s=>plain(s).replace(/ου/g,'ou').replace(/([αε])υ(?=[θκξπσςτφχψ]|$)/g,'$1φ').replace(/([αε])υ/g,'$1β').replace(/μπ/g,'b').replace(/[α-ως]/g,c=>LAT[c]||'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'to-onoma-sas';
+// the largest size at which the name fills its place, on one line or two
+function fit(){const t=(biz.value.trim()||'Το όνομά σας').replace(/\s+/g,' '),y=getComputedStyle(big),box=site.querySelector('.pg'),w=box.clientWidth-52,h=box.clientHeight*(w<400?.33:.40);pen.font=`${y.fontWeight} 100px ${y.fontFamily}`;
+ const wide=s=>pen.measureText(s).width/100,size=l=>Math.min(w/Math.max(...l.map(wide)),h/(l.length*1.02),230);let best=[t];const q=t.split(' ');for(let i=1;i<q.length;i++){const l=[q.slice(0,i).join(' '),q.slice(i).join(' ')];if(size(l)>size(best)*1.12)best=l}
+ big.style.fontSize=Math.max(20,size(best)*.97)+'px';big.textContent=best.join('\n');$('logo').textContent=t;$('url').textContent=`www.${web(t)}.gr`;site.setAttribute('aria-label',`Παράδειγμα ιστοσελίδας για: ${t}`)}
+function show(k){kind=k;const [src,menu,tag,b]=K[k];hero.dataset.k=site.dataset.k=k;let im=site.querySelector(`img[data-k=${k}]`);if(!im){im=new Image;im.alt='';im.dataset.k=k;im.src='deigmata/'+src;site.querySelector('.pg').prepend(im)}
+ const on=()=>{if(kind===k)site.querySelectorAll('img').forEach(i=>i.classList.toggle('on',i===im))};im.complete?on():im.onload=on;$('menu').textContent=menu.replaceAll('  ','\u2003');$('tag').textContent=tag;$('sb').textContent=b;document.querySelectorAll('#kinds button').forEach(x=>{const is=x.dataset.k===k;x.setAttribute('aria-pressed',is);if(is)$('kinds').scrollTo({left:x.offsetLeft-$('kinds').offsetLeft-60,behavior:calm?'auto':'smooth'})});fit()}
+const guess=()=>{const p=plain(biz.value),k=Object.keys(K).find(k=>K[k][4].test(p));if(k&&k!==kind&&!chose)show(k);else fit()};
+const DEMO=[['vila','Βίλα Μελτέμι'],['kafe','Καφέ Ο Πλάτανος'],['domatia','Δωμάτια Ανατολή'],['fournos','Φούρνος Το Σιτάρι'],['xenonas','Ξενώνας Βελανιδιά']];let turn=0,timer,inView=true;
+const later=(f,t)=>{clearTimeout(timer);timer=setTimeout(f,t)};
+function type(){if(yours||calm||!inView||document.hidden)return;const v=biz.value,n=DEMO[(turn+1)%5];if(v&&!n[1].startsWith(v)){biz.value=v.slice(0,-1);fit();return later(type,34)}
+ if(kind!==n[0])show(n[0]);if(v.length<n[1].length){biz.value=n[1].slice(0,v.length+1);fit();return later(type,85)}turn++;later(type,3200)}
+biz.onfocus=()=>{if(yours!==true){yours=true;clearTimeout(timer);biz.value='';fit()}};biz.oninput=guess;biz.onkeydown=e=>{if(e.key==='Enter')biz.blur()};
+$('kinds').onclick=e=>{const b=e.target.closest('button');if(!b)return;clearTimeout(timer);chose=true;if(yours!==true){yours='demo';biz.value=DEMO.find(d=>d[0]===b.dataset.k)[1]}show(b.dataset.k)};
+const typed=()=>yours===true?biz.value.trim():'';
+$('want').onclick=()=>{const n=typed();if(n)letter(`Ιστοσελίδα για: ${n}`,`Θα ήθελα ένα δείγμα για: ${n}.\n\nΒρίσκεται: \nΣύνδεσμος ή φωτογραφίες: `,`Το μήνυμα για «${n}» είναι έτοιμο. Πατήστε το email, ή πείτε το στο τηλέφωνο.`)};
+show('vila');new ResizeObserver(fit).observe(site);document.fonts.ready.then(fit);later(type,3600);
+new IntersectionObserver(([e])=>{const was=inView;inView=e.isIntersecting;if(inView&&!was&&!yours)later(type,1200)}).observe(hero);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!yours)later(type,1200)});
+
+// a message ready to send, in the email link and in the form
+function letter(subject,body,note){const m='Καλησπέρα σας. '+body;$('pick').hidden=false;$('pick').textContent=note;$('c-txt').value=m;$('c-biz').value=typed();if($('to'))$('to').href=`mailto:${ME.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(m)}`}
 
 // choosing a package writes the message
 document.querySelectorAll('.bells button').forEach(b=>b.onclick=()=>{
   document.querySelectorAll('.bells button').forEach(o=>{o.classList.toggle('on',o===b);o.setAttribute('aria-pressed',o===b)});
-  const p=b.dataset.p,m=`Καλησπέρα σας. Με ενδιαφέρει: ${p}.\n\nΗ επιχείρησή μου λέγεται: \nΒρίσκεται: \nΣύνδεσμος ή φωτογραφίες: `;
-  $('pick').hidden=false;$('pick').textContent=`Διαλέξατε: ${p}. Πείτε το στο τηλέφωνο ή πατήστε το email, το μήνυμα είναι έτοιμο.`;$('c-txt').value=m;
-  if($('to'))$('to').href=`mailto:${ME.email}?subject=${encodeURIComponent('Ιστοσελίδα: '+p)}&body=${encodeURIComponent(m)}`;
+  const p=b.dataset.p;letter('Ιστοσελίδα: '+p,`Με ενδιαφέρει: ${p}.\n\nΗ επιχείρησή μου λέγεται: ${typed()}\nΒρίσκεται: \nΣύνδεσμος ή φωτογραφίες: `,`Διαλέξατε: ${p}. Πείτε το στο τηλέφωνο ή πατήστε το email, το μήνυμα είναι έτοιμο.`);
   setTimeout(()=>$('mail').scrollIntoView({behavior:calm?'auto':'smooth'}),calm?0:350)});
 
 // formspree.io takes the message and emails it
