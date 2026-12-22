@@ -47,7 +47,7 @@ h1{font-size:clamp(44px,5.5vw,104px);text-shadow:0 1px 40px #140b06b0}
 .bgs,.bgs i{position:absolute;inset:0}
 .bgs i{background-size:cover;background-position:center;opacity:0;transition:opacity 1s}
 .bgs i.on{opacity:1}
-.bgs::after{content:"";position:absolute;inset:0;background:#0b152052}
+.bgs::after{content:"";position:absolute;inset:0;background:#0b152080}
 .work .w,.phones{position:relative}
 .work .lead{color:#e6ebf0}
 .phones{list-style:none;margin:clamp(30px,4vw,56px) 0 0;display:flex;gap:clamp(26px,4vw,64px);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:20px calc((100% - var(--pw))/2) 10px;--pw:min(66vw,300px)}
@@ -157,7 +157,7 @@ details p{padding:0 0 24px;max-width:60ch;color:var(--soft)}
 
 #mail{position:relative;background:#0d1730;color:#fff;min-height:100vh;display:grid;align-items:center;overflow:clip}
 #mail>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-#mail::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#0a1128b3,#0a112866 50%,#0a1128d9)}
+#mail::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(#0a1128b3,#0a112899 50%,#0a1128d9)}
 #mail .w{position:relative;z-index:2;width:100%;display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:44px clamp(36px,6vw,96px);align-items:end;padding-block:clamp(90px,12vw,180px)}
 #mail .lead{color:#eef0fa}
 .pick{margin-top:24px;padding:16px 20px;background:#0a1128c7;border-radius:4px}
