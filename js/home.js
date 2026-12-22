@@ -15,7 +15,7 @@ $('own').innerHTML=wd+day.map((_,i)=>`<button type="button" data-i="${i}"${at(i)
 $('guest').innerHTML=wd+day.map((_,i)=>`<span${at(i)}>${i+1}<small></small></span>`).join('');
 const mine=[...$('own').querySelectorAll('button')],win=[...$('guest').querySelectorAll('span')];
 function draw(t,last=-1){
-  day.forEach((d,i)=>{const b=mine[i],w=win[i];b.className=d.x?'x':'';b.setAttribute('aria-pressed',i===on);b.setAttribute('aria-label',`${i+1} Ιουλίου, ${d.x?'κλειστή':d.p+' ευρώ'}`);b.innerHTML=`${i+1}<small>${d.x?'×':d.p}</small>`;
+  day.forEach((d,i)=>{const b=mine[i],w=win[i];b.className=d.x?'x':'';b.setAttribute('aria-pressed',i===on);b.innerHTML=`${i+1}<span class="vh"> Ιουλίου, ${d.x?'κλειστή':''}</span><small${d.x?' aria-hidden="true"':''}>${d.x?'×':d.p}</small>${d.x?'':'<span class="vh"> ευρώ</span>'}`;
     w.className=(d.x?'x':'')+(i===last?' new':'');w.lastChild.textContent=d.x?'':d.p+' €'});
   const d=day[on];$('val').textContent=d.x?'–':eur(d.p);$('less').disabled=$('more').disabled=d.x;$('shut').textContent=d.x?'Άνοιγμα':'Κλείσιμο';$('hint').textContent=t;
 }

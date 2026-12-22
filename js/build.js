@@ -75,7 +75,7 @@ const gaps = () => {
   if (t !== 'menu' || !others().length) return '';
   const n = D.g.flatMap(g => [g.n, ...g.i.map(i => i.n)]).filter(lacks).length; return n ? `${n === 1 ? 'Λείπει μετάφραση σε ένα όνομα' : `Λείπουν μεταφράσεις σε ${n} ονόματα`}. Οι ξένοι θα ${n === 1 ? 'το' : 'τα'} δουν στα ελληνικά, ώσπου να συμπληρώσετε την κάθε γλώσσα πιο πάνω.` : '';
 };
-const warn = () => { const g = $('#gaps'), s = gaps(); if (g && g.textContent !== s) g.textContent = s; const b = $('.bbar a'); b.textContent = srv === null ? 'Πάρτε τον σύνδεσμο' : !P ? 'Δημοσίευση' : dirty ? 'Ανεβάστε τις αλλαγές' : 'Σύνδεσμος και QR'; };
+const warn = () => { const g = $('#gaps'), s = gaps(); if (g && g.textContent !== s) g.textContent = s; const b = $('.bbar a'); b.textContent = srv === null ? 'Ο σύνδεσμος' : !P ? 'Δημοσίευση' : dirty ? 'Ανεβάστε το' : 'Το QR σας'; };
 function pub() {
   const msg = '<p class="gaps" id="gaps"></p><p class="msg" id="b-msg" role="status"></p>', long = `<button type="button" class="lnk" data-a="long">Προτιμάτε δωρεάν για πάντα; Πάρτε έναν μεγάλο σύνδεσμο με όλη τη σελίδα μέσα.</button>`;
   if (srv === undefined) return `<p class="hint">Μια στιγμή…</p>${msg}`;
