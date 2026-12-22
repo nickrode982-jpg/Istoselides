@@ -89,6 +89,8 @@ const say = (a, b, again) => { page.innerHTML = `<div class="wait"><h1>${esc(a)}
 const first = d => { const q = new URLSearchParams(location.search).get('l'); return [q, ...(navigator.languages || []).map(l => l.slice(0, 2))].find(l => d.langs.includes(l)) ?? (d.langs.includes('en') ? 'en' : d.langs[0]); };
 
 page.addEventListener('click', async e => {
+  // a free link holds the whole page after its #, so a jump inside the page must not write there
+  const jump = e.target.closest('.cats a'); if (jump) { e.preventDefault(); return $('c' + jump.dataset.c).scrollIntoView(); }
   const b = e.target.closest('button,a'); if (!b) return; const { dataset: x } = b;
   if (x.l) { lang = x.l; return draw(); }
   if (x.copy !== undefined) { const ok = await copy(x.copy), s = b.querySelector('em') || b, was = s.textContent; if (ok && was !== w.copied) { s.textContent = w.copied; setTimeout(() => { s.textContent = was; }, 1600); } return; }

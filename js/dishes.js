@@ -299,10 +299,10 @@ const INNER = new RegExp(`^(.*?)${GAP}*(?:€\\s*(${N})|(${N})\\s*${EUR}|(\\d{1,
 const ALONE = new RegExp(`^(?:€\\s*${N}|${N}\\s*${EUR}|\\d{1,3}[.,]\\d{1,2})\\*?$`, 'i'), num = v => +v.replace(',', '.');
 const named = (el, size) => { const base = find(el), z = size && SIZE.find(x => x[0].test(size)), o = size ? `${el} (${size})` : el; return base ? { ...base, el: o, ...(z && Object.fromEntries(['en', 'de', 'fr'].map((l, i) => [l, `${base[l]} (${z[i + 1]})`]))) } : { el: o }; };
 // words after the price describe the dish: «Καλαμάρι 12€ (κατεψυγμένο)»
-const AFTER = new RegExp(`^(.*[^\\d.,](?:${N}\\s*${EUR}|\\d{1,3}[.,]\\d{2}))[\\s,]*(\\(.+\\)|[^\\d€()]{2,})$`, 'i');
+const AFTER = new RegExp(`^(.*[^\\d.,](?:${N}\\s*${EUR}|\\d{1,3}[.,]\\d{2}))[\\s,]*(\\(.+\\)|[^\\d€()]{2,}(?:\\(.+\\))?)$`, 'i');
 const priced = line => {
-  let l = line.replace(/^(?:\d{1,2}[.)]\s+|[•*·\-–]\s*)/, ''), m = l.match(ROW), said = '';
-  if (!m) { const a = l.match(AFTER), one = a?.[1].match(ROW); if (one && !INNER.test(one[1])) { m = one; said = a[2].trim().replace(/^\((.*)\)$/, '$1'); } }
+  let l = line.replace(/^(?:\d{1,2}[.)]\s+|[•*·\-–]\s*)/, ''), m = l.match(ROW), said = '', weighed;
+  if (!m) { const a = l.match(AFTER), one = a?.[1].match(ROW); if (one && !INNER.test(one[1])) { m = one; weighed = a[2].match(/^(?:το\s+|ανά\s+|\/\s*)?(?:κιλ[όο]|kg)(?![α-ωά-ώ])[\s,.;:]*(.*)$/i); said = (weighed ? weighed[1] : a[2]).trim().replace(/^\((.*)\)$/, '$1'); } }
   if (!m || !/[a-zα-ωά-ώ]/i.test(m[1]) || (/\d$/.test(m[1]) && !/\s/.test(m[2]))) return null;
   const parts = [], unit = (m[4] || '').toLowerCase(); let name = m[1], x;
   while ((x = name.match(INNER))) { parts.push([x[1].trim(), num(x[2] || x[3] || x[4])]); name = x[5].trim(); }
@@ -314,7 +314,7 @@ const priced = line => {
     let size = isSize && base ? n : ''; const w = !size && parts.length > 1 && n.match(/^(.*\S)\s+\(?(\S+?)\)?$/);
     if (w && SIZE.some(z => z[0].test(w[2]))) { base = calm(w[1]); size = w[2]; } else if (!size) base = calm(n);
     const kilo = !size && base.match(/^(.*\S)\s*(?:\((?:το\s+|ανά\s+)?κιλ[όο]\)|ανά\s+κιλ[όο])$/i);
-    out.push({ n: named(kilo ? calm(kilo[1]) : base, size.toLowerCase()), d: {}, p, kg: !!kilo || /κιλ|kg|κ\./.test(unit), al: [] });
+    out.push({ n: named(kilo ? calm(kilo[1]) : base, size.toLowerCase()), d: {}, p, kg: !!kilo || !!weighed || /κιλ|kg|κ\./.test(unit), al: [] });
   }
   if (said) out.at(-1).d.el = said;
   if (/άτομο|τεμ/.test(unit)) out.at(-1).d.el = /άτομο/.test(unit) ? 'το άτομο' : 'το τεμάχιο';

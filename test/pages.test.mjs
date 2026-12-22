@@ -34,7 +34,7 @@ test('every page has its own title and description, valid structured data and la
 test('prices in the pages are the ones charged', () => {
   const { menu, guide, cal } = globalThis.PRODUCTS, old = [], want = (f, x) => { const s = text(f + 'index.html'); if (!(x instanceof RegExp ? x.test(s) : s.includes(x))) old.push(`${f}index.html: ${x}`); };
   for (const [name, p, how] of [['Κατάλογος με QR', menu, 'τον χρόνο'], ['Οδηγός επισκέπτη', guide, 'μία φορά'], ['Ημερολόγιο κρατήσεων', cal, 'τον χρόνο']]) {
-    want('', new RegExp(`<h3>${name}</h3>[^\\n]{0,160}<em>${p.price} € ${how}</em>`)); want('synergates/', `>${p.price} €<`);
+    want('', new RegExp(`<h3>${name}</h3>[^\\n]{0,160}<em>${p.price} € ${how}</em>`)); for (const x of [p.price, Math.floor(p.price * 3.5), p.price * 6]) want('synergates/', `>${x} €<`); // one, five at -30%, ten at -40%
     for (const x of [`Μετά ${p.price} €`, `"price": "${p.price}"`, `${globalThis.TRIAL} μέρες δωρεάν`]) want(p.path + '/', x);
   }
   want('en/', `€${cal.price} a year`);

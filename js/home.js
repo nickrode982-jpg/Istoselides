@@ -5,7 +5,7 @@ for(const [k,href,label] of [['phone',v=>'tel:'+v.replace(/[^+\d]/g,''),'Κλή�
   if(ME[k]){const a=document.createElement('a'),s=document.createElement('span');a.href=href(ME[k]);s.textContent=label;a.append(s,ME[k]);if(k==='email')a.id='to';a.onclick=()=>SITE.hit('contact');$('me').append(a)}
 // the form goes to our own server when there is one, otherwise through Formspree, otherwise it stays hidden
 if(ME.form){$('f').hidden=false;$('via').hidden=false}
-SITE.server().then(s=>{if(s){$('f').hidden=false;$('via').hidden=true}});
+SITE.server().then(s=>{if(s!==null){$('f').hidden=false;$('via').hidden=true}});
 if(!$('me').children.length)$('me').textContent='Λείπουν τα στοιχεία επικοινωνίας: συμπλήρωσέ τα στο αρχείο me.js πριν ανεβάσεις τη σελίδα.';
 
 // one month, one source for the panel and the guest's page. 1 July 2027 is a Thursday
@@ -73,7 +73,9 @@ show(Object.hasOwn(K,q.get('k'))?q.get('k'):given&&Object.keys(K).find(k=>K[k][4
 new IntersectionObserver(([e])=>{const was=inView;inView=e.isIntersecting;if(inView&&!was&&!yours)later(type,1200)}).observe(hero);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!yours)later(type,1200)});
 
 // a message ready to send, in the email link and in the form
-function letter(subject,body,note){const m='Καλησπέρα σας. '+body+(SITE.ref()?`\n(Από συνεργάτη: ${SITE.ref()})`:'');$('pick').hidden=false;$('pick').textContent=`${note} ${$('f').hidden?'Το μήνυμα είναι έτοιμο: πατήστε το email, ή πείτε μου τα στο τηλέφωνο.':'Το μήνυμα είναι έτοιμο στη φόρμα. Γράψτε όνομα και τηλέφωνο και στείλτε το.'}`;$('c-txt').value=m;$('c-biz').value=typed();if($('to'))$('to').href=`mailto:${ME.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(m)}`}
+// what the visitor wrote by hand stays, under the new text
+let ready='';
+function letter(subject,body,note){const own=$('c-txt').value.replace(ready,'').trim(),m='Καλησπέρα σας. '+body+(SITE.ref()?`\n(Από συνεργάτη: ${SITE.ref()})`:'');$('pick').hidden=false;$('pick').textContent=`${note} ${$('f').hidden?'Το μήνυμα είναι έτοιμο: πατήστε το email, ή πείτε μου τα στο τηλέφωνο.':'Το μήνυμα είναι έτοιμο στη φόρμα. Γράψτε όνομα και τηλέφωνο και στείλτε το.'}`;ready=m;$('c-txt').value=own?m+'\n\n'+own:m;if(typed())$('c-biz').value=typed();if($('to'))$('to').href=`mailto:${ME.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(m)}`}
 
 // from a sample: ?d=folder starts the message about it
 {const d=q.get('d'),b=/^[a-z]+$/.test(d||'')&&document.querySelector(`#phones a[href="deigmata/${d}/index.html"] b`);if(b)SITE.server().then(()=>{letter(`Ιστοσελίδα όπως: ${b.textContent}`,`Μου άρεσε το δείγμα «${b.textContent}» και θέλω κάτι αντίστοιχο.\n\nΗ επιχείρησή μου λέγεται: \nΒρίσκεται: \nΣύνδεσμος ή φωτογραφίες: `,`Θέλετε κάτι σαν το «${b.textContent}».`);$('mail').scrollIntoView()})}
@@ -92,7 +94,7 @@ $('f').onsubmit=async e=>{e.preventDefault();const need=[$('c-name'),$('c-to')],
   need[0].setAttribute('aria-invalid',!need[0].value.trim());need[1].setAttribute('aria-invalid',!(/^\S+@\S+\.\S+$/.test(to)||to.replace(/\D/g,'').length>=10));
   const bad=need.find(i=>i.getAttribute('aria-invalid')==='true');if(bad){say('Συμπληρώστε το όνομά σας και ένα σωστό τηλέφωνο ή email.');return bad.focus()}
   $('send').disabled=true;say('Αποστολή…');
-  try{const r=await SITE.server()?await SITE.call('lead',{method:'POST',body:{name:$('c-name').value,to,kind:'Ιστοσελίδα',biz:$('c-biz').value,text:$('c-txt').value,ref:SITE.ref(),site:$('f').elements._gotcha.value}}):await fetch(ME.form,{method:'POST',headers:{Accept:'application/json'},body:new FormData($('f'))});if(!r.ok)throw 0;SITE.hit('lead');$('f').reset();say('Ευχαριστώ! Το μήνυμα στάλθηκε και θα σας απαντήσω σύντομα.')}
+  try{const s=await SITE.server();if(!s&&!ME.form)throw 0;const r=s?await SITE.call('lead',{method:'POST',body:{name:$('c-name').value,to,kind:'Ιστοσελίδα',biz:$('c-biz').value,text:$('c-txt').value,ref:SITE.ref(),site:$('f').elements._gotcha.value}}):await fetch(ME.form,{method:'POST',headers:{Accept:'application/json'},body:new FormData($('f'))});if(!r.ok)throw 0;SITE.hit('lead');$('f').reset();say('Ευχαριστώ! Το μήνυμα στάλθηκε και θα σας απαντήσω σύντομα.')}
   catch{say('Δεν στάλθηκε. Δοκιμάστε ξανά σε λίγο.'+(ME.phone?' Ή καλέστε στο '+ME.phone+'.':''))}
   $('send').disabled=false};
 }

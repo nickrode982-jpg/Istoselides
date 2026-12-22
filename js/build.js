@@ -110,6 +110,8 @@ const lost = () => {
   return over ? `Δεν χωράνε όλα: ${{ menu: 'έως 40 κατηγορίες, με 300 πιάτα η καθεμία', cal: 'έως 12 δωμάτια', guide: 'έως 30 μέρη' }[t]}. Μοιράστε τα σε δύο σελίδες.` : '';
 };
 
+// while one of these waits for the server, no other page can be opened, so the answer lands on the page that asked
+const alone = f => async () => { if (busy) return; busy = true; try { return await f(); } finally { busy = false; } };
 const act = {
   async publish() {
     if (!D.n.trim()) { const i = $('[data-p=n]'); i.setAttribute('aria-invalid', 'true'); i.focus(); return; }
@@ -122,15 +124,15 @@ const act = {
     if (isNew) { P = { slug: r.data.slug, key: r.data.key, until: r.data.until, rev: 0 }; info = { until: r.data.until, paid: false }; id = P.slug; tab(id); hit('publish-' + t); } else P.rev = r.data.rev;
     dirty = JSON.stringify(D) !== sent; clash = 0; save(); if (isNew) store.set(slot(old), null); remember(); part('pub'); mine(); note(dirty ? 'Ανέβηκε. Όσα γράψατε στο μεταξύ θέλουν ακόμα ένα πάτημα.' : isNew ? 'Ανέβηκε. Κρατήστε το κλειδί σας, πιο κάτω.' : 'Οι αλλαγές ανέβηκαν. Σε ένα λεπτό τις βλέπουν όλοι.');
   },
-  async ours() { const r = await call(`page?s=${P.slug}&k`, { key: P.key }); if (!r.ok) return note(why(r)); P.rev = r.data.rev; clash = 0; await act.publish(); },
+  async ours() { const r = await alone(() => call(`page?s=${P.slug}&k`, { key: P.key }))(); if (!r) return; if (!r.ok) return note(why(r)); P.rev = r.data.rev; clash = 0; await act.publish(); },
   async theirs() { dirty = false; await refresh(); if (clash || !P) { dirty = true; return; } note('Εδώ βλέπετε τώρα ό,τι έχει ανέβει.'); },
   retry: b => { b.disabled = true; start(); },
   async pay() { if (dirty) await act.publish(); if (dirty) return; note('Ανοίγει η σελίδα πληρωμής…'); hit('pay'); const r = await call('pay', { method: 'POST', body: { slug: P.slug }, key: P.key }); if (r.data?.url) { location.href = r.data.url; return; } if (r.data?.paid) return refresh(); note(why(r)); },
-  async code() { const c = $('#pcode').value.trim(); if (!c) return $('#pcode').focus(); const r = await call('page', { method: 'POST', body: { slug: P.slug, code: c }, key: P.key }); if (r.ok) { info = { ...info, paid: true, until: r.data.until, by: r.data.by }; hit('code'); part('pub'); note('Ο κωδικός ισχύει. Καλή δουλειά!'); } else note(r.status === 400 ? 'Ο κωδικός δεν ισχύει, έχει χρησιμοποιηθεί ή είναι για άλλο προϊόν.' : why(r)); },
+  async code() { const c = $('#pcode').value.trim(); if (!c) return $('#pcode').focus(); const r = await alone(() => call('page', { method: 'POST', body: { slug: P.slug, code: c }, key: P.key }))(); if (!r) return; if (r.ok) { info = { ...info, paid: true, until: r.data.until, by: r.data.by }; hit('code'); part('pub'); note('Ο κωδικός ισχύει. Καλή δουλειά!'); } else note(r.status === 400 ? 'Ο κωδικός δεν ισχύει, έχει χρησιμοποιηθεί ή είναι για άλλο προϊόν.' : why(r)); },
   async remove() {
     if (busy) return;
     if (!P) { if (!confirm(`Να σβηστεί το πρόχειρο${D.n ? ` «${D.n}»` : ''} από αυτή τη συσκευή;`)) return; const gone = id; go(drafts().find(d => d.slug !== gone)?.slug || '~' + Date.now()); store.set(slot(gone), null); return redraw(); }
-    if (!confirm(`Να διαγραφεί οριστικά η σελίδα «${D.n}»; Το QR της θα πάψει να δουλεύει.`)) return; const r = await call('page', { method: 'DELETE', body: { slug: P.slug }, key: P.key }); if (!r.ok && r.status !== 404) return note(why(r)); store.set('pages', store.get('pages', []).filter(p => p.slug !== P.slug)); const doc = D; store.set(slot(id), null); go('~' + Date.now()); D = doc; save(); redraw(); note('Διαγράφηκε. Ό,τι γράψατε έμεινε εδώ, στη συσκευή σας.'); },
+    if (!confirm(`Να διαγραφεί οριστικά η σελίδα «${D.n}»; Το QR της θα πάψει να δουλεύει.`)) return; const r = await alone(() => call('page', { method: 'DELETE', body: { slug: P.slug }, key: P.key }))(); if (!r) return; if (!r.ok && r.status !== 404) return note(why(r)); store.set('pages', store.get('pages', []).filter(p => p.slug !== P.slug)); const doc = D; store.set(slot(id), null); go('~' + Date.now()); D = doc; save(); redraw(); note('Διαγράφηκε. Ό,τι γράψατε έμεινε εδώ, στη συσκευή σας.'); },
   order: () => order({ title: 'Πληρωμή με κατάθεση ή IRIS', lead: `${prod.name}, ${price}. Θα σας στείλω στοιχεία για κατάθεση ή IRIS και παραστατικό.`, kind: prod.name, text: `Καλησπέρα σας. Θέλω να κρατήσω: ${prod.name}, ${price}.\n\nΌνομα: ${D.n || ''}${P ? `\nΔιεύθυνση: ${link()}` : ''}\nΣτοιχεία για το παραστατικό (επωνυμία, ΑΦΜ): ` }),
   async long() { if (!D.n.trim()) { $('[data-p=n]').focus(); return note('Γράψτε πρώτα το όνομα.'); } const u = `${new URL('../p/', location.href).href}#${await DOC.pack(DOC.clean(D))}`; $('#long').innerHTML = `<div class="long"><textarea class="in" readonly rows="3" aria-label="Ο σύνδεσμος">${esc(u)}</textarea><div class="acts"><button type="button" class="btn o" data-a="copylong">Αντιγραφή</button><a class="btn o" href="${esc(u)}" target="_blank" rel="noopener">Άνοιγμα</a></div>${u.length < 1000 ? qrBox(u) : '<p class="hint">Είναι πολύ μεγάλος για QR που διαβάζεται εύκολα. Στείλτε τον με μήνυμα ή βάλτε τον στα social σας.</p>'}<p class="hint">Κάθε αλλαγή βγάζει νέο σύνδεσμο, άρα και νέο QR. Κάτω μένει η υπογραφή «Φτιαγμένο στο Κατώφλι».</p></div>`; act.lastLong = u; },
   copylong: async b => { if (await SITE.copy(act.lastLong)) b.textContent = 'Αντιγράφηκε'; }, copy: async b => { if (await SITE.copy(link())) b.textContent = 'Αντιγράφηκε'; }, key: async b => { if (await SITE.copy(editLink())) b.textContent = 'Αντιγράφηκε'; }, copycode: async b => { if (await SITE.copy($('#code').value)) b.textContent = 'Αντιγράφηκε'; },
@@ -150,7 +152,7 @@ const act = {
   season(b) { const k = +b.dataset.i; D.months[k] = (D.months[k] + 1) % 3; part('extra'); $(`[data-a=season][data-i="${k}"]`).focus(); keep(); },
   night(b) { const c = D.rooms[room].closed, d = b.dataset.d, i = c.indexOf(d); i < 0 ? c.push(d) : c.splice(i, 1); c.sort(); b.setAttribute('aria-pressed', i < 0); keep(); },
   up: b => move(b, -1), down: b => move(b, 1),
-  del(b) { const l = at(b.dataset.l), i = +b.dataset.i, x = l[i], name = x.n?.el ?? x.n; if (name && !confirm(`Να διαγραφεί: ${name};`)) return; l.splice(i, 1); open.clear(); part('body'); part('extra'); keep(); },
+  del(b) { const l = at(b.dataset.l), i = +b.dataset.i, x = l[i], name = x.n?.el ?? x.n; if ((name || x.i?.some(d => d.n.el)) && !confirm(name ? `Να διαγραφεί: ${name};` : 'Να διαγραφεί η κατηγορία με τα πιάτα της;')) return; l.splice(i, 1); open.clear(); part('body'); part('extra'); keep(); },
 };
 const move = (b, n) => { const l = at(b.dataset.l), i = +b.dataset.i; [l[i], l[i + n]] = [l[i + n], l[i]]; open.clear(); part('body'); part('extra'); keep(); $(`[data-l="${b.dataset.l}"][data-i="${i + n}"][data-a=${n < 0 ? 'up' : 'down'}]:not(:disabled)`)?.focus(); };
 
@@ -184,14 +186,15 @@ root.addEventListener('change', e => { const x = e.target, d = x.dataset;
     later(() => { const p = document.activeElement?.dataset?.p || document.activeElement?.dataset?.pr, pr = !!document.activeElement?.dataset?.pr, pos = document.activeElement?.selectionStart; part('body'); if (p) { const f = $(`[data-${pr ? 'pr' : 'p'}="${p}"]`); if (f) { f.focus(); try { f.setSelectionRange(pos, pos); } catch {} } } });
   }
   else if (d.p?.endsWith('.d.el')) { later(() => { if (document.activeElement === document.body || !root.contains(document.activeElement)) return; const p = document.activeElement.dataset.p; part('body'); if (p) $(`[data-p="${p}"]`)?.focus(); }); }
-  else if (d.p === 'n') return mine();
+  else if (d.p === 'n') return later(mine);
   else return;
   keep(); });
 // a page with changes that never went up opens with them; otherwise with what is published
 const openPage = async (slug, key) => {
-  if (busy) return; const had = store.get(slot(slug));
-  if (had?.dirty) { go(slug); P = { ...P, key }; remember(); redraw(); note('Εδώ είναι οι αλλαγές που δεν είχαν ανέβει.'); return refresh(); }
-  note('Ανοίγει…'); const r = await call(`page?s=${slug}&k`, { key }), doc = r.ok && fill(r.data.doc); if (!doc || doc.t !== t) return note(r.ok ? 'Αυτή η σελίδα είναι άλλου είδους.' : why(r));
+  if (busy) return; const local = () => store.get(slot(slug))?.dirty, back = () => { go(slug); P = { ...P, key }; remember(); redraw(); note('Εδώ είναι οι αλλαγές που δεν είχαν ανέβει.'); return refresh(); };
+  if (local()) return back();
+  note('Ανοίγει…'); const r = await call(`page?s=${slug}&k`, { key }), doc = r.ok && fill(r.data.doc); if (!doc || doc.t !== t) { mine(); return note(r.ok ? 'Αυτή η σελίδα είναι άλλου είδους.' : why(r)); }
+  if (local()) return back(); // typed while it was opening
   go(slug); D = doc; P = { slug, key, until: r.data.until, rev: r.data.rev }; dirty = false; info = r.data; save(); remember(); redraw();
 };
 // the same page in another tab: both show the last thing typed

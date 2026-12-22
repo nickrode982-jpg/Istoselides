@@ -1,12 +1,13 @@
 // The free tools: platform commission, climate resilience fee, dishes in other languages. Each runs only on its own page.
 {
 const $ = i => document.getElementById(i), { eur, copy } = SITE, round = n => eur(Math.round(n)), q = new URLSearchParams(location.search);
-const num = (i, lo, hi) => { const v = Number(String($(i).value).replace(',', '.')); return Math.min(hi, Math.max(lo, Number.isFinite(v) ? v : lo)); };
+// amounts are written the Greek way: 30.000 is thirty thousand
+const num = (i, lo, hi) => { const t = $(i).value, v = Number((i === 'v' ? t.replace(/[.,](?=\d{3}(?!\d))/g, '').replace(/[^\d.,]/g, '') : t).replace(',', '.')); return Math.min(hi, Math.max(lo, Number.isFinite(v) ? v : lo)); };
 const copier = (id, text) => { $(id).onclick = async e => { const was = e.target.dataset.was ??= e.target.textContent; if (await copy(text())) { e.target.textContent = 'Αντιγράφηκε'; setTimeout(() => { e.target.textContent = was; }, 1600); } }; };
 
 if ($('com-f')) {
   const ids = ['v', 'c', 'n', 'd']; ids.forEach(i => { const x = q.get(i); if (x !== null && Number.isFinite(+x)) $(i).value = x; });
-  const link = () => `${location.href.split(/[?#]/)[0]}?${new URLSearchParams(ids.map(i => [i, $(i).value]))}`;
+  const link = () => `${location.href.split(/[?#]/)[0]}?${new URLSearchParams(ids.map(i => [i, i === 'v' ? num('v', 0, 5e6) : $(i).value]))}`;
   const run = () => {
     const v = num('v', 0, 5e6), c = num('c', 0, 40), n = num('n', 1, 1000), d = num('d', 0, 100), com = v * c / 100, avg = v / n, moved = com * d / 100, card = v * d / 100 * .02, save = moved - card, first = 550 + 30 * 12;
     $('d-v').textContent = d + '%'; $('o-com').textContent = round(com); $('o-n').textContent = avg ? Math.round(com / avg).toLocaleString('el-GR') : '0'; $('o-save').textContent = round(save);

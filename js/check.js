@@ -38,5 +38,5 @@ $('go').onsubmit = async e => {
   if (r.ok && r.data?.items) { m.textContent = ''; return show(r.data.items.filter(i => I[i.id]), r.data.url, `Απάντησε σε ${(r.data.ms / 1000).toLocaleString('el-GR', { maximumFractionDigits: 1 })} δευτερόλεπτα.`); }
   m.textContent = r.status === 429 ? 'Πολλοί έλεγχοι μαζί. Περιμένετε ένα λεπτό.' : ERR[r.data?.error] || 'Ο έλεγχος δεν έγινε. Απαντήστε στις ερωτήσεις πιο κάτω.'; if (!['invalid address', 'not found', 'not a page'].includes(r.data?.error)) self();
 };
-server().then(s => { if (!s) { $('go').hidden = true; $('ask').textContent = `Απαντήστε σε ${Object.keys(I).length} ερωτήσεις και δείτε τι λείπει, γιατί πειράζει και τι να ζητήσετε για να φτιαχτεί.`; self('Ανοίξτε τη σελίδα σας στο κινητό και σημειώστε όσα ισχύουν.'); } });
+server().then(s => { if (s === null) { $('go').hidden = true; $('ask').textContent = `Απαντήστε σε ${Object.keys(I).length} ερωτήσεις και δείτε τι λείπει, γιατί πειράζει και τι να ζητήσετε για να φτιαχτεί.`; self('Ανοίξτε τη σελίδα σας στο κινητό και σημειώστε όσα ισχύουν.'); } });
 }
