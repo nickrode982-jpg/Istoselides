@@ -42,31 +42,36 @@ else{
   gsap.timeline({scrollTrigger:{trigger:'#nights',start:'top 55%'}}).to(off,{keyframes:{filter:['brightness(1)','brightness(.4)','brightness(.95)','brightness(.12)']},duration:.7,stagger:.55,ease:'none'});
 }
 
-// the misted window: a finger draws a sun, a hand wipes the glass, and the visitor can wipe it too
-{
-  const cv=$('glass'),c=cv.getContext('2d'),W=cv.width,H=cv.height,seen=new Set,cols=20,rows=16,drops=[];let own=false,clear=false,running=false;
-  const mist=new Image;mist.src='img/p/fog.jpg';
-  // one soft-edged dab that takes the mist away
-  const dab=(x,y,r)=>{const g=c.createRadialGradient(x,y,r*.55,x,y,r);g.addColorStop(0,'#000');g.addColorStop(1,'#0000');c.globalCompositeOperation='destination-out';c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();
-    if(r>30)for(let i=0;i<cols;i++)for(let j=0;j<rows;j++)if(Math.hypot((i+.5)/cols*W-x,(j+.5)/rows*H-y)<r*.8)seen.add(i*rows+j)};
-  const wipe=(a,b,r)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(d/(r*.25)));for(let i=1;i<=n;i++)dab(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,r);
-    if(!calm&&drops.length<14&&Math.random()<d/260)drops.push({x:b[0]+(Math.random()-.5)*r,y:b[1]+r*.7,v:40+Math.random()*90,r:2.5+Math.random()*2.5,l:60+Math.random()*190});if(!running&&drops.length){running=true;last=performance.now();requestAnimationFrame(run)}
-    const s=seen.size/(cols*rows);if(!clear)$('eve').style.opacity=1-Math.min(1,s*1.5);if(s>.62&&!clear){clear=true;$('eve').style.opacity=0;cv.style.opacity=0;cv.style.pointerEvents='none'}};
-  // water runs down from what was wiped
-  let last=0;function run(t){const dt=Math.min(.05,(t-last)/1000);last=t;for(let i=drops.length;i--;){const d=drops[i],s=d.v*dt*(.4+Math.random()*1.2);d.y+=s;d.l-=s;d.x+=(Math.random()-.5)*.7;dab(d.x,d.y,d.r);if(d.l<0||d.y>H)drops.splice(i,1)}running=drops.length>0&&!clear;if(running)requestAnimationFrame(run)}
-  // the sun sits in the left pane
-  const sx=163,sy=225,ring=Array.from({length:41},(_,i)=>{const a=-1.4+i/40*6.5,r=52+Math.sin(a*2)*3;return[sx+Math.cos(a)*r,sy+Math.sin(a)*r]}),sun=[ring,...Array.from({length:8},(_,i)=>{const a=-1.5+i*Math.PI/4,q=i%2?4:0;return[[sx+Math.cos(a)*(75+q),sy+Math.sin(a)*(75+q)],[sx+Math.cos(a)*(104-q),sy+Math.sin(a)*(106+q)]]})];
-  const hand=[[[60,150],[420,95],[830,140],[860,240],[430,235],[70,275],[60,390],[430,350],[850,365],[860,480],[440,480],[90,520],[120,620],[480,600],[850,600]]];
-  const along=(path,q)=>{const L=path.slice(1).map((p,i)=>Math.hypot(p[0]-path[i][0],p[1]-path[i][1]));let d=q*L.reduce((a,b)=>a+b,0);for(let i=0;i<L.length;i++){if(d<=L[i]||i===L.length-1){const k=Math.min(1,d/L[i]);return[path[i][0]+(path[i+1][0]-path[i][0])*k,path[i][1]+(path[i+1][1]-path[i][1])*k]}d-=L[i]}};
-  const draw=(tl,path,r,dur,at)=>{const o={q:0};let p=path[0];tl.to(o,{q:1,duration:dur,ease:'sine.inOut',onUpdate(){const n=along(path,o.q);wipe(p,n,r);p=n}},at)};
-  mist.decode().then(()=>{c.drawImage(mist,0,0,W,H);
-    if(calm){sun.forEach(p=>p.slice(1).forEach((b,i)=>wipe(p[i],b,13)));}
-    else{const tl=gsap.timeline({delay:.9,onUpdate(){if(own)tl.kill()}});draw(tl,sun[0],13,1.3);sun.slice(1).forEach(p=>draw(tl,p,12,.17,'>.07'));tl.add(()=>$('wipe').classList.add('on'));tl.add(()=>$('wipe').classList.remove('on'),'>4');draw(tl,hand[0],78,3.4,'>.2')}
-    let p=null;const at=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)/b.width*W,(e.clientY-b.top)/b.height*H]};
-    cv.addEventListener('pointerdown',e=>{p=at(e);cv.setPointerCapture(e.pointerId)});
-    cv.addEventListener('pointermove',e=>{const n=at(e);if(e.pointerType==='mouse'||e.buttons){if(p){own=true;$('wipe').classList.remove('on');wipe(p,n,52)}p=n}});
-    for(const n of ['pointerup','pointercancel','pointerleave'])cv.addEventListener(n,()=>p=null);
-  }).catch(()=>{$('eve').style.opacity=0});
+// the lake moves: the still reflection is bent by small waves, and a touch leaves a ring
+if(!calm){
+  const cv=$('lake'),gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:true,antialias:false,powerPreference:'low-power'}),im=new Image;
+  if(gl){im.src='img/p/water.jpg';im.decode().then(()=>{
+    const p=gl.createProgram(),sh=(t,x)=>{const s=gl.createShader(t);gl.shaderSource(s,x);gl.compileShader(s);gl.attachShader(p,s)};
+    sh(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 v;void main(){v=vec2(a.x*.5+.5,.5-a.y*.5);gl_Position=vec4(a,0.,1.);}');
+    sh(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 v;uniform sampler2D s;uniform float t;uniform vec3 r[4];
+// v is the strip of water, w the same point on the lake's surface seen from above
+vec2 lake(vec2 q){float z=1./(q.y+.16);return vec2((q.x-.5)*z*5.,z*3.);}
+float wave(vec2 w,vec2 d,float f,float k){return cos(dot(w,d)*f+t*k);}
+void main(){vec2 w=lake(v);vec2 g=vec2(0.);
+g+=vec2(.25,.9)*wave(w+.35*sin(w.yx*1.7+t*.23),vec2(.22,1.),5.2,1.25);
+g+=vec2(-.4,.7)*wave(w+.3*sin(w.yx*2.3-t*.31),vec2(-.45,.9),8.7,1.7)*.7;
+g+=vec2(.7,.5)*wave(w,vec2(.8,.6),13.,2.3)*.4;
+g+=vec2(-.3,.8)*wave(w+.2*sin(w.yx*4.1),vec2(-.15,1.),21.,3.1)*.3;
+float calmer=.55+.45*sin(w.x*.9+t*.11)*sin(w.y*1.3-t*.07);g*=calmer;
+for(int i=0;i<4;i++){float a=t-r[i].z;if(a>0.&&a<5.){vec2 d=w-lake(r[i].xy);float l=length(d)+.001,e=l-a*.55;g+=d/l*cos(e*22.)*exp(-e*e*26.)*exp(-a*.8)*3.;}}
+float n=.25+.75*v.y;vec2 q=v+vec2(g.x*.004,g.y*.052)*n;q.y=clamp(q.y,.045,.985);
+float m=texture2D(s,vec2(v.x,.5+v.y*.5)).r;vec3 c=texture2D(s,vec2(q.x,q.y*.5)).rgb;
+c+=vec3(1.,.86,.66)*smoothstep(.95,2.1,g.y)*.16*n;c*=1.+g.y*.05;
+gl_FragColor=vec4(c*m,m);}`);
+    gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))return;gl.useProgram(p);
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const at=gl.getAttribLocation(p,'a');gl.enableVertexAttribArray(at);gl.vertexAttribPointer(at,2,gl.FLOAT,false,0,0);
+    gl.bindTexture(gl.TEXTURE_2D,gl.createTexture());gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,im);for(const [k,x] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,x);
+    const T=gl.getUniformLocation(p,'t'),R=gl.getUniformLocation(p,'r'),rings=new Float32Array(12).fill(-99),now=()=>performance.now()/1000;let next=0,on=false;
+    const size=()=>{const b=cv.getBoundingClientRect(),k=Math.min(2,devicePixelRatio||1,1600/b.width);cv.width=b.width*k;cv.height=b.height*k;gl.viewport(0,0,cv.width,cv.height)};size();addEventListener('resize',size);
+    cv.addEventListener('pointerdown',e=>{const b=cv.getBoundingClientRect();rings.set([(e.clientX-b.left)/b.width,(e.clientY-b.top)/b.height,now()],next*3);next=(next+1)%4});
+    const loop=()=>{if(!on)return;gl.uniform1f(T,now());gl.uniform3fv(R,rings);gl.drawArrays(gl.TRIANGLES,0,3);requestAnimationFrame(loop)};
+    new IntersectionObserver(([e])=>{const was=on;on=e.isIntersecting;if(on&&!was)loop()}).observe(cv);
+  }).catch(()=>{})}
 }
 
 // choosing a package writes the message
