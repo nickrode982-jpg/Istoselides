@@ -22,7 +22,7 @@ function draw() {
   const k = kind(), T = TXT[k]; F.querySelectorAll('[data-for]').forEach(e => { e.hidden = !e.dataset.for.split(' ').includes(k); });
   $('u-l').firstChild.textContent = { menu: 'Σύνδεσμος του καταλόγου', direct: 'Η σελίδα σας, ή ο σύνδεσμος του WhatsApp σας', review: 'Σύνδεσμος για κριτική στη Google' }[k] || ''; $('u-h').textContent = { menu: 'Από το «Κατάλογος με QR», ή όποιον έχετε ήδη.', direct: 'π.χ. www.vila-meltemi.gr ή wa.me/306900000000', review: 'Στο Google Business: «Ζητήστε κριτικές» και αντιγραφή συνδέσμου.' }[k] || '';
   $('one').innerHTML = card(); $('sheet').className = k === 'menu' ? 'four' : 'eight'; $('sheet').innerHTML = card().repeat(T.per);
-  const ok = !!data() && data().length < 1000; $('pr').disabled = !ok; $('po').disabled = !ok; $('per').textContent = `${T.per} σε κάθε φύλλο A4.${kind() === 'menu' ? ' Κόψτε τα και βάλτε τα σε διάφανη θήκη, για να στέκονται.' : ''}`; $('po').textContent = `Παραγγείλτε ${T.n} ${T.unit}, ${eur(T.price)}`;
+  const ok = !!data() && data().length < 1000; $('pr').disabled = !ok; $('po').disabled = !ok; $('per').textContent = `${T.per} σε κάθε φύλλο A4${kind() === 'menu' ? ', να τα κόψετε και να τα βάλετε σε διάφανη θήκη' : ''}`; $('po').textContent = `Παραγγείλτε ${T.n} ${T.unit}, ${eur(T.price)}`;
   $('pm').textContent = val('u') && !ok && k !== 'wifi' ? (data() ? 'Ο σύνδεσμος είναι πολύ μεγάλος για QR. Πάρτε σύντομη διεύθυνση.' : 'Αυτός ο σύνδεσμος δεν είναι σωστός.') : '';
   store.set('print', state().toString());
 }
