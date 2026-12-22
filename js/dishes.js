@@ -298,8 +298,11 @@ const ROW = new RegExp(`^(.*?[^\\s.…·:\\-–—_|])(${GAP}+)\\(?(?:€\\s*)?(
 const INNER = new RegExp(`^(.*?)${GAP}*(?:€\\s*(${N})|(${N})\\s*${EUR}|(\\d{1,3}[.,]\\d{2}))(?=[\\s/|,+]|$)[\\s/|,+]*(.*)$`, 'i');
 const ALONE = new RegExp(`^(?:€\\s*${N}|${N}\\s*${EUR}|\\d{1,3}[.,]\\d{1,2})\\*?$`, 'i'), num = v => +v.replace(',', '.');
 const named = (el, size) => { const base = find(el), z = size && SIZE.find(x => x[0].test(size)), o = size ? `${el} (${size})` : el; return base ? { ...base, el: o, ...(z && Object.fromEntries(['en', 'de', 'fr'].map((l, i) => [l, `${base[l]} (${z[i + 1]})`]))) } : { el: o }; };
-const priced = l => {
-  const m = l.replace(/^(?:\d{1,2}[.)]\s+|[•*·\-–]\s*)/, '').match(ROW);
+// words after the price describe the dish: «Καλαμάρι 12€ (κατεψυγμένο)»
+const AFTER = new RegExp(`^(.*[^\\d.,](?:${N}\\s*${EUR}|\\d{1,3}[.,]\\d{2}))[\\s,]*(\\(.+\\)|[^\\d€()]{2,})$`, 'i');
+const priced = line => {
+  let l = line.replace(/^(?:\d{1,2}[.)]\s+|[•*·\-–]\s*)/, ''), m = l.match(ROW), said = '';
+  if (!m) { const a = l.match(AFTER), one = a?.[1].match(ROW); if (one && !INNER.test(one[1])) { m = one; said = a[2].trim().replace(/^\((.*)\)$/, '$1'); } }
   if (!m || !/[a-zα-ωά-ώ]/i.test(m[1]) || (/\d$/.test(m[1]) && !/\s/.test(m[2]))) return null;
   const parts = [], unit = (m[4] || '').toLowerCase(); let name = m[1], x;
   while ((x = name.match(INNER))) { parts.push([x[1].trim(), num(x[2] || x[3] || x[4])]); name = x[5].trim(); }
@@ -313,6 +316,7 @@ const priced = l => {
     const kilo = !size && base.match(/^(.*\S)\s*(?:\((?:το\s+|ανά\s+)?κιλ[όο]\)|ανά\s+κιλ[όο])$/i);
     out.push({ n: named(kilo ? calm(kilo[1]) : base, size.toLowerCase()), d: {}, p, kg: !!kilo || /κιλ|kg|κ\./.test(unit), al: [] });
   }
+  if (said) out.at(-1).d.el = said;
   if (/άτομο|τεμ/.test(unit)) out.at(-1).d.el = /άτομο/.test(unit) ? 'το άτομο' : 'το τεμάχιο';
   return out;
 };
@@ -323,8 +327,9 @@ const parse = s => {
   // a price alone on its line belongs to the name above it
   for (let i = L.length - 1; i > 0; i--) if (ALONE.test(L[i].l)) { const k = i > 1 && low(L[i - 1].l) && !priced(L[i - 2].l) ? i - 2 : i - 1; if (!priced(L[k].l)) { L[k].l += ' ' + L[i].l; L.splice(i, 1); } }
   // empty lines mean something only where they are not between all the lines
-  const blanks = L.filter(x => x.gap).length, spaced = blanks > 0 && blanks < L.length * .6, rows = L.map(x => priced(x.l)), g = [];
+  const blanks = L.filter(x => x.gap).length, spaced = blanks > 0 && blanks < L.length * .6, rows = L.map(x => priced(x.l) || (/\d\s*€|€\s*\d/.test(x.l) && !low(x.l) ? [{ n: named(x.l.slice(0, 100)), d: {}, p: null, al: [] }] : null)), g = [];
   const known = l => { const k = norm(l.replace(/:$/, '')); return groups.some((x, i) => norm(x.el) === k || (!i && x.i.some(d => norm(d.el) === k))); };
+  // a line with a price that could not be read stays a dish without one, for the owner to see and fix
   L.forEach(({ l, gap }, i) => { const last = g.at(-1);
     if (rows[i]) { if (!last) g.push({ n: named('Κατάλογος'), i: [] }); g.at(-1).i.push(...rows[i]); return; }
     const caps = l === l.toUpperCase() && /[Α-ΩA-Z]{3}/.test(DOC.plain(l).toUpperCase()), title = !last?.i.length || known(l) || (!low(l) && (caps || /:$/.test(l) || (spaced ? gap : rows[i + 1] && !/,|^(Με|Σε|Από|Και) /.test(l) && l.split(' ').length < 5)));

@@ -50,7 +50,8 @@ export default async (req, context, store = open()) => {
     if (rec.cs) { const s = await stripe('/' + rec.cs); if (s.status === 'open') return json({ url: s.url }); }
     const p = PRODUCTS[rec.doc.t], back = `${new URL(req.url).origin}/${p.path}/`;
     const s = await stripe('', {
-      mode: 'payment', locale: 'el', client_reference_id: body.slug, 'line_items[0][quantity]': 1, 'line_items[0][price_data][currency]': 'eur', 'line_items[0][price_data][unit_amount]': p.price * 100,
+      // cards, and with them Apple Pay and Google Pay. A bank debit would leave the page waiting for days
+      'payment_method_types[0]': 'card', mode: 'payment', locale: 'el', client_reference_id: body.slug, 'line_items[0][quantity]': 1, 'line_items[0][price_data][currency]': 'eur', 'line_items[0][price_data][unit_amount]': p.price * 100,
       'line_items[0][price_data][product_data][name]': `${p.name}, ${rec.doc.n}`, 'line_items[0][price_data][product_data][description]': p.years === 1 ? 'Για έναν χρόνο. Δεν ανανεώνεται μόνο του.' : `Μία φορά, για ${p.years} χρόνια.`,
       // the tax number, for the invoice
       'tax_id_collection[enabled]': 'true', customer_creation: 'always', billing_address_collection: 'required',

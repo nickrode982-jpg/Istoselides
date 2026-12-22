@@ -26,7 +26,7 @@ function draw() {
   $('pm').textContent = val('u') && !ok && k !== 'wifi' ? (data() ? 'Ο σύνδεσμος είναι πολύ μεγάλος για QR. Πάρτε σύντομη διεύθυνση.' : 'Αυτός ο σύνδεσμος δεν είναι σωστός.') : '';
   store.set('print', state().toString());
 }
-const from = new URLSearchParams(location.hash.slice(1) || store.get('print', '')); for (const [k, v] of from) { const e = F.elements[k]; if (e && (k !== 'k' || TXT[v]) && (k !== 'look' || LOOK[v])) e.value = v.slice(0, 300); }
+const from = new URLSearchParams(location.hash.slice(1) || store.get('print', '')); for (const [k, v] of from) { const e = F.elements[k]; if (e && (k !== 'k' || TXT[v]) && (k !== 'look' || LOOK[v])) e.value = v.slice(0, 1000); }
 F.oninput = draw; F.onsubmit = e => e.preventDefault();
 $('pr').onclick = () => { hit('print'); print(); };
 $('po').onclick = () => { const T = TXT[kind()], st = state(); if (kind() === 'wifi') st.set('p', '…'); order({ title: `${T.n} ${T.unit}, ${eur(T.price)}`, lead: 'Σας στέλνω πρώτα εικόνα για έγκριση. Πληρώνετε πριν τυπωθούν, με κατάθεση ή IRIS.', kind: 'Παραγγελία εκτύπωσης', text: `Καλησπέρα σας. Θέλω τυπωμένα: ${T.n} ${T.unit}, «${T.t}» (${eur(T.price)}).\n\nΌνομα πάνω: ${val('n')}\nΣχέδιο: ${location.href.split('#')[0]}#${st}\nΔιεύθυνση αποστολής: ` }); };

@@ -9,7 +9,8 @@ const call = async (path, { method = 'GET', body, key } = {}) => {
   try { const r = await fetch(api + path, { method, headers: { ...(body && { 'content-type': 'application/json' }), ...(key && { authorization: 'Bearer ' + key }) }, body: body && JSON.stringify(body), signal: AbortSignal.timeout?.(20000) }); return { status: r.status, ok: r.ok, data: await r.json().catch(() => null) }; }
   catch { return { status: 0, ok: false, data: null }; }
 };
-let asked; const server = () => asked ??= call('pay').then(r => (r.ok && r.data && 'card' in r.data ? r.data : null));
+// null: there is no server here. false: the question itself failed (weak signal, a busy moment), so the next one asks again
+let asked; const server = () => asked ??= call('pay').then(r => { if (r.ok && r.data && 'card' in r.data) return r.data; if (r.status && r.status !== 429 && r.status < 500) return null; asked = undefined; return false; });
 // only counts: no cookies and nothing about who. The owner's own office is not counted
 const hit = e => server().then(s => { if (s) navigator.sendBeacon?.(api + 'hit', JSON.stringify({ e })); });
 

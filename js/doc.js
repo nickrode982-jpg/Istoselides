@@ -11,13 +11,14 @@ const text = (v, max) => { const o = obj(v), r = {}; for (const l of LANGS) { co
 const tel = v => str(v, 24).replace(/[^+\d ]/g, '');
 const date = s => /^\d{4}-\d\d-\d\d$/.test(s) && !isNaN(Date.parse(s + 'T12:00Z')) && new Date(s + 'T12:00Z').toISOString().slice(0, 10) === s;
 const time = v => /^([01]\d|2[0-3]):[0-5]\d$/.test(v) ? v : '';
-// our server fetches calendar links, so only the booking sites' own addresses are accepted
-const feed = v => { try { const u = new URL(str(v, 500)); return u.protocol === 'https:' && !u.port && !u.username && /(^|\.)(booking\.com|airbnb\.com|airbnb\.gr|vrbo\.com)$/.test(u.hostname) ? u.href : ''; } catch { return ''; } };
+// our server fetches calendar links, so only the booking sites' own addresses are accepted, by name
+const FEEDS = /(^|\.)(booking\.com|vrbo\.com|abritel\.fr|fewo-direkt\.de|airbnb\.(com|gr|co\.uk|ie|de|at|ch|fr|be|nl|lu|it|es|cat|pt|dk|se|no|fi|is|pl|cz|sk|hu|ro|bg|hr|si|rs|ee|lv|lt|com\.cy|com\.mt|com\.tr|co\.il|ca|mx|com\.br|com\.au|co\.nz|co\.in|jp|co\.kr))$/;
+const feed = v => { try { const u = new URL(str(v, 500)); return u.protocol === 'https:' && !u.port && !u.username && FEEDS.test(u.hostname) ? u.href : ''; } catch { return ''; } };
 
 const KINDS = {
   menu: d => ({
     s: text(d.s, 120), h: text(d.h, 200), note: text(d.note, 400), order: d.order === true,
-    g: list(d.g, 40).map(obj).map(g => ({ n: text(g.n, 80), i: list(g.i, 80).map(obj).map(i => ({
+    g: list(d.g, 40).map(obj).map(g => ({ n: text(g.n, 80), i: list(g.i, 300).map(obj).map(i => ({
       n: text(i.n, 100), d: text(i.d, 220), p: num(i.p, 0, 9999, null), kg: i.kg === true, out: i.out === true, al: [...new Set(list(i.al, 14))].filter(a => Number.isInteger(a) && a > 0 && a < 15) })) })),
   }),
   guide: d => ({

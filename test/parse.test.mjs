@@ -28,3 +28,7 @@ test('a dish is never taken for another', () => {
   assert.equal(en('Καλαμάρι'), 'Grilled squid'); assert.equal(en('Καλαμάκι'), 'Souvlaki skewer'); assert.equal(en('Τσίπουρο').startsWith('Tsipouro'), true); assert.equal(en('Τσιπούρα'), 'Sea bream'); assert.equal(en('Σαλάτα με μουσακά'), null);
   for (const d of ['Κοτόπουλο σχάρας', 'Μπριζόλα', 'Μπιφτέκια', 'Λουκάνικο', 'Σνίτσελ', 'Αστακός', 'Γαρίδες', 'Σαρδέλες', 'Μαρίδες', 'Μακαρόνια', 'Μπύρα', 'Κουβέρ', 'Ντολμάδες', 'Σουτζουκάκια σμυρναίικα', 'Φάβα Σαντορίνης', 'Μουσακάς σπιτικός']) assert.ok(en(d), d);
 });
+test('words after the price stay with their dish', () => {
+  const g = parse('ΨΗΤΑ\nΠαϊδάκια 14€ η μερίδα\nΚαλαμάρι 12€ (κατεψυγμένο)\nΓαύρος 8,50 (φρέσκος, 300γρ)\nΜπύρα 4€ μικρή, 6€ μεγάλη\nΦέτα 5€ με λάδι');
+  assert.equal(g.length, 1); assert.deepEqual(g[0].i.map(i => [i.n.el, i.p, i.d.el]), [['Παϊδάκια', 14, 'η μερίδα'], ['Καλαμάρι', 12, 'κατεψυγμένο'], ['Γαύρος', 8.5, 'φρέσκος, 300γρ'], ['Μπύρα 4€ μικρή, 6€ μεγάλη', null, undefined], ['Φέτα', 5, 'με λάδι']]);
+});

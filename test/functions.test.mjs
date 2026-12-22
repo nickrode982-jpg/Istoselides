@@ -36,8 +36,10 @@ test('a page is made, read, changed with its key only, and deleted', async () =>
   const g = await ask(page, s, 'GET', null, null, '?s=' + a.slug);
   assert.equal(g.doc.g[0].i[0].p, 4.5); assert.equal(g.mark, true); assert.equal(g.until, undefined);
   assert.equal((await ask(page, s, 'PUT', { slug: a.slug, doc: { ...menu, n: 'Άλλο' } }, 'wrong')).status, 401);
-  assert.equal((await ask(page, s, 'PUT', { slug: a.slug, doc: { ...cal } }, a.key)).status, 400, 'a menu cannot turn into a calendar');
-  assert.equal((await ask(page, s, 'PUT', { slug: a.slug, doc: { ...menu, n: 'Άλλο' } }, a.key)).status, 200);
+  assert.equal((await ask(page, s, 'PUT', { slug: a.slug, rev: 0, doc: { ...cal } }, a.key)).status, 400, 'a menu cannot turn into a calendar');
+  assert.equal((await ask(page, s, 'PUT', { slug: a.slug, rev: 0, doc: { ...menu, n: 'Άλλο' } }, a.key)).status, 200);
+  assert.equal((await ask(page, s, 'PUT', { slug: a.slug, rev: 0, doc: menu }, a.key)).status, 409, 'an old copy never undoes a newer change');
+  assert.equal((await ask(page, s, 'PUT', { slug: a.slug, doc: menu }, a.key)).status, 409); assert.equal((await s.get('page/' + a.slug)).doc.n, 'Άλλο');
   assert.equal((await ask(page, s, 'GET', null, null, '?s=' + a.slug)).doc.n, 'Άλλο');
   const b = await ask(fresh, s, 'POST', { doc: menu }); assert.match(b.slug, /^taverna-to-kyma-[a-z0-9]{4}$/);
   assert.equal((await ask(page, s, 'DELETE', { slug: a.slug })).status, 401);
@@ -49,7 +51,7 @@ test('nonsense is refused', async () => {
   const s = memory();
   for (const b of [{}, { doc: 1 }, { doc: { t: 'constructor', n: 'x' } }, { doc: { t: 'menu', n: '' } }, { slug: '../leads', code: 'x' }]) assert.equal((await ask(page, s, 'POST', b)).status, 400, JSON.stringify(b));
   assert.equal((await ask(page, s, 'GET', null, null, '?s=../leads')).status, 404);
-  assert.equal((await ask(fresh, s, 'POST', { doc: { ...menu, x: 'a'.repeat(90_000) } })).status, 400);
+  assert.equal((await ask(fresh, s, 'POST', { doc: { ...menu, x: 'a'.repeat(300_001) } })).status, 400);
 });
 test('a guide has an address nobody can guess', async () => {
   const a = await ask(fresh, memory(), 'POST', { doc: { t: 'guide', n: 'Σπίτι', wifi: { s: 'a', p: 'b' } } });
@@ -158,4 +160,10 @@ test('a link to a customer page carries their own name', async t => {
   const go = q => edge(new Request('https://x.gr/p/' + q), { next: async () => new Response(html, { headers: { 'content-type': 'text/html' } }) });
   const out = await (await go('?to-kyma')).text(); assert.ok(out.includes('<title>Το &#34;Κύμα&#34; &#60;b&#62;$&#38;</title>') && out.includes('og:title') && out.includes('noindex'));
   assert.equal(await go(''), undefined); reply = () => { throw new Error('down'); }; assert.equal(await (await go('?to-kyma')).text(), html);
+});
+test('a big menu goes up whole, and national Airbnb calendars are accepted', async () => {
+  const s = memory(), four = x => ({ el: x, en: x, de: x, fr: x }), i = Array.from({ length: 250 }, (_, k) => ({ n: four('Πιάτο με όνομα ' + k), d: four('Με φρέσκια ντομάτα και δυόσμο'), p: 9.5, al: [] }));
+  const r = await ask(fresh, s, 'POST', { doc: { ...menu, g: [{ n: { el: 'Όλα' }, i }] } }); assert.equal(r.status, 201); assert.equal((await s.get('page/' + r.slug)).doc.g[0].i.length, 250);
+  const ical = u => globalThis.DOC.clean({ ...cal, rooms: [{ ...cal.rooms[0], ical: u }] }).rooms[0].ical;
+  assert.ok(ical('https://www.airbnb.co.uk/calendar/ical/1.ics?s=2')); for (const u of ['https://airbnb.evil.com/x', 'https://www.airbnb.zz/x', 'http://www.airbnb.com/x', 'https://notairbnb.com/x']) assert.equal(ical(u), '');
 });

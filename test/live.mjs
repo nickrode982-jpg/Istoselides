@@ -17,7 +17,7 @@ if (say(made.status === 201, 'a page is made', `${made.status} ${made.text.slice
     say((await ask('api/page', 'PUT', { slug, doc }, 'wrong')).status === 401, 'a wrong key changes nothing');
     const own = await ask(`api/page?s=${slug}&k`, 'GET', null, key); say(own.data?.doc?.rooms?.[0]?.ical, 'the owner sees the calendar link', own.status);
     const seen = await ask(`api/page?s=${slug}`); say(seen.data?.doc && !seen.text.includes('airbnb'), 'a stranger does not', seen.status);
-    const edit = await ask('api/page', 'PUT', { slug, doc: { ...doc, n: 'Έλεγχος Αλλαγής' } }, key); say(edit.status === 200, 'the owner changes it', edit.status);
+    const edit = await ask('api/page', 'PUT', { slug, rev: 0, doc: { ...doc, n: 'Έλεγχος Αλλαγής' } }, key); say(edit.status === 200, 'the owner changes it', edit.status);
     say((await ask(`api/page?s=${slug}&k`, 'GET', null, key)).data?.doc?.n === 'Έλεγχος Αλλαγής', 'the change stays');
     say(/og:title" content="Έλεγχος/.test((await ask(`p/?${slug}`)).text), 'the link preview carries the business name (edge function)');
   } finally { say((await ask('api/page', 'DELETE', { slug }, key)).status === 200, 'and it is deleted'); }

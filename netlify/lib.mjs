@@ -35,7 +35,7 @@ export const update = async (store, name, change) => {
 };
 
 // a request's JSON, or null if it is missing, broken or too big
-export const read = async (req, max = 80_000) => {
+export const read = async (req, max = 300_000) => {
   if (+req.headers.get('content-length') > max) return null;
   const t = await req.text().catch(() => '');
   if (t.length > max) return null;

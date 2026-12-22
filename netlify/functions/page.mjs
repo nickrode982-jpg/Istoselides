@@ -1,7 +1,7 @@
 // The pages customers make: QR menu, guest guide, booking calendar. No accounts: whoever makes a page gets a key, and the key opens it again for changes.
 // GET ?s=slug, public: {doc, live, mark}. A calendar comes with its nights closed (the owner's own and those from Booking.com or Airbnb) and never with the calendar links themselves.
 // GET ?s=slug&k with "Authorization: Bearer <key>", another address than the public one so that no cache mixes them up: also {until, paid, views}, and the whole document.
-// New pages are made in new.mjs. PUT {slug, doc}, DELETE {slug} and POST {slug, code} (a partner's code) need the key.
+// New pages are made in new.mjs. PUT {slug, doc, rev}: rev is the version the change started from; 409 if the page has changed since, from another device or tab. DELETE {slug} and POST {slug, code} (a partner's code) need the key.
 import '../../js/doc.js';
 import { DAY, PRODUCTS, bearer, hash, isSlug, json, open, read, same, today, update } from '../lib.mjs';
 import { settle } from './pay.mjs';
@@ -56,7 +56,7 @@ export default async (req, context, store = open()) => {
     // whoever paid and closed the tab before coming back is noticed here; if Stripe does not answer, the page is shown as it was
     if (rec?.cs) rec = await settle(store, s, rec).catch(() => rec);
     if (!rec) return json({ error: 'not found' }, 404);
-    if (bearer(req)) return key(rec, req) ? json({ doc: rec.doc, until: rec.until, paid: !!rec.paid, live: live(rec), by: rec.by, views: (await store.get('views/' + s, { type: 'json' })) || {} }) : json({ error: 'wrong key' }, 401);
+    if (bearer(req)) return key(rec, req) ? json({ doc: rec.doc, rev: rec.rev || 0, until: rec.until, paid: !!rec.paid, live: live(rec), by: rec.by, views: (await store.get('views/' + s, { type: 'json' })) || {} }) : json({ error: 'wrong key' }, 401);
     if (!live(rec)) return json({ error: 'ended', name: rec.doc.n, t: rec.doc.t }, 410);
     return json({ doc: await shown(store, s, rec), mark: !rec.paid, by: rec.by }, 200, { 'cache-control': 'public, max-age=0, must-revalidate', 'netlify-cdn-cache-control': 'public, max-age=60' });
   }
@@ -71,8 +71,8 @@ export default async (req, context, store = open()) => {
   if (req.method === 'PUT') {
     const doc = clean(body.doc);
     if (!doc || !doc.n || doc.t !== was.doc.t) return json({ error: 'invalid data' }, 400);
-    const rec = await update(store, name, r => r && { ...r, doc });
-    return rec ? json({ until: rec.until, live: live(rec) }) : json({ error: 'not found' }, 404);
+    let now; const rec = await update(store, name, r => { now = r && (r.rev || 0); return r && body.rev === now ? { ...r, doc, rev: now + 1 } : null; });
+    return rec ? json({ until: rec.until, live: live(rec), rev: rec.rev }) : now === null ? json({ error: 'not found' }, 404) : json({ error: 'changed', rev: now }, 409);
   }
   if (req.method === 'DELETE') {
     await Promise.all([store.delete(name), store.delete('ical/' + body.slug), store.delete('views/' + body.slug)]);
