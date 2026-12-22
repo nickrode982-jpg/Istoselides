@@ -1,0 +1,129 @@
+// The functions against a store in memory: npm test
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import page, { parseIcal, synced, extend } from '../netlify/functions/page.mjs';
+import pay from '../netlify/functions/pay.mjs';
+import office from '../netlify/functions/office.mjs';
+import lead from '../netlify/functions/lead.mjs';
+import hit from '../netlify/functions/hit.mjs';
+import check, { isPublic, judge, target } from '../netlify/functions/check.mjs';
+import { today, hash, DAY } from '../netlify/lib.mjs';
+
+const memory = () => {
+  const m = new Map(); let n = 0;
+  return {
+    m,
+    async get(k) { return m.has(k) ? JSON.parse(m.get(k).v) : null; },
+    async getMetadata(k) { return m.has(k) ? { etag: m.get(k).etag } : null; },
+    async getWithMetadata(k) { return m.has(k) ? { data: JSON.parse(m.get(k).v), etag: m.get(k).etag } : null; },
+    async setJSON(k, v, o = {}) { if ((o.onlyIfNew && m.has(k)) || (o.onlyIfMatch && m.get(k)?.etag !== o.onlyIfMatch)) return { modified: false }; m.set(k, { v: JSON.stringify(v), etag: String(++n) }); return { modified: true }; },
+    async delete(k) { m.delete(k); },
+    async list({ prefix }) { return { blobs: [...m.keys()].filter(k => k.startsWith(prefix)).map(key => ({ key })) }; },
+  };
+};
+const ask = async (fn, store, method, body, key, q = '') => {
+  const r = await fn(new Request('https://katofli.test/api/x' + q, { method, headers: { ...(key && { authorization: 'Bearer ' + key }) }, body: body && JSON.stringify(body) }), {}, store);
+  return { status: r.status, ...(r.status === 204 ? {} : await r.json()) };
+};
+const menu = { t: 'menu', n: 'Ταβέρνα Το Κύμα', langs: ['el', 'en'], g: [{ n: { el: 'Ορεκτικά' }, i: [{ n: { el: 'Τζατζίκι' }, p: 4.5 }] }] };
+const cal = { t: 'cal', n: 'Βίλα Μελτέμι', rooms: [{ n: { el: 'Βίλα' }, max: 4, p: [100, 150, 200], closed: [today(Date.now() + DAY)], ical: 'https://admin.booking.com/hotel/x.ics?t=secret' }] };
+
+test('a page is made, read, changed with its key only, and deleted', async () => {
+  const s = memory(), a = await ask(page, s, 'POST', { doc: menu });
+  assert.equal(a.status, 201); assert.equal(a.slug, 'taverna-to-kyma'); assert.equal(a.until, today(Date.now() + 14 * DAY));
+  const g = await ask(page, s, 'GET', null, null, '?s=' + a.slug);
+  assert.equal(g.doc.g[0].i[0].p, 4.5); assert.equal(g.mark, true); assert.equal(g.until, undefined);
+  assert.equal((await ask(page, s, 'PUT', { slug: a.slug, doc: { ...menu, n: 'Άλλο' } }, 'wrong')).status, 401);
+  assert.equal((await ask(page, s, 'PUT', { slug: a.slug, doc: { ...cal } }, a.key)).status, 400, 'a menu cannot turn into a calendar');
+  assert.equal((await ask(page, s, 'PUT', { slug: a.slug, doc: { ...menu, n: 'Άλλο' } }, a.key)).status, 200);
+  assert.equal((await ask(page, s, 'GET', null, null, '?s=' + a.slug)).doc.n, 'Άλλο');
+  const b = await ask(page, s, 'POST', { doc: menu }); assert.match(b.slug, /^taverna-to-kyma-[a-z0-9]{4}$/);
+  assert.equal((await ask(page, s, 'DELETE', { slug: a.slug })).status, 401);
+  assert.equal((await ask(page, s, 'DELETE', { slug: a.slug }, a.key)).status, 200);
+  assert.equal((await ask(page, s, 'GET', null, null, '?s=' + a.slug)).status, 404);
+  assert.ok(!JSON.stringify([...s.m.values()]).includes(b.key), 'the key itself is never stored');
+});
+test('nonsense is refused', async () => {
+  const s = memory();
+  for (const b of [{}, { doc: 1 }, { doc: { t: 'constructor', n: 'x' } }, { doc: { t: 'menu', n: '' } }, { slug: '../leads', code: 'x' }]) assert.equal((await ask(page, s, 'POST', b)).status, 400, JSON.stringify(b));
+  assert.equal((await ask(page, s, 'GET', null, null, '?s=../leads')).status, 404);
+  assert.equal((await ask(page, s, 'POST', { doc: { ...menu, x: 'a'.repeat(90_000) } })).status, 400);
+});
+test('a guide has an address nobody can guess', async () => {
+  const a = await ask(page, memory(), 'POST', { doc: { t: 'guide', n: 'Σπίτι', wifi: { s: 'a', p: 'b' } } });
+  assert.match(a.slug, /^spiti-[a-z0-9]{8}$/);
+});
+test('a trial ends, a payment brings the page back and paying early loses nothing', async () => {
+  const s = memory(), a = await ask(page, s, 'POST', { doc: menu }), name = 'page/' + a.slug, rec = await s.get(name);
+  await s.setJSON(name, { ...rec, until: today(Date.now() - DAY) });
+  const g = await ask(page, s, 'GET', null, null, '?s=' + a.slug); assert.equal(g.status, 410); assert.equal(g.doc, undefined);
+  const one = extend(await s.get(name)); assert.equal(one.until.slice(0, 4), String(new Date().getUTCFullYear() + 1));
+  assert.equal(extend(one).until.slice(0, 4), String(new Date().getUTCFullYear() + 2));
+});
+test('a calendar shows closed nights and never the calendar link', async () => {
+  const s = memory(), a = await ask(page, s, 'POST', { doc: cal }), rec = await s.get('page/' + a.slug), d = k => today(Date.now() + k * DAY).replaceAll('-', '');
+  const ics = `BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART;VALUE=DATE:${d(5)}\r\nDTEND;VALUE=DATE:${d(7)}\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nDTSTART:${d(9)}\r\nDTEND:${d(10)}\r\nSTATUS:CANCELLED\r\nEND:VEVENT\r\nEND:VCALENDAR`;
+  assert.deepEqual(parseIcal(ics), [today(Date.now() + 5 * DAY), today(Date.now() + 6 * DAY)]);
+  await synced(s, a.slug, rec, async () => new Response(ics));
+  const g = await ask(page, s, 'GET', null, null, '?s=' + a.slug);
+  assert.equal(g.doc.rooms[0].closed.length, 3); assert.ok(!JSON.stringify(g).includes('secret'));
+  const old = await s.get('ical/' + a.slug); await s.setJSON('ical/' + a.slug, { ...old, at: 0 });
+  const after = await synced(s, a.slug, rec, async () => { throw new Error('down'); });
+  assert.equal(after.nights[hash(cal.rooms[0].ical)].length, 2, 'a calendar that is down keeps its nights');
+});
+test('partner codes work once and only for their product', async () => {
+  process.env.ADMIN_PASSWORD = 'long enough';
+  const s = memory(), { token } = await ask(office, s, 'POST', { password: 'long enough' });
+  assert.equal((await ask(office, s, 'GET')).status, 401);
+  assert.equal((await ask(office, s, 'GET', null, '9999999999999.x')).status, 401);
+  const { codes } = await ask(office, s, 'PATCH', { codes: { t: 'menu', n: 2, by: 'Φωτογραφείο' } }, token); assert.equal(codes.length, 2);
+  const a = await ask(page, s, 'POST', { doc: menu }), g = await ask(page, s, 'POST', { doc: { t: 'guide', n: 'Σπίτι' } });
+  assert.equal((await ask(page, s, 'POST', { slug: g.slug, code: codes[0] }, g.key)).status, 400);
+  assert.equal((await ask(page, s, 'POST', { slug: a.slug, code: codes[0].toUpperCase() }, a.key)).by, 'Φωτογραφείο');
+  assert.equal((await ask(page, s, 'POST', { slug: a.slug, code: codes[0] }, a.key)).status, 400);
+  assert.equal((await ask(page, s, 'POST', { slug: a.slug, code: 'constructor' }, a.key)).status, 400);
+  assert.equal((await ask(page, s, 'GET', null, null, '?s=' + a.slug)).mark, false);
+  const o = await ask(office, s, 'GET', null, token); assert.equal(o.pages.length, 2); assert.equal(o.codes[codes[0]].used, a.slug);
+  const { key } = await ask(office, s, 'PATCH', { key: a.slug }, token);
+  assert.equal((await ask(page, s, 'GET', null, a.key, '?s=' + a.slug)).status, 401); assert.equal((await ask(page, s, 'GET', null, key, '?s=' + a.slug)).status, 200);
+  assert.equal((await ask(office, s, 'PATCH', { paid: g.slug, sum: 39 }, token)).until.slice(0, 4), String(new Date().getUTCFullYear() + 5));
+});
+test('one card payment counts once', async t => {
+  const s = memory(), a = await ask(page, s, 'POST', { doc: menu });
+  delete process.env.STRIPE_KEY; assert.equal((await ask(pay, s, 'POST', { slug: a.slug }, a.key)).status, 503);
+  process.env.STRIPE_KEY = 'sk_test_x'; let status = 'open', paid = 'unpaid', sent;
+  t.mock.method(globalThis, 'fetch', async (u, o) => { if (o.method === 'POST') sent = o.body; return Response.json({ id: 'cs_test_1', url: 'https://checkout.stripe.com/x', status, payment_status: paid, amount_total: 5900, livemode: false }); });
+  assert.equal((await ask(pay, s, 'POST', { slug: a.slug }, 'wrong')).status, 401);
+  assert.match((await ask(pay, s, 'POST', { slug: a.slug }, a.key)).url, /stripe/); assert.equal(sent.get('line_items[0][price_data][unit_amount]'), '5900');
+  assert.equal((await ask(pay, s, 'POST', { slug: a.slug, done: true }, a.key)).paid, false);
+  status = 'complete'; paid = 'paid';
+  const [x, y] = await Promise.all([1, 2].map(() => ask(pay, s, 'POST', { slug: a.slug, done: true }, a.key))); assert.ok(x.paid && y.paid);
+  const rec = await s.get('page/' + a.slug); assert.equal(rec.pays.length, 1); assert.equal(rec.until.slice(0, 4), String(new Date().getUTCFullYear() + 1)); assert.equal(rec.cs, undefined);
+  delete process.env.STRIPE_KEY;
+});
+test('messages and counts', async () => {
+  const s = memory();
+  assert.equal((await ask(lead, s, 'POST', { name: 'Άννα', to: '6900000000', text: 'Γεια' })).status, 200);
+  assert.equal((await ask(lead, s, 'POST', { name: 'Άννα', to: '12' })).status, 400);
+  await ask(lead, s, 'POST', { name: 'Robot', to: 'a@b.gr', site: 'x' }); assert.equal((await s.get('leads')).length, 1);
+  const a = await ask(page, s, 'POST', { doc: menu });
+  await Promise.all([ask(hit, s, 'POST', { e: 'home' }), ask(hit, s, 'POST', { e: 'home' }), ask(hit, s, 'POST', { v: a.slug }), ask(hit, s, 'POST', { v: 'no-such-page' }), ask(hit, s, 'POST', { e: '__proto__' })]);
+  assert.equal((await s.get('hits/' + today().slice(0, 7))).home[today()], 2); assert.equal((await s.get('views/' + a.slug))[today()], 1); assert.equal(await s.get('views/no-such-page'), null);
+});
+test('the site check never talks to a private address', async () => {
+  for (const ip of ['127.0.0.1', '10.1.2.3', '169.254.169.254', '192.168.1.1', '172.20.0.1', '100.64.0.1', '0.0.0.0', '::1', 'fd00::1', 'fe80::1', '::ffff:127.0.0.1', '2002:7f00:1::']) assert.equal(isPublic(ip), false, ip);
+  for (const ip of ['8.8.8.8', '2a00:1450:4001::1']) assert.equal(isPublic(ip), true, ip);
+  for (const u of ['http://127.0.0.1', 'http://[::1]/', 'http://2130706433/', 'http://0x7f.1/', 'file:///etc/passwd', 'http://a.gr:8080', 'http://u:p@a.gr', 'localhost', '', 'ftp://a.gr']) assert.equal(target(u), null, u);
+  assert.equal(target('example.gr').href, 'https://example.gr/');
+  const go = steps => async r => { const s = steps(r); return { headers: {}, body: '', bytes: 0, ...s }; };
+  const run = async (url, get) => { const r = await check(new Request('https://k.test/api/check', { method: 'POST', body: JSON.stringify({ url }) }), {}, get); return { status: r.status, ...await r.json() }; };
+  assert.equal((await run('a.gr', go(() => ({ status: 302, headers: { location: 'http://169.254.169.254/' } })))).status, 422);
+  assert.equal((await run('localtest.me.localhost.gr', undefined)).status, 422);
+  const good = await run('a.gr', go(u => u.protocol === 'http:' ? { status: 301, headers: { location: 'https://a.gr/' } } : { status: 200, body: `<html lang="el"><title>Βίλα Μελτέμι, Νάξος</title><meta name="viewport" content="width=device-width"><h1>Βίλα</h1><a href="tel:+30">x</a>` }));
+  assert.ok(good.items.find(i => i.id === 'https').ok && good.items.find(i => i.id === 'call').ok && !good.items.find(i => i.id === 'map').ok); assert.ok(good.score > 20 && good.score < 90);
+});
+test('a hostile page does not hang the check', () => {
+  const t = Date.now();
+  for (const x of ['<!--<title><meta ', '<meta name="', '<title', '<script', '© ', '<a href="', '<img alt=']) judge({ url: new URL('https://a.gr'), body: x.repeat(3_000_000 / x.length), bytes: 1, ms: 1 });
+  assert.ok(Date.now() - t < 6000, String(Date.now() - t));
+});

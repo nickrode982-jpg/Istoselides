@@ -1,0 +1,18 @@
+// The contact form, and orders for printing, a written site check or a partner pack. POST {name, to, kind, biz, text, ref}. The owner reads them in the office and by email.
+import { json, open, read, update, word } from '../lib.mjs';
+import { tell } from '../mail.mjs';
+
+const YEAR = 365 * 864e5;
+export default async (req, context, store = open()) => {
+  if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405);
+  const b = await read(req, 20_000), s = (k, max) => (typeof b?.[k] === 'string' ? b[k].trim().slice(0, max) : '');
+  // a field people never see; only a robot fills it in, and it is told that all went well
+  if (s('site', 10)) return json({ ok: true });
+  const lead = { id: word(10), at: new Date().toISOString(), kind: s('kind', 60), name: s('name', 80), to: s('to', 120), biz: s('biz', 120), text: s('text', 6000), ref: s('ref', 30) };
+  if (!lead.name || !(/^\S+@\S+\.\S+$/.test(lead.to) || lead.to.replace(/\D/g, '').length >= 10)) return json({ error: 'invalid data' }, 400);
+  // names and phones are not kept longer than a year
+  await update(store, 'leads', all => [...(all || []).filter(x => Date.now() - Date.parse(x.at) < YEAR), lead].slice(-500));
+  await tell(`${lead.kind || 'Μήνυμα'}: ${lead.name}`, `${lead.name}\n${lead.to}\n${lead.biz}\n\n${lead.text}${lead.ref ? `\n\nΑπό συνεργάτη: ${lead.ref}` : ''}`);
+  return json({ ok: true });
+};
+export const config = { path: '/api/lead', rateLimit: { windowLimit: 5, windowSize: 60, aggregateBy: ['ip', 'domain'] } };

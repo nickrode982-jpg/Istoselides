@@ -1,0 +1,45 @@
+// Shared by the functions: the store, the owner's login and the checks at the trust boundary. The same approach as the Royal Apartments site.
+import { getStore } from '@netlify/blobs';
+import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import '../js/products.js';
+
+export const { PRODUCTS, TRIAL } = globalThis;
+export const DAY = 864e5;
+export const open = () => getStore({ name: 'katofli', consistency: 'strong' });
+export const today = (ms = Date.now()) => new Date(ms).toISOString().slice(0, 10);
+export const json = (body, status = 200, headers = {}) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json', 'cache-control': 'no-store', ...headers } });
+export const hash = s => createHash('sha256').update(String(s)).digest('base64url');
+export const same = (a, b) => timingSafeEqual(createHash('sha256').update(String(a)).digest(), createHash('sha256').update(String(b)).digest());
+// letters and numbers that cannot be mistaken for each other when someone reads them out on the phone
+const ABC = 'abcdefghjkmnpqrstuvwxyz23456789';
+export const word = n => Array.from(randomBytes(n), b => ABC[b % ABC.length]).join('');
+export const bearer = req => (req.headers.get('authorization') || '').replace(/^Bearer /, '');
+
+// the owner's office: the password is ADMIN_PASSWORD in Netlify; changing it logs every device out
+const sign = (exp, key) => createHmac('sha256', key).update(String(exp)).digest('base64url');
+export const tokenFor = (key, now = Date.now()) => { const exp = now + 30 * DAY; return `${exp}.${sign(exp, key)}`; };
+export const authed = req => {
+  const key = process.env.ADMIN_PASSWORD || '', [exp, mac] = bearer(req).split('.');
+  return key.length >= 8 && +exp > Date.now() && !!mac && same(mac, sign(exp, key));
+};
+
+// read, change, write; if someone else wrote in between, start again from what they wrote, so nothing is lost. change() returns the new value, or null to leave it
+export const update = async (store, name, change) => {
+  for (let n = 0; n < 6; n++) {
+    const was = await store.getWithMetadata(name, { type: 'json' }), next = await change(was?.data ?? null);
+    if (!next) return null;
+    const { modified } = await store.setJSON(name, next, !was ? { onlyIfNew: true } : was.etag ? { onlyIfMatch: was.etag } : {});
+    if (modified) return next;
+  }
+  throw new Error('store busy');
+};
+
+// a request's JSON, or null if it is missing, broken or too big
+export const read = async (req, max = 80_000) => {
+  if (+req.headers.get('content-length') > max) return null;
+  const t = await req.text().catch(() => '');
+  if (t.length > max) return null;
+  try { const b = JSON.parse(t); return b && typeof b === 'object' && !Array.isArray(b) ? b : null; } catch { return null; }
+};
+export const isDate = s => /^\d{4}-\d\d-\d\d$/.test(s) && new Date(s + 'T12:00Z').toISOString().slice(0, 10) === s;
+export const isSlug = s => typeof s === 'string' && /^[a-z0-9](?:[a-z0-9-]{1,38})[a-z0-9]$/.test(s);
