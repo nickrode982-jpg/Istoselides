@@ -40,40 +40,33 @@ gsap.registerPlugin(ScrollTrigger);
 if(calm){off.forEach(x=>x.style.setProperty('filter','brightness(.14)'))}
 else{
   gsap.timeline({scrollTrigger:{trigger:'#nights',start:'top 55%'}}).to(off,{keyframes:{filter:['brightness(1)','brightness(.4)','brightness(.95)','brightness(.12)']},duration:.7,stagger:.55,ease:'none'});
-  film();
 }
 
-// one camera move over photographs: up to the lit glass door, through the living room window, out into summer
-function film(){
-  $('film').classList.add('on');const cam=$('cam'),im=i=>$(i).firstElementChild,H={im:im('house'),r:2200/1477},R={r:1600/1067},V={im:im('summer'),r:1600/1067};
-  const cl=(v,a=0,b=1)=>Math.min(b,Math.max(a,v)),seg=(p,a,b)=>cl((p-a)/(b-a)),io=t=>t*t*(3-2*t),mix=(a,b,t)=>a+(b-a)*t;let vw,vh,P=0;
-  // put the point (fx,fy) of a photo at (sx,sy) on screen, s times its cover size, always covering the given frame
-  const place=(node,r,fx,fy,s,sx=vw/2,sy=vh/2,fill=[0,0,vw,vh])=>{const w=Math.max(vw,vh*r)*s,h=w/r;let x=sx-fx*w,y=sy-fy*h;if(fill){x=cl(x,fill[2]-w,fill[0]);y=cl(y,fill[3]-h,fill[1])}node.style.width=w/s+'px';node.style.height=h/s+'px';node.style.transform=`translate(${x}px,${y}px) scale(${s})`;return{x,y,w,h}};
-  const D={x:.492,y:.699,w:.077,h:.203},W={x:.321,y:.35,w:.105,h:.33},B={x:.311,y:.35,w:.31,h:.38};
-  const zoom=(r,t,q)=>{const w=Math.max(vw,vh*r),h=w/r,S=Math.max(vw/(q.w*w),vh/(q.h*h))*1.04,s=Math.exp(Math.log(S)*t),k=(1/s-1/S)/(1-1/S);return{s,k,w,h}};
-  function draw(){
-    const p=P,a=io(seg(p,.05,.36)),tall=vw<vh*1.1,f0={x:.4915,y:tall?.52:.4},g0={x:tall?.3:.42,y:.46};
-    const h=$('house'),ins=$('inside');h.style.visibility=a<1?'visible':'hidden';ins.style.visibility=p>.05?'visible':'hidden';
-    const b=io(seg(p,.6,.84));let sn,rm;
-    if(a<1){const z=zoom(H.r,a,D),q=place(H.im,H.r,mix(D.x,f0.x,z.k),mix(D.y,f0.y,z.k),z.s),l=q.x+(D.x-D.w/2)*q.w,t=q.y+(D.y-D.h/2)*q.h,dw=D.w*q.w,dh=D.h*q.h;
-      ins.style.clipPath=`inset(${Math.max(0,t)}px ${Math.max(0,vw-l-dw)}px ${Math.max(0,vh-t-dh)}px ${Math.max(0,l)}px)`;ins.style.opacity=io(seg(a,.3,.62));
-      sn={fx:g0.x,fy:g0.y,s:Math.min(1,Math.max(dw/vw,dh/vh)),sx:l+dw/2,sy:t+dh/2,fill:[Math.max(0,l),Math.max(0,t),Math.min(vw,l+dw),Math.min(vh,t+dh)]};
-    }else{ins.style.clipPath='none';ins.style.opacity=1;const z=zoom(R.r,b,W);sn={fx:mix(W.x,g0.x,z.k),fy:mix(W.y,g0.y,z.k),s:z.s*mix(1,1.06,seg(p,.36,.6))}}
-    for(const n of ['snow','room'])rm=place(im(n),R.r,sn.fx,sn.fy,sn.s,sn.sx??vw/2,sn.sy??vh/2,sn.fill);
-    $('snow').style.opacity=1-io(seg(p,.48,.62));$('snow').style.visibility=$('room').style.visibility=b<1?'inherit':'hidden';$('room').style.opacity=1-seg(b,.86,1);
-    // summer hangs behind the glass, then opens to the whole frame
-    const cover=Math.max(B.w*rm.w/Math.max(vw,vh*V.r),B.h*rm.h/(Math.max(vw,vh*V.r)/V.r))*1.12,vs=Math.min(1,cover),e=io(seg(vs,.45,1));place(V.im,V.r,.5,.5,vs*mix(1,1.05,seg(p,.84,1)),mix(rm.x+B.x*rm.w,vw/2,e),mix(rm.y+B.y*rm.h,vh/2,e),vs>=1?undefined:null);
-    const show=(n,o,y)=>{const x=$(n);x.style.opacity=o;x.style.visibility=o>.01?'visible':'hidden';x.style.transform=`translateY(${y}px)`};
-    show('l1',1-seg(p,.06,.13),-60*seg(p,.04,.13));show('l2',Math.min(seg(p,.37,.42),1-seg(p,.55,.6)),30*(1-io(seg(p,.37,.43))));show('l3',seg(p,.83,.89),30*(1-io(seg(p,.83,.9))));
-    cam.classList.toggle('day',p>.74);$('flakes').style.opacity=1-seg(p,.08,.26);snowing=p<.26;
-  }
-  let snowing=true;const size=()=>{vw=cam.clientWidth;vh=cam.clientHeight;draw();flakes()};
-  ScrollTrigger.create({trigger:'#film',start:'top top',end:'bottom bottom',scrub:.6,animation:gsap.to({},{duration:1,ease:'none',onUpdate(){P=this.progress();draw()}})});
-  // falling snow, three depths
-  const cv=$('flakes'),c=cv.getContext('2d');let F=[],run=0,last=0;
-  function flakes(){const d=Math.min(2,devicePixelRatio||1);cv.width=vw*d;cv.height=vh*d;c.setTransform(d,0,0,d,0,0);F=Array.from({length:Math.min(150,vw*vh/7000|0)},(_,i)=>{const z=i%9===0?3:i%3===0?1.7:1;return{x:Math.random()*vw,y:Math.random()*vh,r:z*(.7+Math.random()*.7),v:z*(14+Math.random()*12),w:Math.random()*6,o:z>2?.32:.75}});if(!run)requestAnimationFrame(fall);run=1}
-  function fall(t){requestAnimationFrame(fall);const dt=Math.min(.05,(t-last)/1000);last=t;if(!snowing||document.hidden)return;c.clearRect(0,0,vw,vh);for(const f of F){f.y+=f.v*dt;f.x+=Math.sin(t/1700+f.w)*f.r*7*dt;if(f.y>vh+9){f.y=-9;f.x=Math.random()*vw}c.globalAlpha=f.o;c.fillStyle='#fff';c.beginPath();c.arc(f.x,f.y,f.r,0,7);c.fill()}}
-  size();let ow=vw;addEventListener('resize',()=>{if(cam.clientWidth!==ow||Math.abs(cam.clientHeight-vh)>1){ow=cam.clientWidth;size()}});
+// the misted window: a finger draws a sun, a hand wipes the glass, and the visitor can wipe it too
+{
+  const cv=$('glass'),c=cv.getContext('2d'),W=cv.width,H=cv.height,seen=new Set,cols=20,rows=16,drops=[];let own=false,clear=false,running=false;
+  const mist=new Image;mist.src='img/p/fog.jpg';
+  // one soft-edged dab that takes the mist away
+  const dab=(x,y,r)=>{const g=c.createRadialGradient(x,y,r*.55,x,y,r);g.addColorStop(0,'#000');g.addColorStop(1,'#0000');c.globalCompositeOperation='destination-out';c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,7);c.fill();
+    if(r>30)for(let i=0;i<cols;i++)for(let j=0;j<rows;j++)if(Math.hypot((i+.5)/cols*W-x,(j+.5)/rows*H-y)<r*.8)seen.add(i*rows+j)};
+  const wipe=(a,b,r)=>{const d=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(d/(r*.25)));for(let i=1;i<=n;i++)dab(a[0]+(b[0]-a[0])*i/n,a[1]+(b[1]-a[1])*i/n,r);
+    if(!calm&&drops.length<14&&Math.random()<d/260)drops.push({x:b[0]+(Math.random()-.5)*r,y:b[1]+r*.7,v:40+Math.random()*90,r:2.5+Math.random()*2.5,l:60+Math.random()*190});if(!running&&drops.length){running=true;last=performance.now();requestAnimationFrame(run)}
+    const s=seen.size/(cols*rows);if(!clear)$('eve').style.opacity=1-Math.min(1,s*1.5);if(s>.62&&!clear){clear=true;$('eve').style.opacity=0;cv.style.opacity=0;cv.style.pointerEvents='none'}};
+  // water runs down from what was wiped
+  let last=0;function run(t){const dt=Math.min(.05,(t-last)/1000);last=t;for(let i=drops.length;i--;){const d=drops[i],s=d.v*dt*(.4+Math.random()*1.2);d.y+=s;d.l-=s;d.x+=(Math.random()-.5)*.7;dab(d.x,d.y,d.r);if(d.l<0||d.y>H)drops.splice(i,1)}running=drops.length>0&&!clear;if(running)requestAnimationFrame(run)}
+  // the sun sits in the left pane
+  const sx=163,sy=225,ring=Array.from({length:41},(_,i)=>{const a=-1.4+i/40*6.5,r=52+Math.sin(a*2)*3;return[sx+Math.cos(a)*r,sy+Math.sin(a)*r]}),sun=[ring,...Array.from({length:8},(_,i)=>{const a=-1.5+i*Math.PI/4,q=i%2?4:0;return[[sx+Math.cos(a)*(75+q),sy+Math.sin(a)*(75+q)],[sx+Math.cos(a)*(104-q),sy+Math.sin(a)*(106+q)]]})];
+  const hand=[[[60,150],[420,95],[830,140],[860,240],[430,235],[70,275],[60,390],[430,350],[850,365],[860,480],[440,480],[90,520],[120,620],[480,600],[850,600]]];
+  const along=(path,q)=>{const L=path.slice(1).map((p,i)=>Math.hypot(p[0]-path[i][0],p[1]-path[i][1]));let d=q*L.reduce((a,b)=>a+b,0);for(let i=0;i<L.length;i++){if(d<=L[i]||i===L.length-1){const k=Math.min(1,d/L[i]);return[path[i][0]+(path[i+1][0]-path[i][0])*k,path[i][1]+(path[i+1][1]-path[i][1])*k]}d-=L[i]}};
+  const draw=(tl,path,r,dur,at)=>{const o={q:0};let p=path[0];tl.to(o,{q:1,duration:dur,ease:'sine.inOut',onUpdate(){const n=along(path,o.q);wipe(p,n,r);p=n}},at)};
+  mist.decode().then(()=>{c.drawImage(mist,0,0,W,H);
+    if(calm){sun.forEach(p=>p.slice(1).forEach((b,i)=>wipe(p[i],b,13)));}
+    else{const tl=gsap.timeline({delay:.9,onUpdate(){if(own)tl.kill()}});draw(tl,sun[0],13,1.3);sun.slice(1).forEach(p=>draw(tl,p,12,.17,'>.07'));tl.add(()=>$('wipe').classList.add('on'));tl.add(()=>$('wipe').classList.remove('on'),'>4');draw(tl,hand[0],78,3.4,'>.2')}
+    let p=null;const at=e=>{const b=cv.getBoundingClientRect();return[(e.clientX-b.left)/b.width*W,(e.clientY-b.top)/b.height*H]};
+    cv.addEventListener('pointerdown',e=>{p=at(e);cv.setPointerCapture(e.pointerId)});
+    cv.addEventListener('pointermove',e=>{const n=at(e);if(e.pointerType==='mouse'||e.buttons){if(p){own=true;$('wipe').classList.remove('on');wipe(p,n,52)}p=n}});
+    for(const n of ['pointerup','pointercancel','pointerleave'])cv.addEventListener(n,()=>p=null);
+  }).catch(()=>{$('eve').style.opacity=0});
 }
 
 // choosing a package writes the message

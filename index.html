@@ -5,32 +5,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Κατώφλι, ιστοσελίδες για δωμάτια, βίλες και μικρές επιχειρήσεις</title>
 <meta name="description" content="Ιστοσελίδα για το κατάλυμα ή το μαγαζί σας, στα ελληνικά και στα αγγλικά. Ημερολόγιο κρατήσεων, πίνακας για τις τιμές από το κινητό, πληρωμή με κάρτα και IRIS στον λογαριασμό σας.">
-<meta name="theme-color" content="#13263d">
+<meta name="theme-color" content="#1b120c">
 <meta property="og:title" content="Κατώφλι, ιστοσελίδες για δωμάτια, βίλες και μικρές επιχειρήσεις">
 <meta property="og:description" content="Απόψε, κάποιος ονειρεύεται καλοκαίρι. Ας βρει τη δική σας πόρτα ανοιχτή.">
 <meta property="og:image" content="https://nickrode982-jpg.github.io/Istoselides/img/share.jpg">
 <meta property="og:url" content="https://nickrode982-jpg.github.io/Istoselides/">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2313263d'/><path d='M10 5h12v20H10z' fill='%23fff'/><path d='M10 5l8 3v20l-8-3z' fill='%23f0b13a'/><path d='M7 25h18v3H7z' fill='%23fff'/></svg>">
-<link rel="preload" href="img/p/house.jpg" as="image">
+<link rel="preload" href="img/p/frame.webp" as="image">
 <link rel="stylesheet" href="fonts/base.css">
 <link rel="stylesheet" href="home.css">
 </head>
 <body>
-<header id="top">
-<div class="film" id="film"><div class="cam" id="cam">
-<div class="layer" id="house"><img src="img/p/house.jpg" alt="Σπίτι ένα χιονισμένο βράδυ, με αναμμένα φώτα στα παράθυρα" width="2200" height="1477" fetchpriority="high"></div>
-<div class="layer" id="inside">
-<div class="layer" id="summer"><img src="deigmata/alismari/img/hero.jpg" alt="" width="1600" height="1067"></div>
-<div class="layer" id="snow"><img src="img/p/room.jpg" alt="" width="1600" height="1067"></div>
-<div class="layer" id="room"><img src="img/p/frame.webp" alt="" width="1600" height="1067"></div>
-</div>
-<canvas id="flakes" aria-hidden="true"></canvas><div class="shade"></div>
+<header id="top" class="hero">
 <nav aria-label="Μενού"><a href="#top" class="brand" id="name">Κατώφλι</a><a href="#deigmata">Δείγματα</a><a href="#times">Τιμές</a><a href="#rotiseis">Ερωτήσεις</a><a href="#mail">Επικοινωνία</a></nav>
-<div class="line l1" id="l1"><h1>Απόψε, κάποιος ονειρεύεται καλοκαίρι</h1><div class="foot"><p>Φτιάχνω ιστοσελίδες για δωμάτια, βίλες και μικρές επιχειρήσεις, στα ελληνικά και στα αγγλικά.</p><a class="btn" href="#mail">Ζητήστε δωρεάν δείγμα</a></div></div>
-<p class="line l2" id="l2"><span>Ψάχνει ένα δωμάτιο με θέα, μια αυλή για τον πρωινό καφέ</span></p>
-<div class="line l3" id="l3"><p class="big">Ας βρει τη δική σας πόρτα ανοιχτή</p><div class="foot"><p>Δική σας σελίδα, δικές σας κρατήσεις. Τις τιμές και τις μέρες τις αλλάζετε εσείς, από το κινητό.</p></div></div>
-</div></div>
+<div class="stage" id="stage">
+<img class="out" src="deigmata/alismari/img/hero.jpg" alt="" width="1600" height="1067">
+<canvas id="glass" width="900" height="731" aria-hidden="true"></canvas>
+<img class="room" src="img/p/frame.webp" alt="Σαλόνι με ζεστό φως. Το παράθυρο είναι θαμπωμένο και πίσω του φαίνεται μια βίλα με πισίνα, το καλοκαίρι." width="1600" height="1067" fetchpriority="high">
+<img class="eve" id="eve" src="img/p/eve.webp" alt="" width="1600" height="1067" fetchpriority="high">
+<p class="wipe" id="wipe">Σκουπίστε το τζάμι</p>
+</div>
+<div class="say"><h1>Απόψε, κάποιος ονειρεύεται καλοκαίρι</h1><div class="foot"><p>Ας βρει τη δική σας πόρτα ανοιχτή. Φτιάχνω ιστοσελίδες για δωμάτια, βίλες και μικρές επιχειρήσεις, στα ελληνικά και στα αγγλικά.</p><a class="btn" href="#mail">Ζητήστε δωρεάν δείγμα</a></div></div>
 </header>
 
 <main>
@@ -60,7 +56,7 @@
 
 <section class="band" id="dokimi"><div class="w">
 <h2>Τα κλειδιά τα κρατάτε εσείς</h2>
-<p class="lead">Αριστερά ο πίνακάς σας, στο κινητό. Δίπλα αυτό που βλέπει ο επισκέπτης. Διαλέξτε μια μέρα, αλλάξτε την τιμή ή κλείστε την.</p>
+<p class="lead">Ο πίνακάς σας στο κινητό, και μαζί αυτό που βλέπει ο επισκέπτης. Διαλέξτε μια μέρα, αλλάξτε την τιμή ή κλείστε την.</p>
 <div class="try">
 <div class="own"><h3>Ο πίνακάς σας</h3><div class="mon">Ιούλιος<small>Δίκλινο</small></div><div class="g" id="own"></div>
 <div class="act"><button type="button" id="less" aria-label="5 ευρώ λιγότερα">−5</button><b id="val"></b><button type="button" id="more" aria-label="5 ευρώ περισσότερα">+5</button><button type="button" id="shut"></button></div>
