@@ -131,3 +131,10 @@ test('a hostile page does not hang the check', () => {
   for (const x of ['<!--<title><meta ', '<meta name="', '<title', '<script', '© ', '<a href="', '<img alt=']) judge({ url: new URL('https://a.gr'), body: x.repeat(3_000_000 / x.length), bytes: 1, ms: 1 });
   assert.ok(Date.now() - t < 6000, String(Date.now() - t));
 });
+test('a link to a customer page carries their own name', async t => {
+  const { default: edge } = await import('../netlify/edge-functions/name.js'), html = await (await import('node:fs/promises')).readFile(new URL('../p/index.html', import.meta.url), 'utf8');
+  let reply = () => Response.json({ doc: { t: 'menu', n: 'Το "Κύμα" <b>$&' } }); t.mock.method(globalThis, 'fetch', async () => reply());
+  const go = q => edge(new Request('https://x.gr/p/' + q), { next: async () => new Response(html, { headers: { 'content-type': 'text/html' } }) });
+  const out = await (await go('?to-kyma')).text(); assert.ok(out.includes('<title>Το &#34;Κύμα&#34; &#60;b&#62;$&#38;</title>') && out.includes('og:title') && out.includes('noindex'));
+  assert.equal(await go(''), undefined); reply = () => { throw new Error('down'); }; assert.equal(await (await go('?to-kyma')).text(), html);
+});

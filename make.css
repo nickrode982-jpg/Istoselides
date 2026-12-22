@@ -15,6 +15,10 @@ h2.s,.form h2,.prose h2{font-size:clamp(36px,3.8vw,56px)}
 .sec{padding-block:clamp(64px,8vw,120px)}.sec.tint{background:var(--snow)}.sec:not(.tint)+.sec:not(.tint),#build+.sec:not(.tint),.sec.tint+.sec.tint{padding-top:0}[hidden]+.sec.sec:not(.tint){padding-top:clamp(64px,8vw,120px)}
 .hint{color:var(--soft);font-size:18px;line-height:1.45;margin-top:8px;max-width:58ch}
 
+.open .ph.end{margin-bottom:clamp(40px,6vw,90px)}.ph.end img{aspect-ratio:390/610;object-fit:cover;object-position:bottom}
+.duo{position:relative;align-self:end;height:clamp(340px,35vw,520px)}.duo img{position:absolute;box-shadow:0 30px 50px -20px #000b;border-radius:4px}.duo img:first-child{width:66%;right:0;top:0}.duo img:last-child{width:68%;left:0;bottom:-34px}
+@media(max-width:860px){.duo{height:auto;aspect-ratio:10/8;margin:0 auto;width:min(100%,400px)}}
+
 /* the builder */
 #build{max-width:1280px;margin:0 auto;padding:clamp(64px,8vw,110px) max(5vw,20px) clamp(64px,8vw,110px);display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:0 clamp(40px,7vw,120px);align-items:start;scroll-margin-top:0}
 .form section{padding-bottom:56px}.form h3{margin-top:34px;font-size:27px}.form h2+div{margin-top:6px}.form .acts{margin-top:16px}.form>section:last-child{padding-bottom:0}

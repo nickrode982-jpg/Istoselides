@@ -1,6 +1,4 @@
 /* type your name, get your site */
-@font-face{font-family:'Sofia X';font-weight:400 900;font-display:swap;src:url(deigmata/dentro/fonts/sofx-greek.woff2) format('woff2');unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
-@font-face{font-family:'Sofia X';font-weight:400 900;font-display:swap;src:url(deigmata/dentro/fonts/sofx-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
 .hero{position:relative;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;background:#0f4454;color:#fff;transition:background-color .7s var(--ease);overflow:hidden}
 .hero[data-k=domatia]{background:#5b2238}.hero[data-k=xenonas]{background:#26402c}.hero[data-k=kafe]{background:#5a3217}.hero[data-k=fournos]{background:#33363b}
 .naming{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.62fr);grid-template-rows:auto 1fr;gap:0 clamp(30px,4vw,76px);padding-left:max(5vw,20px,(100vw - 1600px)/2 + 5vw)}

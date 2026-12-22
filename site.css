@@ -1,3 +1,5 @@
+@font-face{font-family:'Sofia X';font-weight:400 900;font-display:swap;src:url(deigmata/dentro/fonts/sofx-greek.woff2) format('woff2');unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
+@font-face{font-family:'Sofia X';font-weight:400 900;font-display:swap;src:url(deigmata/dentro/fonts/sofx-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
 :root{color-scheme:light;--night:#13263d;--ink:#1a2532;--soft:#546171;--snow:#eef2f5;--line:#d6dde3;--lamp:#f4c871;--free:#2a6b4f;--shut:#a5473c;--head:'EB Garamond',Georgia,serif;--ease:cubic-bezier(.23,1,.32,1)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:24px}
