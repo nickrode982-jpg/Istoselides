@@ -1,0 +1,718 @@
+<!doctype html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<title>Πηλός, εργαστήριο κεραμικής στα Πετράλωνα</title>
+<meta name="description" content="Μαθήματα στον τροχό, ανοιχτό εργαστήριο και χειροποίητα κεραμικά στα Πετράλωνα. Φτιάξτε εδώ ένα πρώτο δοχείο και κλείστε το μάθημα που του ταιριάζει.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face { font-family: 'GFS Didot'; font-style: normal; font-weight: 400; font-display: swap; src: url(../fonts/aa70511b87.woff2) format('woff2'); unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
+@font-face { font-family: 'GFS Didot'; font-style: normal; font-weight: 400; font-display: swap; src: url(../fonts/3f626b6658.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Ysabeau Office'; font-style: normal; font-weight: 400; font-display: swap; src: url(../fonts/ecc382abe5.woff2) format('woff2'); unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
+@font-face { font-family: 'Ysabeau Office'; font-style: normal; font-weight: 400; font-display: swap; src: url(../fonts/1b86adceea.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Ysabeau Office'; font-style: normal; font-weight: 500; font-display: swap; src: url(../fonts/ecc382abe5.woff2) format('woff2'); unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
+@font-face { font-family: 'Ysabeau Office'; font-style: normal; font-weight: 500; font-display: swap; src: url(../fonts/1b86adceea.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Ysabeau Office'; font-style: normal; font-weight: 600; font-display: swap; src: url(../fonts/ecc382abe5.woff2) format('woff2'); unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
+@font-face { font-family: 'Ysabeau Office'; font-style: normal; font-weight: 600; font-display: swap; src: url(../fonts/1b86adceea.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Ysabeau Office'; font-style: normal; font-weight: 700; font-display: swap; src: url(../fonts/ecc382abe5.woff2) format('woff2'); unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
+@font-face { font-family: 'Ysabeau Office'; font-style: normal; font-weight: 700; font-display: swap; src: url(../fonts/1b86adceea.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+</style>
+<style>
+:root{color-scheme:light;--cel:#a9c0b3;--cel2:#c3d2c8;--deep:#2f4d44;--slip:#e8ece9;--ash:#cbcdc7;--iron:#211c1a;--ink2:#474340;
+--disp:"GFS Didot","EB Garamond",Georgia,serif;--out:cubic-bezier(.23,1,.32,1);--pad:clamp(20px,4.6vw,72px)}
+*{box-sizing:border-box;margin:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px;-webkit-text-size-adjust:100%}
+body{font:500 18px/1.5 "Ysabeau Office",Calibri,sans-serif;color:var(--iron);background:var(--slip);font-variant-numeric:lining-nums;overflow-x:clip}
+h1,h2,h3{font-family:var(--disp);font-weight:400;line-height:1.08;letter-spacing:-.022em;text-wrap:balance}
+h2{font-size:clamp(34px,4.6vw,62px)}
+h3{font-size:clamp(23px,2.1vw,29px);line-height:1.15}
+p{text-wrap:pretty}
+a{color:inherit}
+button,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+svg{display:block}
+:focus-visible{outline:3px solid var(--iron);outline-offset:3px}
+[tabindex="-1"]{outline:0!important}
+.b,.q{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:10px 24px 12px;border:0;text-decoration:none;font-weight:600;font-size:18px;line-height:1.2;text-align:center;transition:transform .16s var(--out),background-color .16s ease}
+/* a low bowl: flat rim, round foot */
+.b{background:var(--iron);color:var(--slip);border-radius:3px 3px 24px 24px}
+.q{background:none;padding-inline:0;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px}
+.b:active,.q:active,.pre button:active,.gl button:active{transform:scale(.97)}
+@media(hover:hover){.b:hover{background:#3d342f}.q:hover{text-decoration-thickness:2px}}
+
+header{position:sticky;top:0;z-index:9;display:flex;align-items:center;gap:8px 30px;padding:8px var(--pad);background:var(--cel);min-height:64px}
+.name{font:400 32px/1 var(--disp);text-decoration:none;margin-right:auto;min-height:44px;display:flex;align-items:center}
+header nav{display:flex;gap:26px}
+header nav a,.tel{text-decoration:none;min-height:44px;display:inline-flex;align-items:center;white-space:nowrap}
+header nav a:hover{text-decoration:underline;text-underline-offset:5px}
+.tel{font-weight:600}
+header .b{min-height:44px;padding:8px 20px 10px;border-radius:3px 3px 20px 20px}
+
+/* wheel */
+#troxos{position:relative;background:var(--cel);height:calc(100svh - 64px);min-height:560px;max-height:900px;overflow:hidden;isolation:isolate}
+.crk{position:absolute;inset:0;z-index:-2;pointer-events:none}
+.kiln{position:absolute;inset:0;z-index:-1;opacity:0;pointer-events:none;overflow:hidden;background:#17100e}
+.kiln::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#17100e 22%,rgb(23 16 14/0) 46%)}
+.kiln svg{position:absolute;left:0;top:0;overflow:visible}
+#hot{opacity:0;will-change:opacity}
+.slot{position:absolute;inset:0}
+#w{position:absolute;inset:0;width:100%;height:100%;display:block}
+#grab{position:absolute;touch-action:none;cursor:grab;border-radius:40px;user-select:none;-webkit-user-select:none}
+#grab.on{cursor:grabbing}
+#grab:focus-visible{outline-offset:-3px}
+.dim{position:absolute;left:0;top:0;pointer-events:none;transition:opacity .3s ease}
+.dim i{position:absolute;left:0;top:0;width:1.5px;height:100px;background:currentColor;transform-origin:0 0}
+.dim i::before{content:"";position:absolute}
+.dim b{position:absolute;left:0;top:0;white-space:nowrap;font-weight:500;line-height:1.3;background:var(--cel);padding:3px 9px 7px;border-radius:3px 3px 14px 14px}
+.dim em{display:block;font:400 25px/1.15 var(--disp);font-style:normal}
+.hint{position:absolute;left:0;top:0;pointer-events:none;transition:opacity .4s ease;color:var(--iron)}
+.hint svg{position:absolute;left:-90px;top:-44px}
+.copy{position:absolute;left:var(--pad);top:clamp(24px,5vh,56px);width:min(45vw,680px);pointer-events:none}
+h1{font-size:clamp(36px,min(4.7vw,7.9svh),74px);line-height:1.06}
+.copy p{margin-top:16px;font-size:20px;max-width:21em}
+.panel{position:absolute;left:var(--pad);bottom:clamp(20px,4.5vh,48px);width:min(30vw,440px)}
+.panel>div[hidden]{display:none}
+.panel .h{font:400 28px/1.15 var(--disp)}
+#rname{font-size:clamp(32px,3.4vw,46px)!important;text-wrap:balance}
+.panel .s{margin-top:6px}
+.pre{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.pre button{background:none;border:0;padding:6px 2px 8px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:7px;min-height:92px;font-weight:600;border-radius:3px 3px 20px 20px;transition:transform .16s var(--out),background-color .16s ease}
+.pre button:hover,.pre button[aria-pressed=true]{background:#c3d2c8}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;margin-top:14px}
+details.btns{margin-top:8px}
+details.btns summary{min-height:44px;display:inline-flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:5px;text-decoration-thickness:1px;list-style:none}
+summary::-webkit-details-marker{display:none}
+#p0:has(details[open]) .pre,details[open] .cl,details:not([open]) .op{display:none}
+.fine{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.fine button{min-height:44px;border:1.5px solid var(--iron);background:none;border-radius:3px 3px 16px 16px;padding:4px 6px;line-height:1.1}
+.fine button[aria-pressed=true]{background:var(--iron);color:var(--slip)}
+.fine .four button{white-space:nowrap;font-size:16px;padding-inline:2px}
+.fine .four{grid-column:1/-1;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.gl{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:10px}
+.gl button{display:flex;flex-direction:column;justify-content:flex-start;align-items:center;background:none;border:0;padding:4px 4px 8px;min-width:0;line-height:1.15;font-weight:600;border-radius:3px 3px 22px 22px;transition:transform .16s var(--out),background-color .16s ease}
+.gl button[aria-pressed=true]{background:var(--iron);color:var(--slip)}
+@media(hover:hover){.gl button:not([aria-pressed=true]):hover{background:#c3d2c8}}
+.gl canvas{display:block;width:100%;height:92px}
+.gsay{min-height:3em;margin-top:10px}
+.copy{transition:opacity .4s ease,visibility .4s}
+.copy.off{opacity:0;visibility:hidden}
+#troxos.fire .panel,#troxos.fire .dim{color:var(--slip)}
+#troxos.fire .b{background:var(--slip);color:var(--iron)}
+#troxos.fire :focus-visible{outline-color:var(--slip)}
+#tsay{max-width:17em}
+#temp{font:400 clamp(58px,7vw,104px)/1 var(--disp)}
+
+section.s{padding:clamp(68px,7.6vw,120px) var(--pad)}
+.in{max-width:1280px;margin-inline:auto}
+.lead{margin-top:16px;max-width:36em;font-size:20px}
+
+/* shelf */
+#rafi{background:linear-gradient(#dfe5e1,#e8ece9 40%)}
+.top{display:flex;justify-content:space-between;align-items:end;gap:20px 60px;flex-wrap:wrap}
+.shelf{display:grid;grid-template-columns:repeat(4,1fr);margin-top:26px}
+.shelf>li{list-style:none;display:grid;grid-template-rows:auto auto 1fr;align-content:start;min-width:0}
+.shelf{padding:0}
+.shelf canvas{display:block;width:calc(100% + 60px);margin:0 -30px -14px;height:270px;position:relative;z-index:1}
+.wood{height:34px;position:relative;background:linear-gradient(#d2c6b0 0,#c2b296 38%,#8d7a5e 41%,#7a684e 88%,#5c4d39)}
+.wood::before{content:"";position:absolute;inset:100% 0 auto;height:26px;background:linear-gradient(rgb(33 28 26/.26),rgb(33 28 26/0))}
+.wood::after{content:"";position:absolute;inset:15px 0 1px;opacity:.4;background:repeating-linear-gradient(.35deg,#54432e 0 1px,transparent 1px 4px,#a08c6d 4px 5px,transparent 5px 9px)}
+.tag{padding:18px 14px 34px 6px;line-height:1.35}
+.tag strong{font:400 22px/1.2 var(--disp);display:block}
+.tag a,.tag button{font-weight:600;min-height:44px;display:inline-flex;align-items:center;text-underline-offset:5px;text-decoration-thickness:1px}
+.mine{position:relative}
+.ghost{position:absolute;left:0;right:0;top:0;height:256px;display:flex;justify-content:center;align-items:flex-end;z-index:2}
+.ghost svg{overflow:visible}
+
+/* lessons */
+#mathimata{background:var(--slip)}
+.les{padding:0;margin-top:clamp(28px,4vw,56px)}
+.les li{list-style:none;display:grid;grid-template-columns:190px minmax(0,1.5fr) minmax(0,1fr) 170px;gap:12px 36px;align-items:center;padding:22px 24px 26px;margin-inline:-24px;border-radius:3px 3px 46px 46px}
+.les li.fit{background:var(--cel2)}
+.les .d{display:flex;justify-content:center;align-items:center;height:150px}
+.les dl{display:grid;grid-template-columns:auto 1fr;gap:2px 14px}
+dt{color:var(--ink2)}dd{margin:0}
+.les .p{font:400 34px/1 var(--disp)}
+.les .p+.b{margin-top:14px}
+.les p{margin-top:8px;max-width:33em}
+.why{font-weight:600}
+.why:empty{display:none}
+
+/* weeks */
+#poreia{background:var(--ash)}
+.steps{display:grid;grid-template-columns:repeat(6,1fr);gap:0 18px;padding:0;margin-top:34px}
+.steps li{list-style:none;text-align:center}
+.steps canvas{display:block;width:100%;height:210px;margin-bottom:-8px}
+.steps .rule{height:14px;border-top:2px solid var(--iron);margin-right:-18px;position:relative}
+.steps li:last-child .rule{margin-right:0}
+.steps .rule::before{content:"";position:absolute;left:calc(50% - 10px);top:-2px;width:2px;height:14px;background:var(--iron)}
+.steps strong{font:400 22px/1.2 var(--disp);display:block;margin-top:10px}
+.steps .day{font-weight:600;margin-top:4px}
+.steps p{line-height:1.4;font-size:17px;margin-top:4px}
+.when{display:flex;flex-wrap:wrap;gap:14px 26px;align-items:end;margin-top:52px}
+.when p{font:400 clamp(23px,2.5vw,34px)/1.2 var(--disp);max-width:23em}
+label{display:block;font-weight:600}
+select,input:not([type=checkbox]){display:block;width:100%;min-height:48px;margin-top:5px;padding:8px 14px;border:1.5px solid var(--iron);border-radius:3px 3px 16px 16px;background:var(--slip);color:var(--iron)}
+
+/* studio */
+#anoixto{background:var(--iron);color:var(--slip)}
+#anoixto :focus-visible{outline-color:var(--slip)}
+#anoixto dt{color:#b9b6b0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.55fr);gap:40px clamp(40px,6vw,96px)}
+.rates{display:grid;grid-template-columns:1fr auto;gap:10px 24px;margin-top:30px;max-width:26em}
+.rates dd{font:400 24px/1.1 var(--disp);text-align:right}
+.rates dt{color:inherit!important}
+.two .row{margin-top:30px}
+.week{display:grid;gap:10px}
+.wd{display:grid;grid-template-columns:94px 1fr;align-items:center;gap:12px}
+.bar{position:relative;height:58px}
+.bar span{position:absolute;top:0;bottom:0;padding:9px 0 9px 8px;line-height:1.2;font-size:15px;overflow:hidden;border-radius:3px 3px 18px 18px}
+.bar .o{background:#4a433e}
+.bar .l{background:var(--cel);color:var(--iron);font-weight:600}
+.bar s{text-decoration:none}
+.bar span{white-space:nowrap}
+.bar .c{color:#b9b6b0;padding:18px 0 0}
+
+/* voucher */
+#doro{background:var(--slip)}
+.vou{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);min-height:330px;box-shadow:0 26px 40px -26px rgb(33 28 26/.5)}
+.vou .pic{background:var(--deep);position:relative;overflow:hidden}
+.vou canvas{position:absolute;inset:0;width:100%;height:100%}
+.vou .txt{background:#f6f7f4;padding:26px 28px;display:flex;flex-direction:column;gap:6px}
+.vou .txt b{font:400 27px/1.15 var(--disp);overflow-wrap:anywhere}
+.vou .txt small{font-size:16px;margin-top:auto}
+.form{display:grid;gap:16px}
+
+/* questions */
+#rotiseis{background:var(--slip);padding-top:0}
+.qa{columns:2;column-gap:clamp(40px,6vw,96px);margin-top:34px}
+.qa div{break-inside:avoid;padding-bottom:28px}
+.qa p{margin-top:6px}
+
+/* booking */
+#kratisi{background:var(--cel);position:relative;isolation:isolate}
+.book{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:40px clamp(40px,6vw,96px);margin-top:36px;align-items:start}
+.form .pair{display:grid;grid-template-columns:1.7fr 1fr;gap:16px}
+.paper{background:#f6f7f4;padding:clamp(22px,2.6vw,38px);box-shadow:0 26px 40px -28px rgb(33 28 26/.6)}
+.sheet{display:grid;grid-template-columns:auto minmax(0,1fr);gap:30px}
+.draw{min-width:130px}
+.draw p{margin-top:12px;border-top:2px solid;font-size:16px;line-height:1.5;white-space:nowrap}
+#msg{white-space:pre-wrap;font:inherit;overflow-wrap:anywhere}
+.paper .row{margin-top:26px}
+.note{margin-top:14px;font-size:17px;color:var(--ink2)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+footer{background:var(--iron);color:var(--slip);padding:clamp(64px,7vw,104px) var(--pad) 30px}
+footer :focus-visible{outline-color:var(--slip)}
+.ft{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:36px clamp(32px,5vw,80px)}
+.ft .big{font:400 clamp(34px,4.2vw,58px)/1.08 var(--disp)}
+.ft h3{margin-bottom:10px}
+.ft a{display:inline-flex;min-height:44px;align-items:center;text-underline-offset:5px;text-decoration-thickness:1px}
+.end{margin-top:56px;color:#b9b6b0;font-size:16px}
+
+@media(max-width:1240px){.bar .l s{display:none}}
+@media(max-width:1100px){header nav{display:none}.les li{grid-template-columns:150px minmax(0,1fr) 170px}.les dl{grid-column:2}.les .z{grid-column:3;grid-row:1/3}}
+@media(max-width:860px){
+ #troxos{height:auto;min-height:calc(100svh - 64px);max-height:none;padding:14px 0 28px}
+ .copy{position:static;width:auto;padding-inline:var(--pad)}.copy.off{display:none}
+ h1{font-size:clamp(26px,7.6vw,56px)}
+ .slot::after{content:"";position:absolute;inset:auto 0 0;height:56px;background:linear-gradient(rgb(169 192 179/0),var(--cel));transition:opacity .4s ease}
+ #troxos.fire .slot::after{opacity:0}
+ .copy p{margin-top:8px;font-size:18px}
+ .slot{position:relative;inset:auto;height:min(45svh,430px)}
+ .panel{position:static;width:auto;padding-inline:var(--pad)}
+ .kiln::after{background:linear-gradient(rgb(23 16 14/0) 46svh,#17100e 58svh)}
+ .pre{margin-top:4px}
+ #p0:not([hidden]){display:flex;flex-direction:column}#p0 .row{order:1;margin-top:8px}#p0 .btns{order:2;margin-top:4px}
+ .two,.book{grid-template-columns:minmax(0,1fr)}
+ .shelf{grid-template-columns:1fr 1fr}
+ .shelf canvas{height:196px;width:calc(100% + 32px);margin-inline:-16px}.ghost{height:182px}
+ .steps{grid-template-columns:1fr;gap:0}
+ .steps li{text-align:left;display:grid;grid-template-columns:128px 1fr;column-gap:20px;align-items:center;padding-block:12px;position:relative}
+ .steps canvas{height:128px;grid-row:1/5;margin:0}
+ .steps .rule{display:none}
+ .steps strong{margin:0}
+ .ft{grid-template-columns:1fr 1fr}.ft>:first-child{grid-column:1/-1}
+}
+@media(max-width:620px){
+ header{gap:6px 14px;padding-inline:16px}.name{font-size:28px}header .b{padding-inline:16px}
+ .les li{grid-template-columns:minmax(0,1fr) auto;margin-inline:-14px;padding:18px 14px 26px}
+ .les .d{height:auto;grid-column:2;grid-row:1;align-self:start;width:104px}
+ .les .d svg{width:100%;height:auto;max-height:112px}
+ .les .m{grid-column:1;grid-row:1}
+ .les dl,.les .z{grid-column:1/-1;grid-row:auto}
+ .les .z{display:flex;align-items:center;justify-content:space-between}.les .p+.b{margin:0}
+ .vou{grid-template-columns:1fr}.vou .pic{min-height:320px}
+ .qa{columns:1}
+ .wd{grid-template-columns:1fr;gap:2px}
+ .bar span{font-size:14px;padding-inline:5px}.bar .l s{display:none}
+ .form .pair,.ft{grid-template-columns:1fr}
+ .tag{padding:20px 8px 26px 0}.wood::before{height:16px}
+ .sheet{grid-template-columns:minmax(0,1fr)}.draw{display:flex;align-items:flex-end;gap:22px}.tag strong{font-size:20px}
+ .fine .four{grid-template-columns:1fr 1fr}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{animation:none!important;transition:none!important}}
+</style>
+<meta name="robots" content="noindex">
+</head>
+<body>
+<header>
+ <a class="name" href="#troxos">Πηλός</a>
+ <nav aria-label="Κύριο μενού"><a href="#mathimata">Μαθήματα</a><a href="#anoixto">Ανοιχτό εργαστήριο</a><a href="#rafi">Το ράφι</a><a href="#doro">Δωροκάρτα</a><a href="#pou">Πού είμαστε</a></nav>
+ <a class="tel" href="tel:+302100000000">210 000 0000</a>
+ <a class="b" href="#kratisi">Κράτηση</a>
+</header>
+<main>
+<section id="troxos" aria-label="Ο τροχός">
+ <div class="crk"></div>
+ <div class="kiln" id="kiln"><svg id="cold" aria-hidden="true"></svg><svg id="hot" aria-hidden="true"></svg></div>
+ <div class="copy"><h1>Μαθήματα κεραμικής στον τροχό, στα Πετράλωνα</h1><p>Δοκιμάστε από εδώ. Πιέστε τον πηλό και σύρετε: ο τοίχος ακολουθεί το χέρι σας.</p></div>
+ <div class="slot">
+  <canvas id="w" aria-hidden="true"></canvas>
+  <div id="grab" tabindex="0" role="application" aria-label="Ο πηλός στον τροχό. Πάνω και κάτω βέλος για το ύψος, δεξί και αριστερό για το φάρδος. Με τα πλήκτρα 1, 2 και 3 διαλέγετε βάση, κοιλιά ή χείλος."></div>
+  <div class="dim" id="dim" aria-hidden="true"><i></i><b></b></div>
+  <div class="hint" id="hint" aria-hidden="true"><svg width="180" height="88" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M104 44h44M138 34l11 10-11 10M90 30V6M80 15 90 5l10 10"/><circle cx="90" cy="44" r="9" fill="#e8ece9"/><circle cx="90" cy="44" r="3" fill="currentColor"/></svg></div>
+ </div>
+ <div class="panel">
+  <div id="p0">
+   <p id="say">Ή ξεκινήστε από ένα σχήμα και αλλάξτε το:</p>
+   <div class="pre" id="pre"></div>
+   <details class="btns"><summary><span class="cl">Προτιμώ κουμπιά</span><span class="op">Πίσω στα σχήματα</span></summary>
+    <div class="fine"><button data-part=".1">Βάση</button><button data-part=".5" aria-pressed="true">Κοιλιά</button><button data-part=".97">Χείλος</button>
+    <div class="four"><button data-do="w">Πιο φαρδύ</button><button data-do="n">Πιο στενό</button><button data-do="u">Ψηλότερο</button><button data-do="d">Χαμηλότερο</button></div></div></details>
+   <div class="row"><button class="b" id="to1">Έτοιμο, για υάλωμα</button><button class="q" id="again">Νέος πηλός</button></div>
+  </div>
+  <div id="p1" hidden>
+   <p class="h" tabindex="-1">Σε ποιο υάλωμα το βουτάμε;</p>
+   <p class="s">Στέγνωσε και ψήθηκε μία φορά, στους 960°. Κάτω βλέπετε το δικό σας, όπως θα βγει.</p>
+   <div class="gl" id="gl"></div>
+   <p class="gsay" id="gsay" aria-live="polite"></p>
+   <div class="row"><button class="b" id="to2">Στο καμίνι</button><button class="q" id="back">Πίσω στον τροχό</button></div>
+  </div>
+  <div id="p2" hidden><p id="temp" aria-hidden="true">20°</p><p id="tsay" class="s" role="status"></p></div>
+  <div id="p3" hidden>
+   <p class="h" tabindex="-1" id="rname"></p><p class="s" id="rsay"></p>
+   <div class="row"><a class="b" href="#kratisi" id="bookit">Θέλω να φτιάξω αυτό</a><a class="q" href="#rafi">Δείτε το στο ράφι</a><button class="q" id="anew">Ακόμα ένα</button></div>
+  </div>
+ </div>
+ <p class="sr" id="live" aria-live="polite"></p>
+</section>
+
+<section class="s" id="rafi"><div class="in">
+ <div class="top"><h2>Το ράφι του μαγαζιού</h2><p>Γίνονται όλα εδώ, λίγα τη φορά. Τα μεγέθη είναι στην ίδια κλίμακα με το δικό σας.</p></div>
+ <ul class="shelf" id="shelf"></ul>
+</div></section>
+
+<section class="s" id="mathimata"><div class="in">
+ <h2>Μαθήματα</h2>
+ <p class="lead">Ο πηλός, τα εργαλεία, τα υαλώματα και τα δύο ψησίματα είναι μέσα στην τιμή. Ποδιά σάς δίνουμε εμείς.</p>
+ <ul class="les" id="les"></ul>
+</div></section>
+
+<section class="s" id="poreia"><div class="in">
+ <h2>Από τον τροχό στο σπίτι σας, τρεις με τέσσερις εβδομάδες</h2>
+ <p class="lead">Στο μάθημα πλάθετε. Τα υπόλοιπα θέλουν χρόνο, και αν βιαστούμε το κομμάτι σκάει. Στην πορεία μικραίνει κιόλας, περίπου 12%.</p>
+ <ol class="steps" id="steps"></ol>
+ <div class="when"><label>Αν έρθετε για πρώτο μάθημα<select id="d0"></select></label><p id="ready" aria-live="polite"></p></div>
+</div></section>
+
+<section class="s" id="anoixto"><div class="in two">
+ <div><h2>Ανοιχτό εργαστήριο</h2>
+ <p class="lead">Αν κεντράρετε ήδη μόνοι σας, κρατάτε τροχό με την ώρα. Έχετε δικό σας ράφι και κάποιος από εμάς είναι πάντα στον χώρο.</p>
+ <dl class="rates"><dt>Μία ώρα στον τροχό</dt><dd>12 €</dd><dt>Κάρτα δέκα ωρών, ισχύει τρεις μήνες</dt><dd>100 €</dd><dt>Πηλός, το κιλό, με τα δύο ψησίματα</dt><dd>9 €</dd></dl>
+ <p class="row"><a class="b" style="background:var(--slip);color:var(--iron)" href="#kratisi" data-want="open">Κρατήστε τροχό</a></p></div>
+ <div><h3 style="margin-bottom:18px">Η εβδομάδα μας</h3><div class="week" id="week"></div></div>
+</div></section>
+
+<section class="s" id="doro"><div class="in two">
+ <div><h2>Δωροκάρτα</h2><p class="lead">Ισχύει έναν χρόνο και τη στέλνουμε τυπωμένη ή με email. Όποιος τη λάβει διαλέγει μόνος του την ημέρα.</p>
+  <div class="form" style="margin-top:26px;max-width:420px"><label>Για ποιον είναι;<input id="vfor" maxlength="40" placeholder="Μαρίνα" autocomplete="off"></label><label>Τι δωρίζετε;<select id="vwhat"></select></label><p><a class="b" href="#kratisi" data-want="gift">Παραγγείλτε την</a></p></div></div>
+ <div class="vou" aria-live="polite"><div class="pic"><canvas id="vpic" role="img" aria-label="Κεραμικό με υάλωμα"></canvas></div><div class="txt"><span>Για</span><b id="vn">Μαρίνα</b><span style="margin-top:10px">Σας περιμένει</span><b id="vw"></b><small>Πηλός, Αγγειοπλαστών 8, Πετράλωνα. Για την ημέρα καλέστε στο 210 000 0000.</small></div></div>
+</div></section>
+
+<section class="s" id="rotiseis"><div class="in">
+ <h2>Πριν έρθετε</h2>
+ <div class="qa">
+  <div><h3>Τι να φορέσω;</h3><p>Ρούχα που δεν σας πειράζει να λερωθούν. Ο πηλός φεύγει στο πλύσιμο. Βγάλτε δαχτυλίδια, και με μακριά νύχια ο τροχός είναι δύσκολος.</p></div>
+  <div><h3>Θα πετύχει με την πρώτη;</h3><p>Κάτι θα βγει. Συνήθως ένα μικρό μπολ ή μια κούπα γύρω στα 8 με 10 εκατοστά, ίσως λίγο στραβή.</p></div>
+  <div><h3>Γίνεται να το πάρω την ίδια μέρα;</h3><p>Όχι. Θέλει στέγνωμα και δύο ψησίματα. Σας τηλεφωνούμε μόλις βγει από το καμίνι και το κρατάμε δύο μήνες.</p></div>
+  <div><h3>Παιδιά;</h3><p>Στο χτίσιμο με το χέρι, από 7 χρονών μαζί με έναν μεγάλο. Στον τροχό από 12.</p></div>
+  <div><h3>Τρώμε και πίνουμε σε αυτά;</h3><p>Ναι, ψήνουμε στους 1240° και μπαίνουν στο πλυντήριο πιάτων. Εξαίρεση είναι ο ματ χαλκός, που τον κρατάμε για βάζα.</p></div>
+  <div><h3>Αν δεν μπορέσω να έρθω;</h3><p>Πείτε μας το δύο ημέρες πριν και αλλάζουμε ημερομηνία χωρίς χρέωση. Η πληρωμή γίνεται στο εργαστήριο, με κάρτα ή μετρητά.</p></div>
+ </div>
+</div></section>
+
+<section class="s" id="kratisi"><div class="crk"></div><div class="in">
+ <h2>Κλείστε θέση</h2>
+ <div class="book">
+  <form class="form" id="f" onsubmit="return false">
+   <label>Τι θα θέλατε;<select id="want"></select></label>
+   <div class="pair"><label id="dl">Ημέρα<select id="day"></select></label><label id="pl">Άτομα<select id="ppl"></select></label></div>
+   <div class="pair"><label>Όνομα<input id="nm" autocomplete="name" maxlength="60"></label><label>Τηλέφωνο<input id="ph" type="tel" autocomplete="tel" maxlength="20"></label></div>
+   <p id="sug" class="why"></p>
+  </form>
+  <div class="paper"><div class="sheet"><div class="draw" id="draw"></div><p id="msg"></p></div>
+   <div class="row"><button class="b" id="copy">Αντιγραφή μηνύματος</button><a class="q" href="tel:+302100000000">ή καλέστε 210 000 0000</a></div>
+   <p class="note" id="cnote" role="status">Η σελίδα είναι δείγμα και δεν στέλνει τίποτα. Αντιγράψτε το μήνυμα για να δείτε πώς φτάνει στο εργαστήριο.</p></div>
+ </div>
+</div></section>
+</main>
+<footer id="pou"><div class="in">
+ <div class="ft">
+  <div><p class="big">Αγγειοπλαστών&nbsp;8<br>Άνω Πετράλωνα</p></div>
+  <div><h3>Πώς έρχεστε</h3><p>Εννέα λεπτά με τα πόδια από τον σταθμό Πετράλωνα της γραμμής 1. Βγαίνετε προς τον λόφο και ανηφορίζετε. Είμαστε στο ισόγειο με την γκρίζα πόρτα. Το πρωί βρίσκετε εύκολα πάρκινγκ, μετά τις έξι δύσκολα.</p></div>
+  <div><h3>Ώρες</h3><p>Τρίτη με Παρασκευή 10:00 με 21:00<br>Σάββατο 10:00 με 19:00<br>Κυριακή και Δευτέρα κλειστά</p><p style="margin-top:12px"><a href="tel:+302100000000">210 000 0000</a><br><a href="mailto:geia@pilos.example">geia@pilos.example</a></p></div>
+ </div>
+ <p class="end">Δείγμα ιστοσελίδας. Η επιχείρηση είναι φανταστική. Οι τιμές είναι ενδεικτικές.</p>
+</div></footer>
+<script>
+{
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const mix=(a,b,t)=>a+(b-a)*t,cl=(x,a,b)=>x<a?a:x>b?b:x,ss=(a,b,x)=>{x=cl((x-a)/(b-a),0,1);return x*x*(3-2*x)};
+const lin=h=>[1,3,5].map(i=>Math.pow(parseInt(h.substr(i,2),16)/255,2.2));
+const gr=(x,d=1)=>x.toFixed(d).replace('.',',').replace(/,0$/,'');
+
+/* ---------- clay: 1 unit = 10 cm, so 1 cubic unit = 1 litre ---------- */
+const N=40,ROWS=71,VOL=.72,BASE=.09,TMIN=.08,RMIN=.24,RMAX=1.42,HMAX=2.5,HMIN=.2;
+const area=s=>{let a=0;for(let i=1;i<N;i++){const dr=s.r[i]-s.r[i-1],dh=s.H/(N-1);a+=(s.r[i]+s.r[i-1])/2*Math.hypot(dr,dh)}return a};
+const AMAX=(VOL-.06)/(2*Math.PI*TMIN);
+const smooth=(r,k,n)=>{while(n--){let p=r[0];for(let i=1;i<N-1;i++){const c=r[i];r[i]=c+((p+r[i+1])/2-c)*k;p=c}}};
+const form=(H,pts)=>{const r=new Float32Array(N);for(let i=0;i<N;i++){const v=i/(N-1);let j=1;while(j<pts.length-1&&pts[j][0]<v)j++;const a=pts[j-1],b=pts[j];r[i]=mix(a[1],b[1],cl((v-a[0])/(b[0]-a[0]),0,1))}smooth(r,.8,26);return{r,H,open:1}};
+const copy=s=>({r:s.r.slice(),H:s.H,open:s.open});
+function settle(s,pin,floor=HMIN){ // slope limit out from the hand, then conserve clay
+  const st=Math.max(.034,1.8*s.H/(N-1)),r=s.r;
+  for(let i=pin+1;i<N;i++)r[i]=cl(r[i],r[i-1]-st,r[i-1]+st);
+  for(let i=pin-1;i>=0;i--)r[i]=cl(r[i],r[i+1]-st,r[i+1]+st);
+  for(let i=0;i<N;i++)r[i]=cl(r[i],RMIN,RMAX);
+  s.H=cl(s.H,HMIN,HMAX);let full=false;
+  for(let k=0;k<6;k++){const q=AMAX/area(s);if(q>=1)break;full=true;if(s.H>floor*1.01)s.H=Math.max(floor,s.H*Math.max(.9,q));else if(floor>HMIN)break;else for(let i=0;i<N;i++)r[i]=Math.max(RMIN,r[i]*Math.sqrt(q))}
+  return full}
+function rows(s,trim){
+  const P=new Float32Array(ROWS*4),{r,H,open:o}=s,dh=H/(N-1);let T=(VOL-.06)/(2*Math.PI*area(s));if(trim)T=Math.min(T,.075);
+  const t=v=>Math.min(T*(1.2-.42*v),r[Math.round(v*(N-1))]*.62),R=v=>{const x=cl(v,0,1)*(N-1),i=Math.min(N-2,x|0);return mix(r[i],r[i+1],x-i)};
+  let n=0,arc=0,px=r[0],py=0;const put=(x,y,w)=>{arc+=Math.hypot(x-px,y-py);px=x;py=y;P.set([x,y,arc,w],n++*4)};
+  for(let i=0;i<N;i++){const v=i/(N-1),d2=i&&i<N-1?-(r[i-1]-2*r[i]+r[i+1])/(dh*dh):0;put(r[i]-(i==0?.025:0),v*H,Math.max(cl(d2*.03-.14,0,.45),ss(1-.09/H,1,v)*o))}
+  const rt=r[N-1],tt=t(1);
+  for(let k=1;k<=5;k++){const a=k/6*Math.PI;put(rt-tt/2*o+Math.cos(a)*tt/2*o-(1-o)*.006*k,H+Math.sin(a)*tt*.42*o+(1-o)*.0017*k,o)}
+  const vb=Math.min(.6,BASE/H),q0=18;
+  for(let k=0;k<26;k++){let x,y;if(k<q0){const v=mix(1,vb,k/(q0-1));y=v*H;x=R(v)-t(v)}else{const q=(k-q0+1)/8;y=vb*H-.012*Math.sin(q*3.1);x=(R(vb)-t(vb))*(1-q)}
+    x=Math.max(x,0);const z=(rt-.035)*(1-k/25);put(mix(z,x,o),mix(H+.009+.035*(1-(1-k/25)**2),y,o),-(H-y)*o-.001)}
+  return P}
+const litres=s=>{let v=0;for(let i=0;i<N;i++){const y=i/(N-1)*s.H;if(y>BASE)v+=Math.PI*(s.r[i]-.075)**2*s.H/(N-1)}return v};
+const mx=s=>Math.max(...s.r);
+const LUMP=(()=>{const r=new Float32Array(N);for(let i=0;i<N;i++){const v=i/(N-1);r[i]=.8*Math.pow(1-Math.pow(v*.94,2.9),.5)+.03*(1-v)}return{r,H:.64,open:0}})();
+const START=form(.86,[[0,.5],[.45,.66],[1,.74]]);
+const PRE=[['Κούπα',form(1.08,[[0,.42],[.2,.47],[1,.46]])],['Μπολ',form(.86,[[0,.36],[.06,.46],[.3,.82],[.6,1.03],[1,1.14]])],['Βάζο',form(2.02,[[0,.42],[.2,.66],[.42,.8],[.6,.62],[.78,.27],[.9,.27],[1,.42]])],['Πιατέλα',form(.27,[[0,.66],[.5,1.02],[1,1.4]])]];
+
+/* what is it, and which lesson teaches it */
+function what(s){const k=.88*10,H=s.H*k,D=2*mx(s)*k;let im=s.r.indexOf(mx(s)),neck=9;for(let i=im;i<N;i++)neck=Math.min(neck,s.r[i]);
+  const necked=neck<.72*mx(s)&&im<N-6&&H>.5*D;
+  const [a,n,l,why]=H<.34*D&&s.r[N-1]>.7*mx(s)?(D<21?['ένα','πιάτο']:['μια','πιατέλα']).concat('piata','Τα πλατιά θέλουν να μάθετε να ανοίγετε τον πηλό χωρίς να πέσει το χείλος.')
+   :necked?(H>15?['ένα','βάζο με λαιμό']:['ένα','μικρό βάζο με λαιμό']).concat('psila','Ο λαιμός κλείνει στο τέλος, με λεπτό τοίχο. Θέλει να κεντράρετε ήδη.')
+   :H<.78*D?(D<12?['ένα','μπολάκι']:['ένα','μπολ']).concat('kyklos','Το μπολ είναι το δεύτερο πράγμα που μαθαίνει κανείς, αφού κρατήσει σταθερό το κέντρο.')
+   :H>16?['ένα','ψηλό βάζο','psila','Για να ψηλώσει ο τοίχος πάνω από 15 εκατοστά θέλει δύο και τρία τραβήγματα.']
+   :H>6.5?['μια','κούπα','proti','Είναι το μέγεθος που βγαίνει στο πρώτο μάθημα.']:['ένα','μικρό δοχείο','proti','Ό,τι πρέπει για το πρώτο μάθημα.'];
+  return{a,n,l,why,H,D,L:litres(s)*.88**3,rim:2*s.r[N-1]*k,foot:2*s.r[0]*k}}
+const vol=L=>L<.95?Math.round(L*20)*50+' ml':gr(L)+(L<1.05?' λίτρο':' λίτρα'),size=w=>w.H<.34*w.D?`διάμετρος ${Math.round(w.D)}\u00a0εκ., ύψος\u00a0${Math.round(w.H)}`:`ύψος ${Math.round(w.H)}\u00a0εκ., ${vol(w.L).replace(' ','\u00a0')}`;
+const cap=t=>t[0].toUpperCase()+t.slice(1);
+
+/* archaeological drawing: section on the left, view on the right */
+function sect(s,px,o={}){const P=rows(s,!o.fat),X=mx(s),pt=i=>[P[i*4]*100,-P[i*4+1]*100],c=o.c||'#211c1a',f=(a,m=1)=>a.map(p=>(p[0]*m).toFixed(1)+' '+p[1].toFixed(1)).join('L');
+  const all=[...Array(ROWS).keys()].map(pt),out=all.slice(0,N+2),w=2*X*100+8,h=s.H*100+12,sw=(1.5*100/px).toFixed(2);
+  let hair='';for(let i=5;i<N-2;i+=4){const [x,y]=pt(i),a=x*(.25+.5*((i*7)%5)/5);hair+=`M${(x-3).toFixed(1)} ${y.toFixed(1)}H${a.toFixed(1)}`}
+  return `<svg aria-hidden="true" width="${(w*px/100).toFixed(0)}" height="${(h*px/100).toFixed(0)}" viewBox="${-w/2} ${-h+3} ${w} ${h}" fill="none" stroke="${c}" stroke-width="${sw}">${o.ghost?`<path stroke-dasharray="${sw*4} ${sw*4}" d="M${f(out,-1)}L${f([...out].reverse())}Z"/>`:
+  `<path fill="${c}" stroke="none" d="M0 0L${f(all,-1)}Z"/><path d="M0 0L${f(out)}H0M0 0V${(-s.H*100-3).toFixed(1)}"/>${px>40?`<path stroke-width="${sw*.45}" d="${hair}"/>`:''}`}</svg>`}
+
+/* ---------- glazes: thick, where it breaks, streak, raw | gloss, run, mottle, specks ---------- */
+const GL=[
+ ['Σελαντόν','#91a99b','#e0e1d5','#6b8d80','#c9cdc6',1,.1,.22,0,'Λίγο σίδερο σε διάφανο υάλωμα. Λιμνάζει στα αυλάκια και εκεί πρασινίζει, ανοίγει στις ακμές.'],
+ ['Τενμόκου','#130d0b','#85421c','#24120b','#9a7468',1,.05,.1,0,'Μαύρο από πολύ σίδερο. Όπου λεπταίνει, στο χείλος και στις ακμές, σπάει σε καστανό.'],
+ ['Στάχτη ελιάς','#55522f','#bfa87c','#8f8757','#bdb8a8',.8,.8,.5,.25,'Στάχτη από ξύλο ελιάς. Τρέχει, κάνει ρυάκια και σταματά λίγο πριν από τον πάτο.'],
+ ['Κοβάλτιο και ρουτίλιο','#22375c','#94703f','#8299ae','#a7a0a8',.85,.7,.8,0,'Βαθύ μπλε με γαλάζια νερά. Στις ακμές βγαίνει το ρουτίλιο, σαν μέλι.'],
+ ['Λευκό του δολομίτη','#e4e1d8','#b9997a','#f3f1ea','#dcd6d2',.1,.08,.3,1,'Ματ και λείο στο χέρι. Αφήνει να φανούν οι κουκκίδες του σιδήρου από τον πηλό.'],
+ ['Ματ χαλκός','#4c7a6d','#2a2522','#7c9f90','#9db3a6',.16,.3,.8,.3,'Πράσινο της παλιάς στέγης, μαυρίζει στις ακμές. Για βάζα, όχι για φαγητό.']
+].map(g=>({n:g[0],g1:lin(g[1]),g2:lin(g[2]),g3:lin(g[3]),raw:lin(g[4]),p:g.slice(5,9),d:g[9],css:g[1]}));
+const WET=lin('#8b7562'),DRY=lin('#c3b6a6'),BIS=lin('#dcbda4'),FIR=lin('#ab8a68');
+
+/* ---------- renderer ---------- */
+const noise=(()=>{const S=256,d=new Uint8Array(S*S*4);let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+ const oct=c=>{const g=Float32Array.from({length:c*c},rnd);return(x,y)=>{x=x/S*c;y=y/S*c;const i=x|0,j=y|0,u=ss(0,1,x-i),v=ss(0,1,y-j),a=(i+1)%c,b=(j+1)%c;return mix(mix(g[j*c+i],g[j*c+a],u),mix(g[b*c+i],g[b*c+a],u),v)}};
+ const a=oct(6),b=oct(13),c=oct(28),e=oct(64),f=oct(128),h=oct(72);
+ for(let y=0,k=0;y<S;y++)for(let x=0;x<S;x++){d[k++]=255*(a(x,y)*.6+b(x,y)*.4);d[k++]=255*(b(x,y)*.5+c(x,y)*.35+e(x,y)*.15);d[k++]=255*(e(x,y)*.5+f(x,y)*.5);d[k++]=255*Math.pow(h(x,y),3)}
+ return d})();
+const LIB=`precision highp float;uniform sampler2D noi,prof;uniform vec3 eye;uniform float heat,spin;
+const vec3 L=vec3(-.6155,.6155,.4923);const float PI=6.2831853;
+float box(vec2 p,vec2 h,float s){vec2 q=smoothstep(h+s,h-s,abs(p));return q.x*q.y;}
+float win(vec3 R,float s){vec3 W=normalize(vec3(-.62,.42,.66)),U=normalize(cross(vec3(0.,1.,0.),W)),V=cross(W,U);float k=dot(R,W),a=0.;
+ if(k>.02){vec2 p=vec2(dot(R,U),dot(R,V))/k;float m=1.-(1.-smoothstep(.0,.35,s))*max(smoothstep(.035,.02,abs(p.x)),smoothstep(.035,.02,abs(p.y-.12)));a=box(p,vec2(.34,.5),s+.015)*m;}
+ vec3 W2=normalize(vec3(.93,.22,.02));k=dot(R,W2);if(k>.02){vec2 p=vec2(dot(R,normalize(cross(vec3(0.,1.,0.),W2))),R.y)/k;a+=.34*box(p,vec2(.13,.8),s+.05);}
+ return a;}
+vec3 ember(float h){return mix(vec3(.5,.03,.0),vec3(1.55,.5,.11),h*h)*smoothstep(.0,.5,h);}
+vec3 tone(vec3 c){c=c*1.12;c=c*(1.+c*.12)/(1.+c*.42);return pow(clamp(c,0.,1.),vec3(.4545));}`;
+const VS=`attribute vec2 a;uniform vec4 P[${ROWS}];uniform mat4 M;uniform float spin,ecc,lump,flip,sc;varying vec3 vN,vT,vW;varying vec4 q;varying float v0;
+void main(){int i=int(a.x+.5);int j=i>0?i-1:0;int k=i<${ROWS-1}?i+1:${ROWS-1};vec4 p=P[i],b=P[j],c=P[k];vec2 d=normalize(c.xy-b.xy+vec2(0.,1e-5));float t=a.y+spin;
+float R=p.x*(1.+lump*(.055*sin(2.*a.y+p.y*3.)+.04*sin(3.*a.y-p.y*6.+1.)));vec2 e=vec2(cos(t),sin(t));
+vW=vec3(R*e.x+ecc*p.y*cos(spin),p.y,R*e.y+ecc*p.y*sin(spin))*sc;vN=vec3(d.y*e.x,-d.x,d.y*e.y);vT=vec3(d.x*e.x,d.y,d.x*e.y);
+q=vec4(p.z,a.y,p.w<0.?smoothstep(-.07,0.,p.w):p.w,max(-p.w,0.));v0=p.y;vec3 w=vW;if(flip>.5)w.y=-w.y;gl_Position=M*vec4(w,1.);}`;
+const FS=LIB+`varying vec3 vN,vT,vW;varying vec4 q;varying float v0;uniform vec3 body,g1,g2,g3,raw;uniform vec4 gp;uniform float wet,cov,fired,top,rim,touch,press,flip,sc,disc,scene,lump;
+void main(){vec3 V=normalize(eye-vW);float al=1.;
+ if(flip>.5){vec3 m=vec3(vW.x,-vW.y,vW.z);float k=eye.y/(eye.y-m.y);vec2 h=mix(eye.xz,m.xz,k);if(length(h)>disc)discard;al=.42*exp(-vW.y*1.5);V=normalize(vec3(eye.x,-eye.y,eye.z)-vW);}
+ float u=q.y/PI,s=q.x,y=v0,in_=smoothstep(.002,.03,q.w);vec3 T=normalize(vT),Ng=normalize(vN);
+ vec4 n1=texture2D(noi,vec2(u,s*.31)),n2=texture2D(noi,vec2(u*3.+s*.5,s*1.1+u)),fi=texture2D(noi,vec2(u*max(4.,floor(rim*12.)),s*2.+u));
+ float ph=s*56.+q.y+n1.r*7.,amp=(.05+.2*n1.g*n1.g)*(1.-.75*lump)*mix(.55,1.,wet),g=sin(ph);
+ vec3 Nn=normalize(Ng-T*(cos(ph)*amp+cos(s*205.+n1.r*9.)*.035*(.3+wet))+T*(fi.b-.5)*.1*(1.-fired*.8)+cross(T,Ng)*(n2.r-.5)*(.14+lump*.5));
+ float tb=press*exp(-pow((y-touch)/.075,2.))*(1.-in_);Nn=normalize(Nn-T*tb*clamp((y-touch)*9.,-1.,1.)*.55);
+ vec3 col=body*(.86+.28*n2.g)*(1.-.10*wet*(g*.5+.5));col*=1.-.22*tb;
+ col=mix(col,col*vec3(.45,.4,.36),(1.-wet)*smoothstep(.42,.6,fi.a)*.7);
+ float gloss=0.,rough=.3;
+ if(cov<90.){float uw=u+(n1.r-.5)*.05+(n2.r-.5)*.012;float ns=texture2D(noi,vec2(uw*7.,y*.13+.3)).g,ns2=texture2D(noi,vec2(uw*14.,y*.08)).g,mo=texture2D(noi,vec2(u*2.+s*.55,s*.8-u*2.)).g*.7+texture2D(noi,vec2(u*4.-s*.8,s*1.3+u*3.)).g*.3;
+  float foot=min(.16,top*.13),yl=foot+(ns-.5)*foot*(.5+gp.y*2.4);
+  float out_=smoothstep(yl-.006,yl+.006,y),m=max(out_,in_)*smoothstep(cov-.012,cov+.012,y);
+  float roll=(1.-in_)*exp(-max(y-yl,0.)/.045);
+  float th=.64-g*amp*.7-.86*q.z+roll*.5+gp.y*((ns-.5)*1.7+(1.-y/top)*.22)+in_*smoothstep(0.,top,q.w)*.35+(mo-.5)*gp.z*.6;
+  vec3 c=mix(g2,g1,smoothstep(.08,.66,th));c=mix(c,g3,smoothstep(.46,.84,mix(mo,ns2,gp.y))*(.25+.65*max(gp.y,gp.z))*smoothstep(.1,.4,th)*(1.-roll*.7));
+  c=mix(c,c*vec3(.3,.22,.17),gp.w*smoothstep(.36,.5,fi.a)*.85);c*=1.-.35*smoothstep(.8,1.3,th)*(1.-gp.x*.3);
+  c=mix(raw*(.9+.2*fi.b),c,fired);col=mix(col,c,m);gloss=m*fired;Nn=normalize(mix(Nn,Ng-T*cos(ph)*amp*.34-vec3(0.,1.,0.)*roll*.5*(1.-in_),m*fired*.75));
+  rough=mix(rough,mix(.34,.0,gp.x),gloss);}
+ float shIn=1.;if(in_>.5){float h=max(top-y,0.)/L.y;vec2 p=vW.xz/sc+L.xz*h;shIn=smoothstep(rim+.1,rim-.14,length(p));}
+ float dif=clamp((dot(Nn,L)+.22)/1.22,0.,1.)*mix(1.,shIn,in_);
+ float ao=mix(mix(.42,1.,smoothstep(0.,.42,y)),exp(-q.w*1.15/max(rim,.25)),in_);
+ vec3 amb=mix(vec3(.13,.14,.135),vec3(.42,.48,.47),Nn.y*.5+.5)+vec3(.07,.11,.095)*clamp(dot(Nn,vec3(.86,.05,.5)),0.,1.);
+ vec3 lit=col*(amb*ao+dif*dif*vec3(1.72,1.64,1.5));
+ vec3 R=reflect(-V,Nn);float F=.04+.96*pow(1.-clamp(dot(Nn,V),0.,1.),5.);
+ float film=wet*(.35+.65*smoothstep(.3,.7,n1.r*.6+n2.g*.4)+tb);
+ float spec=win(R,mix(.26-.12*tb,rough,gloss))*mix(film*.55,mix(.16,1.,gp.x),gloss);
+ lit+=vec3(1.,.985,.95)*spec*(F*9.+.1)*ao*mix(1.,shIn,in_)+vec3(.5,.58,.56)*F*.5*max(film,gloss*gp.x)*ao*(R.y*.5+.5);
+ vec3 em=ember(heat)*(.34+.62*pow(clamp(dot(Nn,V),0.,1.),1.5)+in_*(.35+.3*exp(-q.w))+.22*clamp(-Nn.y,0.,1.))*(.93+.14*n2.g)*(1.+.13*g*(1.-in_))*(.55+.95*sqrt(max(dot(col,vec3(.3,.5,.2)),0.)))*mix(1.12,.92,smoothstep(0.,top,y));em+=vec3(1.5,.75,.25)*heat*gloss*gp.x*smoothstep(.72,1.,sin(R.y*15.))*(.1+F*1.6);
+ lit=lit*(1.-heat*.93)+em;
+ gl_FragColor=vec4(tone(lit)*al,al);}`;
+const VD=`attribute vec2 a;uniform mat4 M;uniform float Y,ext;varying vec2 p;void main(){p=a*ext;gl_Position=M*vec4(p.x,Y,p.y,1.);}`;
+const FD=LIB+`varying vec2 p;uniform float mode,shelf,disc,foot,sc,tall,wetS;uniform vec3 slip;
+float rad(float y){return texture2D(prof,vec2(y/2.9,.5)).r*1.6;}
+float shade(vec2 a){float s=1.;for(int i=0;i<15;i++){float y=(float(i)+.5)/15.*tall;vec2 q=a+L.xz/L.y*y;s=min(s,smoothstep(-.05,.07+y*.13,length(q)-rad(y)));}return s;}
+void main(){float r=length(p);vec3 V=normalize(eye-vec3(p.x,0.,p.y));float fw=.012;
+ if(mode<.5){ // tray and the shadow under it
+  float R=2.3,e=smoothstep(R+fw,R-fw,r);vec3 c=mix(vec3(.10,.115,.11),vec3(.20,.23,.215),smoothstep(1.7,R,r));
+  float a=atan(p.y,p.x);vec2 dir=p/max(r,.001);float lip=smoothstep(R-.16,R-.06,r);float ld=dot(vec3(dir.x,0.,dir.y),L);
+  c+=lip*(.10+.30*max(ld,0.))+smoothstep(.05,.0,abs(r-R+.17))*max(-ld,0.)*.16;
+  vec4 n=texture2D(noi,p*.35);float sp=smoothstep(.58,.80,n.g+.05*n.b);c=mix(c,slip*.6,sp*.75*(1.-lip*.6));
+  c*=mix(1.,.5,smoothstep(disc+.55,disc-.1,length(p-vec2(.16,-.10))));
+  float sh=.42*smoothstep(2.95,R-.1,length(p-vec2(.22,-.05)));float al=max(e,sh*(1.-e));al*=1.-shelf;gl_FragColor=vec4(tone(c)*e*(1.-shelf),al);return;}
+ float A=smoothstep(disc+fw,disc-fw,r);
+ if(mode<1.5){vec3 c=mix(vec3(.16,.17,.165),vec3(.42,.36,.31),shelf)*(.5+.6*clamp(-p.x/disc*.6+.5,0.,1.));c=c*(1.-heat*.9)+ember(heat)*.22;gl_FragColor=vec4(tone(c)*A,A);return;}
+ float cs=cos(spin),sn=sin(spin);vec2 o=vec2(p.x*cs+p.y*sn,-p.x*sn+p.y*cs);float an=atan(o.y,o.x)/PI;
+ vec4 n=texture2D(noi,o*.42),arc=texture2D(noi,vec2(an*2.,r*1.9)),gr=texture2D(noi,vec2(.37,r*3.1));
+ float ring=(gr.b-.5);vec3 T=vec3(-p.y,0.,p.x)/max(r,.01),H=normalize(L+V);float k=dot(T,H);float sp=pow(max(1.-k*k,0.),90.);
+ float sh=shade(p),near=max(r-foot,0.),ao=1.-.62*exp(-near/.13);
+ vec3 met=vec3(.135,.15,.147)*(.86+ring*.5)*(.55+.8*sh)*mix(1.,1.7,shelf)+vec3(.95,.97,.93)*sp*(.42+ring*.6)*sh+win(reflect(-V,normalize(vec3(ring*.12,1.,arc.b*.1-.05))),.3)*.10*sh;
+ met*=1.-.5*smoothstep(.012,.004,abs(fract(r*2.6+.25)-.5)*.38);
+ float ms=smoothstep(.44,.80,arc.g*.55+n.g*.3+arc.r*.15+.5*exp(-near*2.6)-.03)*wetS*(.86+.28*gr.b);ms=clamp(ms,0.,1.);vec3 Nn=normalize(vec3((arc.b-.5)*.22,1.,(n.b-.5)*.22));
+ vec3 R=reflect(-V,Nn);vec3 sl=slip*(.85+.3*arc.b)*(.42+.82*sh)+win(R,.22)*.4*sh;
+ vec3 wetm=met*mix(1.,.8,wetS);vec3 c=mix(wetm,sl,ms*.92);
+ vec3 she=vec3(.56,.50,.44)*(.88+.3*n.g-.25*smoothstep(.55,.75,n.r))*(.5+.8*sh);c=mix(c,she,shelf);
+ c*=ao;c*=mix(.62,1.,smoothstep(disc,disc-.05,r));c+=smoothstep(.03,.0,abs(r-disc+.03))*max(dot(vec3(p.x,0.,p.y)/r,L),0.)*.35;
+ c=c*(1.-heat*.97)+ember(heat)*(.2+.6*exp(-near*1.7))*(.9+.2*n.g);
+ gl_FragColor=vec4(tone(c)*A,A);}`;
+function Engine(cv){
+  const gl=cv.getContext('webgl',{alpha:true,antialias:true,premultipliedAlpha:true,powerPreference:'low-power'});if(!gl)return null;
+  const SEG=96,prog=(v,f)=>{const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS)&&!gl.isContextLost())throw Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}gl.bindAttribLocation(p,0,'a');gl.linkProgram(p);const u={};return{p,u:n=>u[n]===undefined?u[n]=gl.getUniformLocation(p,n):u[n]}};
+  let A,B,vb,ib,qb,cnt,pt;
+  const init=()=>{A=prog(VS,FS);B=prog(VD,FD);const v=[],x=[];for(let i=0;i<ROWS;i++)for(let j=0;j<=SEG;j++){v.push(i,j/SEG*Math.PI*2);if(i<ROWS-1&&j<SEG){const a=i*(SEG+1)+j,b=a+SEG+1;x.push(a,b,a+1,a+1,b,b+1)}}
+   cnt=x.length;const buf=(t,d)=>{const b=gl.createBuffer();gl.bindBuffer(t,b);gl.bufferData(t,d,gl.STATIC_DRAW);return b};vb=buf(gl.ARRAY_BUFFER,new Float32Array(v));ib=buf(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(x));qb=buf(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]));
+   const tex=(u,w,h,f,d,rep)=>{const t=gl.createTexture();gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,t);gl.pixelStorei(gl.UNPACK_ALIGNMENT,1);gl.texImage2D(gl.TEXTURE_2D,0,f,w,h,0,f,gl.UNSIGNED_BYTE,d);for(const k of ['MIN','MAG'])gl.texParameteri(gl.TEXTURE_2D,gl[`TEXTURE_${k}_FILTER`],gl.LINEAR);for(const k of 'ST')gl.texParameteri(gl.TEXTURE_2D,gl['TEXTURE_WRAP_'+k],rep?gl.REPEAT:gl.CLAMP_TO_EDGE)};
+   tex(0,256,256,gl.RGBA,noise,1);tex(1,64,1,gl.LUMINANCE,new Uint8Array(64),0);gl.enableVertexAttribArray(0);gl.blendFunc(gl.ONE,gl.ONE_MINUS_SRC_ALPHA)};
+  init();cv.addEventListener('webglcontextlost',e=>e.preventDefault());cv.addEventListener('webglcontextrestored',()=>{init();kick();refresh()});
+  const pr=new Uint8Array(64),one=(p,o)=>{for(const k in o){const v=o[k],l=p.u(k);if(typeof v=='number')gl.uniform1f(l,v);else if(v.length==3)gl.uniform3fv(l,v);else if(v.length==16)gl.uniformMatrix4fv(l,false,v);else gl.uniform4fv(l,v)}gl.uniform1i(p.u('noi'),0);gl.uniform1i(p.u('prof'),1)};
+  return{cv,draw(o){if(gl.isContextLost())return;const{cam,P,s,w,h,scene}=o,sc=o.sc,g=o.g||GL[0],k=mix;
+   gl.viewport(0,0,w,h);gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+   const com={M:cam.M,eye:cam.eye,heat:o.heat||0,spin:o.spin||0,sc},U={...com,P,ecc:o.ecc||0,lump:o.lump||0,flip:0,body:o.body,wet:o.wet,cov:o.cov,fired:o.fired,g1:g.g1,g2:g.g2,g3:g.g3,raw:g.raw,gp:g.p,top:s.H,rim:s.r[N-1],touch:o.touch||0,press:o.press||0,disc:1.88};
+   const pot=()=>{gl.bindBuffer(gl.ARRAY_BUFFER,vb);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);gl.drawElements(gl.TRIANGLES,cnt,gl.UNSIGNED_SHORT,0)};
+   if(scene){for(let i=0;i<64;i++){const y=i/63*2.9/sc,x=y/s.H*(N-1);pr[i]=y>s.H?0:255*(s.r[Math.round(x)])*sc/1.6}
+    gl.activeTexture(gl.TEXTURE1);gl.texSubImage2D(gl.TEXTURE_2D,0,0,0,64,1,gl.LUMINANCE,gl.UNSIGNED_BYTE,pr);
+    gl.useProgram(B.p);gl.enable(gl.BLEND);gl.disable(gl.DEPTH_TEST);gl.bindBuffer(gl.ARRAY_BUFFER,qb);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+    one(B,{...com,shelf:o.shelf,disc:1.88,foot:s.r[0]*sc,tall:s.H*sc+.05,slip:lin('#8c7f70'),wetS:o.wet});
+    for(const [m,Y,e] of [[0,-.3,3.4],[1,-.09,2],[2,0,2]]){one(B,{mode:m,Y,ext:e});gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
+    gl.enable(gl.DEPTH_TEST);gl.useProgram(A.p);one(A,U);if(o.shelf<.98){one(A,{flip:1});pot()}gl.clear(gl.DEPTH_BUFFER_BIT);one(A,{flip:0});gl.disable(gl.BLEND);pot()}
+   else{gl.useProgram(A.p);gl.disable(gl.BLEND);gl.enable(gl.DEPTH_TEST);one(A,U);pot()}
+  }}}
+/* px: pixels per unit at the pot; ox, oy: foot of the pot in clip space */
+function camera(w,h,px,pitch,ox,oy){const k=1/Math.tan(.23),D=k*h/2/px,c=Math.cos(pitch),s=Math.sin(pitch),eye=[0,D*s,D*c],a=w/h,n=.5,f=40,A=(f+n)/(f-n),B=-2*f*n/(f-n);
+  const M=[k/a,0,0,0, 0,k*c-s*oy,-s*A,-s, 0,-k*s-c*oy,-c*A,-c, 0,0,0,0];M[4]=-s*ox;M[8]=-c*ox;
+  M[12]=D*ox;M[13]=D*oy;M[14]=D*A+B;M[15]=D;
+  return{M,eye,w,h,at(x,y,z=0){const W=M[7]*y+M[11]*z+M[15];return[((M[0]*x+M[4]*y+M[8]*z+M[12])/W+1)/2*w,(1-(M[1]*x+M[5]*y+M[9]*z+M[13])/W)/2*h]},
+   un(px_,py_){const nx=(px_/w*2-1)-ox,ny=(1-py_/h*2)-oy,dx=nx*a/k,u=ny/k,dy=-s+c*u,dz=-c-s*u,t=-eye[2]/dz;return[t*dx,eye[1]+t*dy]}}}
+/* no WebGL: the same pot as flat strips */
+function flat(x,o){const{cam,P,w,h,sc}=o,g=o.g;const css=c=>`rgb(${c.map(v=>Math.pow(cl(v,0,1),.4545)*255|0)})`,c=o.cov<90?(o.fired>.5?g.g1:g.raw):o.body;
+  x.setTransform(1,0,0,1,0,x.canvas.height-h);x.clearRect(0,h-x.canvas.height,x.canvas.width,x.canvas.height);const pt=(i,m)=>cam.at(P[i*4]*sc*m,P[i*4+1]*sc),el=(r,y,f)=>{const a=cam.at(r,y),b=cam.at(0,y),d=cam.at(0,y,r);x.beginPath();x.ellipse(b[0],b[1],Math.abs(a[0]-b[0]),Math.abs(d[1]-b[1]),0,0,7);x.fillStyle=f;x.fill()};
+  if(o.scene){el(1.95,-.1,'#3b3f3d');el(1.88,0,o.shelf>.5?'#a4988a':'#8d9492')}
+  const G=x.createLinearGradient(pt(20,-1)[0],0,pt(20,1)[0],0);[[0,.75],[.25,1.35],[.6,.8],[1,.35]].forEach(([p,k])=>G.addColorStop(p,css(c.map(v=>v*k))));
+  el(P[0]*sc,0,G);x.beginPath();for(let i=0;i<N;i++)x.lineTo(...pt(i,-1));for(let i=N;i--;)x.lineTo(...pt(i,1));x.fillStyle=G;x.fill();el(P[(N-1)*4]*sc,P[(N-1)*4+1]*sc,css(c.map(v=>v*1.4)));if(P[60*4+1]<P[39*4+1])el(P[46*4]*sc,P[46*4+1]*sc,css(c.map(v=>v*.3)))}
+const make=cv=>{let e=null;try{e=Engine(cv)}catch(x){console.warn(x)}if(e)return e;const x=cv.getContext('2d')||document.createElement('canvas').getContext('2d');return{cv,draw:o=>flat(x,o)}};
+
+/* ---------- still pictures, one hidden renderer for all ---------- */
+let studio;const stills=[],SZ=720;
+function still(cv,fn){const it={cv,fn,see:false,dirty:true};cv._s=it;stills.push(it);sio.observe(cv);return it}
+function shoot(it){it.dirty=false;const o=it.fn();if(!o)return;if(!studio){const c=document.createElement('canvas');c.width=c.height=SZ;studio=make(c)}
+  const b=it.cv.getBoundingClientRect(),q=Math.min(2,Math.max(1.5,devicePixelRatio||1),SZ/b.width,SZ/b.height),w=Math.round(b.width*q),h=Math.round(b.height*q);if(!w||!h)return;
+  const s=o.s,sc=o.sc||.88,px=Math.min((o.px||70),(b.width-(o.wall?80:10))/(2*mx(s)*sc),(b.height-10-(o.lift||20))/(s.H*sc+Math.sin(o.pitch||.2)*s.r[N-1]*1.2))*q,cam=camera(w,h,px,o.pitch||.2,0,-1+2*(o.lift||20)*q/h);
+  const st={body:FIR,wet:0,cov:-1,fired:1,spin:o.spin||.6,...o,s,sc,P:rows(s,!o.fat),w,h,cam};studio.draw(st);
+  it.cv.width=w;it.cv.height=h;const x=it.cv.getContext('2d');
+  if(!o.noShadow){const [cx,cy]=cam.at(0,0),R=s.r[0]*sc*px;x.save();x.translate(cx+R*.16,cy);x.scale(1,.17);const g=x.createRadialGradient(0,0,R*.7,0,0,R*1.45);g.addColorStop(0,'rgb(33 28 26/.75)');g.addColorStop(1,'rgb(33 28 26/0)');x.fillStyle=g;x.fillRect(-R*2,-R*2,R*4,R*4);x.restore()}
+  if(o.wall){const c=document.createElement('canvas');c.width=w;c.height=h;const y=c.getContext('2d');y.drawImage(studio.cv,0,SZ-h,w,h,0,0,w,h);y.globalCompositeOperation='source-in';y.fillStyle='#39433f';y.fillRect(0,0,w,h);
+    x.save();x.beginPath();x.rect(0,0,w,h-14*q);x.clip();x.globalAlpha=.017;for(let i=0;i<26;i++)x.drawImage(c,(20+i*.62)*q,(5+(i*7)%26*.72)*q);x.restore()}
+  x.drawImage(studio.cv,0,SZ-h,w,h,0,0,w,h)}
+let q=0;const pump=()=>{q=0;const it=stills.find(i=>i.see&&i.dirty);if(it){shoot(it);q=requestAnimationFrame(pump)}},refresh=()=>{stills.forEach(i=>i.dirty=true);q||(q=requestAnimationFrame(pump))};
+const sio=new IntersectionObserver(es=>{es.forEach(e=>e.target._s.see=e.isIntersecting);q||(q=requestAnimationFrame(pump))},{rootMargin:'300px'});
+
+/* ---------- the wheel ---------- */
+const cv=$('#w'),slot=$('.slot'),grab=$('#grab'),dim=$('#dim'),hint=$('#hint'),stage=$('#troxos');
+let relax=0,demo=0,S=copy(LUMP),mode=0,G=0,spin=.4,wob=0,lump=1,touched=false,press=0,touchV=.5,part=.5,zoom=1.1,res=1,W=0,H=0,dpr=1,cam,drag=null,full=false,mine=null;
+const K={wet:1,body:0,cov:99,fired:0,heat:0,shelf:0,sc:1,om:4.4};
+const wheel=make(cv);
+const tw=[];const tween=(ms,f,done)=>{if(RM){f(1);done&&done();kick();return}tw.push({t:0,ms,f,done});kick()};
+const io=t=>t<.5?4*t*t*t:1-(-2*t+2)**3/2;
+let morphing=0,goal=null;
+function morph(to,ms=900){const a=copy(S),id=++morphing;goal=to;tween(ms,t=>{if(id!=morphing)return;t=io(t);for(let i=0;i<N;i++)S.r[i]=mix(a.r[i],to.r[i],t);S.H=mix(a.H,to.H,t);S.open=mix(a.open,to.open,t);lump=Math.min(lump,to===LUMP?1:1-t);if(to===LUMP)lump=t},()=>{if(id==morphing){goal=null;tell()}})}
+function fit(){W=slot.clientWidth;H=slot.clientHeight;const budget=Math.sqrt(1.5e6/(W*H));dpr=Math.min(devicePixelRatio||1,1.5,Math.max(budget,.8))*res;cv.width=W*dpr|0;cv.height=H*dpr|0;kick()}
+const bodyAt=t=>[0,1,2].map(i=>t<1?mix(WET[i],BIS[i],t):mix(BIS[i],FIR[i],t-1));
+function paint(){const wide=W>860,u=Math.min(H/3.55,(wide?W*.5:W)/2.95),ox=wide?W<1100?.44:.395:0,oy=wide?-.42:-.22;cam=camera(W,H,u*zoom,.44,ox,oy);
+  const P=rows(S,mode>0);wheel.draw({cam,P,s:S,w:cv.width,h:cv.height,scene:1,spin,ecc:wob*.05,lump,g:GL[G],body:bodyAt(K.body),wet:K.wet,cov:K.cov,fired:K.fired,heat:K.heat,shelf:K.shelf,sc:K.sc,touch:touchV*S.H,press});
+  const k=K.sc,m=mx(S)*k,a=cam.at(m+.2,0),b=cam.at(m+.2,S.H*k),w=what(S),f=.88/k;
+  dim.style.transform=`translate(${a[0].toFixed(1)}px,${b[1].toFixed(1)}px)`;dim.firstChild.style.transform=`scaleY(${((a[1]-b[1])/100).toFixed(4)})`;
+  const lab=dim.lastChild,side=W-a[0]>124;lab.style.transform=side?`translate(${wide?12:2}px,${((a[1]-b[1])/2-34).toFixed(0)}px)`:`translate(calc(-100% + ${Math.min(0,W-14-a[0]).toFixed(0)}px),${Math.max(cam.at(0,S.H*k,-S.r[N-1]*k)[1]-b[1]-64,4-b[1]).toFixed(0)}px)`;
+  const L=w.L/f**3,html=w.H<.34*w.D?`<em>${Math.round(w.H/f)} εκ.</em>φάρδος ${Math.round(w.D/f)}`:`<em>${Math.round(w.H/f)} εκ.</em>${vol(L)}`;if(lab._h!=html){lab.innerHTML=html;lab._h=html}dim.style.opacity=touched&&S.open>.6&&mode!=2?1:0;
+  const top=cam.at(0,S.H+.3)[1],foot=cam.at(0,0,S.r[0])[1],x0=cam.at(-mx(S)-.22,0)[0],x1=cam.at(mx(S)+.22,0)[0];
+  if(!drag)Object.assign(grab.style,{left:x0+'px',width:x1-x0+'px',top:top+'px',height:Math.max(80,foot-top)+'px'});
+  const hp=cam.at(S.r[26]*.97,S.H*.66);hint.style.transform=`translate(${hp[0].toFixed(1)}px,${hp[1].toFixed(1)}px)`;
+}
+function push(v,d,k=1){const sg=cl(.3/S.H,.13,.42);for(let i=0;i<N;i++){const e=i/(N-1)-v;S.r[i]+=d*k*Math.exp(-e*e/(2*sg*sg))}}
+function step(dt){
+  for(const t of [...tw]){t.t+=dt*1000;const x=Math.min(1,t.t/t.ms);t.f(x);if(x==1){tw.splice(tw.indexOf(t),1);t.done&&t.done()}}
+  if(!RM)spin=(spin-K.om*dt)%(Math.PI*2);
+  if(drag){const k=1-Math.exp(-dt*9),i=Math.round(touchV*(N-1)),was=S.H;S.open=Math.min(1,S.open+dt*1.5);lump=Math.max(0,lump-dt*1.6);
+    const d=cl(drag.R,RMIN,RMAX)-S.r[i],old=S.r.slice(),low=Math.max(HMIN,Math.min(drag.h0,drag.H)*.78);push(touchV,cl(d,-.5,.5),k);S.H+=(cl(drag.H,HMIN,HMAX)-S.H)*k;smooth(S.r,.14,1);full=settle(S,i,low);if(full&&area(S)>AMAX*1.004){S.r=old}
+    wob=Math.min(1,wob+(Math.abs(d)*k*1.1+Math.abs(S.H-was)*.35));press=Math.min(1,press+dt*8)}
+  else{press=Math.max(0,press-dt*3);full=false;if(relax>0){relax-=dt;smooth(S.r,.4,1)}}
+  if(!touched&&!goal&&!RM&&S.open==1){demo+=dt;const d=.5-.5*Math.cos(demo*1.9);S.r=START.r.slice();S.H=START.H*(1+.12*d);push(.66,.17*d);touchV=.66;press=.7*d}
+  wob*=Math.exp(-dt*2.2);
+  if(!drag){const z=mix(1.1,.97,ss(.6,2.3,S.H*K.sc));zoom=RM?z:zoom+(z-zoom)*(1-Math.exp(-dt*2.6))}
+}
+let raf=0,last=0,vis=true,slow=0,fr=0;
+const kick=()=>{if(!raf)raf=requestAnimationFrame(tick)};
+function tick(t){raf=0;const ms=t-last;last=t;step(RM&&!drag?.02:cl(ms/1000,.001,.05));if(W)paint();
+  if(!RM&&ms<200){slow+=ms;if(++fr==45){if(slow/fr>27&&res>.6){res*=.82;fit()}fr=slow=0}}
+  if(vis&&!document.hidden&&(!RM||tw.length||drag||press>0))kick()}
+new IntersectionObserver(e=>{vis=e[0].isIntersecting;vis&&kick()}).observe(stage);
+document.addEventListener('visibilitychange',()=>{last=performance.now();kick()});
+new ResizeObserver(()=>{fit();if(mode==2){paint();chamber()}}).observe(slot);
+
+const say=$('#say'),SAY0=say.textContent;let sayT;
+const tell=()=>{const w=what(S);$('#live').textContent=`${cap(w.n)}, ${size(w)}`;if(mode==0)say.textContent=touched?`Μοιάζει με ${w.n}. Αλλάξτε το όσο θέλετε:`:SAY0};
+function begin(){relax=0;if(!touched){touched=true;hint.style.opacity=0}morphing++;goal=null;$$('#pre button').forEach(b=>b.setAttribute('aria-pressed',false))}
+const local=e=>{const b=slot.getBoundingClientRect();return cam.un(e.clientX-b.left,e.clientY-b.top)};
+grab.addEventListener('pointerdown',e=>{if(drag||mode||e.button>0)return;begin();grab.setPointerCapture(e.pointerId);grab.classList.add('on');const [x,y]=local(e);touchV=cl(y/S.H,.02,1);const r=S.r[Math.round(touchV*(N-1))];
+  drag={id:e.pointerId,x,y,sd:x<0?-1:1,r0:r,h0:S.H,R:r,H:S.H};kick()});
+grab.addEventListener('pointermove',e=>{if(!drag||e.pointerId!=drag.id)return;const [x,y]=local(e);drag.R=drag.r0+(x-drag.x)*drag.sd;drag.H=drag.h0*(1+(y-drag.y)/Math.max(cl(drag.y,0,drag.h0),drag.h0*.45));
+  if(full&&drag.H>S.H+.25&&!sayT){say.textContent='Τόσος είναι ο πηλός. Για να ψηλώσει κι άλλο, στενέψτε τον.';sayT=setTimeout(()=>sayT=0,1500)}});
+const drop=e=>{if(!drag||e.pointerId!=drag.id)return;relax=Math.min(.35,Math.abs(drag.R-drag.r0)*.7);drag=null;grab.classList.remove('on');if(S.open>.5&&S.open<1)S.open=1;tell()};
+grab.addEventListener('pointerup',drop);grab.addEventListener('pointercancel',drop);
+function nudge(a){if(mode)return;begin();S.open=1;lump=0;touchV=part;press=1;if(a=='w'||a=='n')push(part,a=='w'?.055:-.055);else S.H*=a=='u'?1.07:.935;settle(S,Math.round(part*(N-1)));wob=Math.min(1,wob+.12);kick();tell()}
+const setPart=v=>{part=v;$$('[data-part]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.part==v));touchV=v;press=1;kick()};
+$$('[data-part]').forEach(b=>b.onclick=()=>setPart(+b.dataset.part));$$('[data-do]').forEach(b=>b.onclick=()=>nudge(b.dataset.do));
+grab.addEventListener('keydown',e=>{const a={ArrowUp:'u',ArrowDown:'d',ArrowLeft:'n',ArrowRight:'w'}[e.key],p={1:.1,2:.5,3:.97}[e.key];if(a){e.preventDefault();nudge(a)}else if(p)setPart(p)});
+PRE.forEach(([n,s])=>{const b=document.createElement('button');b.innerHTML=sect(s,27,{fat:1})+n;b.setAttribute('aria-pressed',false);b.onclick=()=>{begin();b.setAttribute('aria-pressed',true);morph(s);wob=.5};$('#pre').append(b)});
+
+/* steps */
+let shown=0;const show=(m,focus=true)=>{mode=m;shown=performance.now();$('.copy').classList.toggle('off',m>0);[0,1,2,3].forEach(i=>$('#p'+i).hidden=i!=m);grab.style.display=m?'none':'';if(focus){const h=$(`#p${m} [tabindex]`);h&&h.focus({preventScroll:true})}};
+function fresh(){show(0,false);begin();say.textContent='Νέος πηλός. Πιέστε και σύρετε, ή διαλέξτε σχήμα:';stage.classList.remove('fire');const a={...K};tween(500,t=>{K.wet=mix(a.wet,1,t);K.body=mix(a.body,0,t);K.shelf=mix(a.shelf,0,t);K.sc=mix(a.sc,1,t);K.om=mix(a.om,4.4,t)});K.cov=99;K.fired=0;K.heat=0;morph(LUMP,500);setTimeout(()=>{if(!drag&&mode==0&&S.open<.1)morph(START,1500)},RM?0:1300)}
+$('#again').onclick=$('#anew').onclick=()=>{fresh();$('#pre button').focus({preventScroll:true})};
+$('#to1').onclick=()=>{const to=goal;begin();if(to&&to!==LUMP)S=copy(to);else if(S.open<.5)S=copy(START);S.open=1;lump=0;show(1);refresh();$('#gsay').textContent='Άψητο, το υάλωμα μοιάζει με κιμωλία. Το χρώμα βγαίνει στη φωτιά.';tween(900,t=>{t=io(t);K.wet=1-t;K.body=t;K.sc=mix(1,.94,t);K.om=mix(4.4,.7,t)},()=>dip(G,true));reveal()};
+$('#back').onclick=()=>{const a={...K};K.cov=99;show(0,false);tell();tween(500,t=>{K.wet=t;K.body=1-t;K.sc=mix(a.sc,1,t);K.om=mix(a.om,4.4,t)});$('#to1').focus({preventScroll:true})};
+let dipId=0;function dip(i,quiet){G=i;const id=++dipId;$$('#gl button').forEach((b,j)=>b.setAttribute('aria-pressed',i==j));if(!quiet)$('#gsay').textContent=GL[i].d;tween(750,t=>{if(id==dipId&&mode==1)K.cov=mix(S.H+.1,-.1,io(t))})}
+GL.forEach((g,i)=>{const b=document.createElement('button');b.innerHTML='<canvas aria-hidden="true"></canvas>'+g.n;b.onclick=()=>{K.body=1;K.wet=0;dip(i)};$('#gl').append(b);still(b.firstChild,()=>mode==1?{s:S,g,px:52,lift:12,noShadow:1,pitch:.3}:null)});
+const reveal=()=>{if(innerWidth<=860)stage.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})};
+// the second tap of a double tap on the previous step lands here
+$('#to2').onclick=()=>{if(performance.now()-shown<500)return;show(2,false);K.cov=-1;stage.classList.add('fire');reveal();const T=$('#temp'),k=$('#kiln');$('#tsay').textContent='Ανεβαίνει αργά. Στο εργαστήριο κρατάει δέκα ώρες, εδώ λίγα δευτερόλεπτα.';
+  chamber();tween(3400,t=>{const e=io(t);k.style.opacity=Math.min(1,t*4);K.shelf=Math.min(1,t*3);K.heat=hot.style.opacity=e;T.textContent=Math.round(20+1220*e)+'°'},()=>{K.body=2;$('#tsay').textContent='Το υάλωμα λιώνει και τρέχει.';
+   tween(1100,t=>K.fired=t,()=>{$('#tsay').textContent='Τώρα κρυώνει, με κλειστή την πόρτα.';tween(2700,t=>{const e=ss(0,1,t);K.heat=hot.style.opacity=1-e;K.sc=mix(.94,.88,e);T.textContent=Math.round(1240-1210*e)+'°';k.style.opacity=t<.55?1:1-(t-.55)/.45*.999},done)})})};
+/* the kiln cut in half: its rings share the shelf's centre, so the pot really stands in it */
+const hot=$('#hot');
+function chamber(){const R=2.3,Y0=-.5,Y1=4.7,row=.42,at=(a,y,q=R)=>cam.at(Math.cos(a)*q,y,-Math.sin(a)*q).map(v=>v.toFixed(1)).join(' '),arc=(y,q=R,a=0,b=Math.PI)=>[...Array(33).keys()].map(i=>at(mix(a,b,i/32),y,q)).join('L');
+  let lines='',coils='',n=0;for(let y=Y0;y<Y1;y+=row,n++){lines+='M'+arc(y);for(let k=0;k<11;k++){const a=(k+(n%2?.25:.75))/11*Math.PI;lines+=`M${at(a,y)}L${at(a,y+row)}`}if(n>0&&n%2)coils+='M'+arc(y+row*.5,R,.05,Math.PI-.05)}
+  const x=R*1.02,l=cam.at(-x,0)[0],r=cam.at(x,0)[0],px=(r-l)/2/x,wall=`M${arc(Y0)}L${at(Math.PI,Y1)}L${arc(Y1).split('L').reverse().join('L')}Z`,floor=`M${arc(Y0)}Z`,s=v=>(v*px).toFixed(1),Q=R+.34,face=`M${[at(Math.PI,Y1,Q),at(Math.PI,Y0-.34,Q),at(0,Y0-.34,Q),at(0,Y1,Q),at(0,Y1),at(0,Y0),at(Math.PI,Y0),at(Math.PI,Y1)].join('L')}Z`;
+  for(const e of [$('#cold'),hot]){e.setAttribute('width',W);e.setAttribute('height',stage.clientHeight);e.style.top=slot.offsetTop+'px'}
+  $('#cold').innerHTML=`<defs><linearGradient id="cw" gradientUnits="userSpaceOnUse" x1="${l}" x2="${r}"><stop stop-color="#2c211c"/><stop offset=".3" stop-color="#6d5a4c"/><stop offset=".62" stop-color="#5a493e"/><stop offset="1" stop-color="#231a16"/></linearGradient></defs><path d="${wall}" fill="url(#cw)"/><path d="${floor}" fill="#2a1f1a"/><path d="${lines}" fill="none" stroke="#1d1410" stroke-width="1.5" opacity=".6"/><path d="${coils}" fill="none" stroke="#140d0a" stroke-width="${s(.17)}"/><path d="${coils}" fill="none" stroke="#75675c" stroke-width="${s(.085)}" stroke-dasharray="1.6 2.2"/><path d="${face}" fill="#8b7866"/>`;
+  hot.innerHTML=`<defs><radialGradient id="hw" gradientUnits="userSpaceOnUse" cx="${(l+r)/2}" cy="${cam.at(0,1.2)[1]}" r="${s(3)}"><stop stop-color="#ff9a3c" stop-opacity=".85"/><stop offset=".55" stop-color="#d8481a" stop-opacity=".72"/><stop offset="1" stop-color="#5e1409" stop-opacity=".6"/></radialGradient></defs><path d="${wall}${floor}" fill="url(#hw)"/><path d="${lines}" fill="none" stroke="#4a1206" stroke-width="1.5" opacity=".5"/><g fill="none"><path d="${coils}" stroke="#ff7a26" stroke-width="${s(.4)}" opacity=".12"/><path d="${coils}" stroke="#ff7a26" stroke-width="${s(.31)}" opacity=".16"/><path d="${coils}" stroke="#ff7a26" stroke-width="${s(.24)}" opacity=".25"/><path d="${coils}" stroke="#8a2408" stroke-width="${s(.17)}"/><path d="${coils}" stroke="#ff9d42" stroke-width="${s(.1)}" opacity=".75"/><path d="${coils}" stroke="#ffe9b0" stroke-width="${s(.085)}" stroke-dasharray="1.6 2.2"/></g><path d="${face}" fill="#a8431c" opacity=".55"/>`}
+function done(){stage.classList.remove('fire');$('#kiln').style.opacity=0;K.sc=.88;mine={s:copy(S),g:G,w:what(S)};show(3);const w=mine.w;$('#rname').textContent=`${cap(w.n)}, ${GL[G].n.toLowerCase()}`;$('#rsay').textContent=`${cap(size(w))}. Μίκρυνε 12% στο στέγνωμα και στη φωτιά, όπως κάθε πηλός. ${w.why} Σας ταιριάζει το μάθημα «${LS[w.l].n}».`;
+  $('#want').value=w.l;days();fitUI();msg();refresh()}
+
+/* ---------- data for the rest ---------- */
+const LS={
+ proti:{n:'Πρώτη φορά στον τροχό',p:'Κεντράρετε, ανοίγετε, σηκώνετε τοίχο. Αφήνετε δύο κομμάτια για ψήσιμο και διαλέγετε το υάλωμά τους.',t:'μία φορά, 2,5 ώρες',l:'δεν χρειάζεται καμία εμπειρία',g:'έως 6 άτομα',e:45,s:PRE[0][1]},
+ kyklos:{n:'Μπολ και κούπες',p:'Έξι απογεύματα, κάθε εβδομάδα το ίδιο σχήμα λίγο καλύτερα. Τορνίρισμα, χερούλια, υάλωμα.',t:'6 εβδομάδες, 2,5 ώρες τη φορά',l:'αρχάριοι',g:'έως 6 άτομα',e:240,s:PRE[1][1]},
+ psila:{n:'Ψηλά και με λαιμό',p:'Περισσότερος πηλός, λεπτότερος τοίχος, κλείσιμο. Για βάζα, φιάλες και κανάτες.',t:'4 εβδομάδες, 3 ώρες τη φορά',l:'κεντράρετε ήδη μόνοι σας',g:'έως 4 άτομα',e:220,s:PRE[2][1]},
+ piata:{n:'Πιάτα και πιατέλες',p:'Πλατιά κομμάτια πάνω σε δίσκο, και πώς να μη σκεβρώσουν στο στέγνωμα.',t:'3 εβδομάδες, 3 ώρες τη φορά',l:'έχετε κάνει έναν κύκλο',g:'έως 4 άτομα',e:165,s:PRE[3][1]},
+ xeri:{n:'Χτίσιμο με το χέρι',p:'Χωρίς τροχό, με λωρίδες και φύλλα πηλού. Έρχονται και οικογένειες, με παιδιά από 7 χρονών.',t:'μία φορά, 2 ώρες',l:'για όλους',g:'έως 8 άτομα',e:35,s:form(1.5,[[0,.55],[.3,.62],[.62,.5],[1,.63]])}};
+// weekday, from, to, lesson (none: open studio)
+const WK=[[2,10,17],[2,18,20.5,'kyklos'],[3,10,17],[3,18,21,'psila'],[4,10,17],[4,18,21,'piata'],[5,10,17],[5,18,20.5,'proti'],[6,10,12.5,'proti'],[6,13,15,'xeri'],[6,15,19]];
+const hr=x=>`${x|0}:${x%1?'30':'00'}`,DN=['Κυριακή','Δευτέρα','Τρίτη','Τετάρτη','Πέμπτη','Παρασκευή','Σάββατο'];
+$('#week').innerHTML=[2,3,4,5,6].map(d=>`<div class="wd"><strong>${DN[d]}</strong><div class="bar">${WK.filter(x=>x[0]==d).map(([,a,b,l])=>`<span class="${l?'l':'o'}" style="left:${(a-10)/11*100}%;width:calc(${(b-a)/11*100}% - 4px)">${l?{proti:'1η φορά',kyklos:'Μπολ',psila:'Ψηλά',piata:'Πιατέλες',xeri:'Χτίσιμο'}[l]:'Ανοιχτό'}<br>${hr(a)}<s> με ${hr(b)}</s></span>`).join('')}</div></div>`).join('')+`<div class="wd"><strong>Κυρ, Δευ</strong><div class="bar"><span class="c">Κλειστά, δουλεύει το καμίνι</span></div></div>`;
+
+const drawL=()=>{$('#les').innerHTML=Object.entries(LS).map(([k,l])=>{const f=mine&&mine.w.l==k;return`<li class="${f?'fit':''}"><div class="d">${sect(f?mine.s:l.s,Math.min(72,150/(f?mine.s:l.s).H))}</div><div class="m"><h3>${l.n}</h3><p>${l.p}</p>${f?`<p class="why">Εδώ φτιάχνετε ${mine.w.a} ${mine.w.n} σαν ${mine.w.a=='μια'?'αυτήν που πλάσατε':'αυτό που πλάσατε'}.</p>`:''}</div><dl><dt>Διάρκεια</dt><dd>${l.t}</dd><dt>Επίπεδο</dt><dd>${l.l}</dd><dt>Ομάδα</dt><dd>${l.g}</dd></dl><div class="z"><div class="p">${l.e} €</div><a class="b" href="#kratisi" data-want="${k}" aria-label="Κλείστε: ${l.n}">Κλείστε</a></div></li>`}).join('')};
+
+const SH=[['Κούπα χωρίς χερούλι',PRE[0][1],1,22],['Μπολ για σαλάτα',PRE[1][1],0,46],['Βάζο με λαιμό',form(2.3,[[0,.38],[.16,.66],[.36,.84],[.52,.68],[.68,.27],[.88,.22],[1,.4]]),2,78],['Πιατέλα',PRE[3][1],3,74],['Μπολάκι',form(.6,[[0,.28],[.08,.36],[.4,.6],[1,.68]]),4,16],['Φιάλη για ένα κλαδί',form(1.85,[[0,.44],[.12,.68],[.3,.8],[.46,.55],[.6,.22],[.9,.2],[1,.31]]),5,52],['Βάζο για μεγάλα κλαδιά',form(1.95,[[0,.52],[.25,.7],[.45,.72],[.76,.4],[1,.56]]),1,64]];
+{const ul=$('#shelf');ul.innerHTML=`<li class="mine"><canvas role="img" aria-label="Το δικό σας"></canvas><div class="ghost" id="ghost">${sect(PRE[2][1],72,{ghost:1})}</div><div class="wood"></div><div class="tag" id="mt"></div></li>`+SH.map(([n,s,g,e],i)=>{const w=what(s);return`<li><canvas role="img" aria-label="${n}, ${GL[g].n}"></canvas><div class="wood"></div><div class="tag"><strong>${n}</strong>${GL[g].n}<br>${cap(size(w))}<br><a href="#kratisi" data-want="s${i}" aria-label="${n}, ${e} €. Ζητήστε το">${e} €, ζητήστε το</a></div></li>`}).join('');
+ const c=ul.querySelectorAll('canvas'),px=()=>innerWidth>860?104:66;still(c[0],()=>mine?{s:mine.s,g:GL[mine.g],px:px(),wall:1}:null);SH.forEach(([,s,g],i)=>still(c[i+1],()=>({s,g:GL[g],px:px(),wall:1,spin:i*1.3})))}
+
+const ST=[['Πλάθετε','Ημέρα 1','Στον τροχό, στο μάθημα. Ο πηλός είναι ακόμα μαλακός.',{sc:1,body:WET,wet:.9,cov:99,fired:0,fat:1}],
+ ['Τορνίρισμα','Ημέρα 3','Έχει σφίξει σαν σκληρό τυρί. Βγάζουμε το περίσσιο βάρος.',{sc:.97,body:WET.map(c=>c*1.35),wet:.12,cov:99,fired:0}],
+ ['Στεγνώνει','Έως την ημέρα 11','Αργά, σκεπασμένο στο ράφι. Αν βιαστεί, ανοίγει.',{sc:.94,body:DRY,wet:0,cov:99,fired:0}],
+ ['Πρώτο ψήσιμο','Ημέρα 12','Στους 960°. Γίνεται κεραμικό, αλλά πίνει ακόμα νερό.',{sc:.94,body:BIS,wet:0,cov:99,fired:0}],
+ ['Υάλωμα','Ημέρα 15','Το βουτάμε στο χρώμα που διαλέξατε. Τώρα μοιάζει με κιμωλία.',{sc:.94,body:BIS,wet:0,cov:-1,fired:0}],
+ ['Δεύτερο ψήσιμο','Ημέρα 21 έως 28','Στους 1240°. Κρυώνει δύο μέρες και σας τηλεφωνούμε.',{sc:.88}]];
+$('#steps').innerHTML=ST.map(s=>`<li><canvas aria-hidden="true"></canvas><div class="rule"></div><strong>${s[0]}</strong><div class="day">${s[1]}</div><p>${s[2]}</p></li>`).join('');
+$$('#steps canvas').forEach((c,i)=>still(c,()=>({s:mine?mine.s:PRE[1][1],g:GL[mine?mine.g:0],px:innerWidth>860?84:52,pitch:.3,...ST[i][3]})));
+
+/* dates */
+const fmt=(d,o={weekday:'long',day:'numeric',month:'long'})=>d.toLocaleDateString('el-GR',o),plus=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const next=(l,n=6)=>{const out=[];for(let i=2;out.length<n&&i<70;i++){const d=plus(new Date,i);if(/^(25\/12|26\/12|1\/1|6\/1|25\/3|1\/5|15\/8|28\/10)$/.test(d.getDate()+'/'+(d.getMonth()+1)))continue;WK.filter(w=>w[0]==d.getDay()&&(l=='open'?!w[3]:w[3]==l)).forEach(w=>out.push([d,w[1]]))}return out};
+const D0=next('proti',8);$('#d0').innerHTML=D0.map(([d,h],i)=>`<option value="${i}">${cap(fmt(d))}, ${hr(h)}</option>`).join('');
+const ready=()=>{const d=D0[$('#d0').value][0],a=plus(d,21),b=plus(d,28),m={month:'long',day:'numeric'},w=(x,s)=>x.getDate()==1?'την 1η'+s.slice(1):'τις '+s;
+  $('#ready').textContent=`το παίρνετε από ${w(a,a.getMonth()==b.getMonth()?''+a.getDate():fmt(a,m))} έως ${w(b,fmt(b,m))}.`};
+$('#d0').onchange=ready;ready();
+
+/* voucher and message */
+$('#vwhat').innerHTML=Object.values(LS).map(l=>`<option>${l.n}, ${l.e} €</option>`).join('')+'<option>10 ώρες ανοιχτό εργαστήριο, 100 €</option><option>Κάτι από το ράφι, 50 €</option>';
+const vou=()=>{$('#vn').textContent=$('#vfor').value.trim()||'Μαρίνα';$('#vw').textContent=$('#vwhat').value.replace(/, \d+ €$/,'')};$('#vfor').oninput=$('#vwhat').onchange=()=>{vou();msg()};vou();
+still($('#vpic'),()=>({s:mine?mine.s:SH[5][1],g:GL[mine?mine.g:4],px:104,lift:88,noShadow:1,pitch:.4,scene:1,shelf:1}));
+$('#want').innerHTML=`<optgroup label="Μαθήματα">${Object.entries(LS).map(([k,l])=>`<option value="${k}">${l.n}, ${l.e} €</option>`).join('')}</optgroup><optgroup label="Άλλα"><option value="open">Ανοιχτό εργαστήριο</option><option value="gift">Δωροκάρτα</option>${SH.map((s,i)=>`<option value="s${i}">${s[0]}, ${s[3]} €</option>`).join('')}</optgroup>`;
+const days=()=>{const w=$('#want').value,has=LS[w]||w=='open';$('#dl').parentNode.style.display=has?'':'none';$('#dl').firstChild.data=LS[w]&&/εβδ/.test(LS[w].t)?'Έναρξη':'Ημέρα';const m=LS[w]?+LS[w].g.match(/\d+/)[0]:6,n=Math.min(m,$('#ppl').value||1);$('#ppl').innerHTML=[...Array(m).keys()].map(i=>`<option${i+1==n?' selected':''}>${i+1}`).join('');if(has)$('#day').innerHTML=next(w).map(([d,h])=>`<option value="${d.getDay()==6?'το':'την'} ${fmt(d)} στις ${hr(h)}">${cap(fmt(d))}, ${hr(h)}</option>`).join('')};
+function msg(){const w=$('#want').value,l=LS[w],n=+$('#ppl').value,day=$('#day').value,L=['Καλησπέρα σας.'];
+  if(l)L.push(`Θα ήθελα ${n>1?n+' θέσεις':'μία θέση'} στο μάθημα «${l.n}», ${/εβδ/.test(l.t)?'με έναρξη ':''}${day}.`);
+  else if(w=='open')L.push(`Θα ήθελα να κρατήσω ${n>1?n+' τροχούς':'έναν τροχό'} στο ανοιχτό εργαστήριο, ${day}.`);
+  else if(w=='gift')L.push(`Θα ήθελα μια δωροκάρτα${$('#vfor').value.trim()?' για: '+$('#vfor').value.trim():''}. ${$('#vwhat').value}.`);
+  else{const s=SH[w.slice(1)];L.push(`Θα ήθελα από το ράφι: ${s[0]}, ${GL[s[2]].n.toLowerCase()}, ${s[3]} €. Το έχετε ακόμα;`)}
+  if(mine&&(l||w=='open')){const m=mine.w;L.push(`Θέλω να φτιάξω αυτό: ${m.a} ${m.n}, ${size(m)}. Διάμετρος στο χείλος ${gr(m.rim,0)} εκ.${m.D-m.rim>1?`, στην κοιλιά ${gr(m.D,0)}`:''}, στον πάτο ${gr(m.foot,0)}. Υάλωμα: ${GL[mine.g].n.toLowerCase()}.`)}
+  const who=[$('#nm').value.trim(),$('#ph').value.trim()].filter(Boolean).join(', ');if(who)L.push(who);$('#msg').textContent=L.join('\n\n');
+  const sh=/^s\d/.test(w)?SH[w.slice(1)][1]:mine?mine.s:l?l.s:PRE[0][1];const px=Math.min(100,170/(2*mx(sh)),230/sh.H);$('#draw').innerHTML=sect(sh,px)+`<p style="width:${(px*.5/.88).toFixed(0)}px">5 εκ.</p>`;
+  $('#sug').textContent=mine?(l&&w!=mine.w.l&&!/xeri/.test(w)?`Για ${mine.w.a} ${mine.w.n} θα σας προτείναμε το «${LS[mine.w.l].n}». ${mine.w.why}`:''):'Αν φτιάξετε ένα δοχείο στον τροχό, στην αρχή της σελίδας, το σχέδιό του μπαίνει εδώ μαζί με το μάθημα που του ταιριάζει.'}
+$('#f').addEventListener('input',e=>{if(e.target.id=='want')days();msg()});
+document.addEventListener('click',e=>{const a=e.target.closest('[data-want]');if(a){$('#want').value=a.dataset.want;days();msg()}});
+$('#copy').onclick=async()=>{const t=$('#msg').textContent,n=$('#cnote');let ok=true;try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();try{ok=document.execCommand('copy')}catch{ok=false}a.remove();$('#copy').focus()}
+  if(!ok){const r=document.createRange();r.selectNodeContents($('#msg'));getSelection().removeAllRanges();getSelection().addRange(r)}
+  n.textContent=ok?'Αντιγράφηκε. Η σελίδα είναι δείγμα, οπότε εδώ σταματάει. Σε κανονική ιστοσελίδα το στέλνετε με email ή Viber.':'Δεν έγινε αντιγραφή. Το μήνυμα είναι επιλεγμένο, πατήστε Ctrl και C.'};
+function fitUI(){drawL();$('#ghost').hidden=!!mine;if(mine)$('#ghost').style.display='none';const m=$('#mt');if(mine){m.innerHTML=`<strong>Το δικό σας</strong>${GL[mine.g].n}<br>${cap(size(mine.w))}<br><a href="#kratisi" data-want="${mine.w.l}">Μάθετε να το φτιάχνετε</a>`}else m.innerHTML='<strong>Θέση για το δικό σας</strong>Πλάστε το στον τροχό και θα έρθει εδώ.<br><a href="#troxos">Στον τροχό</a>'}
+fitUI();days();msg();
+
+/* celadon crackle, drawn once */
+(window.requestIdleCallback||setTimeout)(()=>{const S=560,c=document.createElement('canvas');c.width=c.height=S;const x=c.getContext('2d'),im=x.createImageData(S,S),lay=(C,wd,al)=>{let sd=C*31;const rn=()=>(sd=(sd*16807)%2147483647)/2147483647,g=Float32Array.from({length:C*C*2},rn);
+  for(let y=0,k=0;y<S;y++)for(let X=0;X<S;X++,k+=4){const wx=X+7*Math.sin(y/S*12.566)+3*Math.sin(y/S*37.7+1),wy=y+7*Math.sin(X/S*12.566+2)+3*Math.sin(X/S*31.4),u=(wx+S)%S/S*C,v=(wy+S)%S/S*C,i=u|0,j=v|0;let a=9,b=9;for(let q=-1;q<2;q++)for(let p=-1;p<2;p++){const n=((j+q+C)%C*C+(i+p+C)%C)*2,d=Math.hypot(i+p+g[n]-u,j+q+g[n+1]-v);if(d<a){b=a;a=d}else if(d<b)b=d}
+   im.data[k]=47;im.data[k+1]=77;im.data[k+2]=68;im.data[k+3]=Math.max(im.data[k+3],al*ss(wd,0,b-a))}};lay(3,.007,62);lay(7,.012,30);lay(15,.02,13);x.putImageData(im,0,0);const u=`url(${c.toDataURL()})`;$$('.crk').forEach(e=>e.style.backgroundImage=u)});
+
+/* opening: the lump turns, then opens by itself unless a hand gets there first */
+fit();if(RM){S=copy(START);lump=0;kick()}else setTimeout(()=>{if(!touched)morph(START,2600)},1500);
+}
+</script>
+<a href="../../index.html" style="position:fixed;left:12px;bottom:12px;z-index:999;padding:11px 16px;background:#1d1715;color:#fff;font:600 15px/1.2 system-ui,sans-serif;text-decoration:none;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.35)">Δείγμα · Πίσω</a>
+</body>
+</html>

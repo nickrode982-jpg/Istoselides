@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Villa Alismari · Βίλα και στούντιο στη Νάξο · Naxos, Greece</title>
+<meta name="description" content="Μία βίλα για έξι και τρία στούντιο για δύο, στη Νάξο. A villa for six and three studios for two, on Naxos.">
+<meta property="og:title" content="Villa Alismari · Νάξος">
+<meta property="og:description" content="Μία βίλα για έξι και τρία στούντιο για δύο, στη Νάξο.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%232e221b'/></svg>">
+<!-- the visitor's own choice, else Greek only for browsers that list Greek -->
+<script>try{const l=localStorage.getItem('site-lang');if(l?l==='en':!navigator.languages.some(x=>/^el/i.test(x)))document.documentElement.lang='en'}catch(e){}</script>
+<script src="client.js"></script>
+<link rel="stylesheet" href="book.css">
+<style>
+@font-face{font-family:'EB Garamond';font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/ebg-greek-2.woff2) format('woff2');unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
+@font-face{font-family:'EB Garamond';font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/ebg-latin-3.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Ysabeau Office';font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/ysa-greek-0.woff2) format('woff2');unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
+@font-face{font-family:'Ysabeau Office';font-style:normal;font-weight:300 700;font-display:swap;src:url(fonts/ysa-latin-1.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+:root{--head:'EB Garamond',Georgia,serif;--text:'Ysabeau Office',system-ui,sans-serif;color-scheme:light;--paper:#fbfbfa;--alt:#efece7;--ink:#231d19;--soft:#645c55;--sea:#17686a;--sun:#9fd6d3;--sun2:#85c6c3;--line:#e2ddd6;--night:#2e221b;--ease:cubic-bezier(.23,1,.32,1)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 18px/1.62 var(--text);overflow-x:clip;-webkit-font-smoothing:antialiased;font-variant-numeric:lining-nums}
+::selection{background:#c5e5e3;color:var(--ink)}
+img{max-width:100%;height:auto;display:block}
+h1,h2,h3{font-family:var(--head);font-weight:400;line-height:1.02;margin:0;letter-spacing:-.012em;text-wrap:balance}
+h2{font-size:clamp(40px,4.6vw,68px)}
+p{margin:0}
+a{color:inherit;text-underline-offset:.2em}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--sea);outline-offset:3px}
+html[lang=el] .en,html[lang=en] .gr{display:none}
+.w{max-width:1280px;margin:0 auto;padding-inline:max(5vw,20px)}
+.band{padding-block:clamp(88px,11vw,160px)}
+.lead{color:var(--soft);max-width:44ch;margin-top:20px}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+
+nav{position:fixed;left:0;right:0;top:0;z-index:30;transition:background-color .3s var(--ease)}
+nav.solid{background:var(--paper);box-shadow:0 1px 0 var(--line)}
+nav .w{max-width:none;display:flex;align-items:center;gap:6px;min-height:76px}
+.logo{text-decoration:none;margin-right:auto;font:400 27px/1 var(--head);white-space:nowrap}
+/* the name stands large under the bar, so the bar shows it only after scrolling */
+nav:not(.solid) .logo{visibility:hidden}
+nav .l{text-decoration:none;padding:10px 14px;font-size:17px}
+@media(hover:hover) and (pointer:fine){nav .l:hover{text-decoration:underline}}
+#lang{min-width:48px;min-height:44px;border:0;background:none;cursor:pointer;font-size:15px;font-weight:600}
+nav .btn{min-height:44px;padding:0 22px;margin-left:8px}
+@media(hover:hover) and (pointer:fine){nav .btn:hover{background:var(--ink);color:var(--paper)}}
+@media(max-width:860px){nav .l{display:none}}
+@media(max-width:480px){.logo{font-size:23px}nav .btn{padding:0 16px}nav .w{min-height:68px}}
+
+/* the name stands in the photo's own sky: the page takes the colours of the photo's top edge, left to right, and the photo fades into them */
+.hero{position:relative;padding-top:76px;background:linear-gradient(90deg,#f5f9fa,#d5eaf2 47%,#a4d2e1 97%)}
+.hero h1{position:relative;z-index:1;text-align:center;font-size:min(13vw,230px);line-height:1;letter-spacing:-.03em;white-space:nowrap}
+.hero>img{width:100%;margin-top:-10vw;-webkit-mask:linear-gradient(transparent,#000 14%);mask:linear-gradient(transparent,#000 14%)}
+.hero p{position:absolute;z-index:1;left:max(5vw,20px);top:calc(76px + 18vw);width:14vw;font-size:clamp(15px,1.45vw,25px);line-height:1.4}
+@media(max-width:860px){.hero{padding-top:84px}.hero h1{font-size:15.4vw}.hero p{position:relative;left:auto;top:auto;width:auto;margin:10px auto 0;max-width:26ch;font-size:19px;text-align:center;text-wrap:balance}
+.hero>img{height:min(66svh,130vw);object-fit:cover;object-position:52% 50%;margin-top:-34px}.hero{background:linear-gradient(90deg,#d9ecf3,#c0e0eb)}}
+
+.qb{display:grid;grid-template-columns:2fr 1fr 1fr 1.2fr;background:#fff;border-bottom:1px solid var(--line)}
+.qb label,.qb .qd{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:92px;padding:10px 24px;border:0;border-right:1px solid var(--line);font-size:14px;color:var(--soft);cursor:pointer}
+.qb .qd{background:none;text-align:left;padding-left:max(5vw,20px);transition:background-color .2s var(--ease)}
+.qb select,.qd b{border:0;background:none;padding:0;min-height:32px;font-size:18px;font-weight:500;color:var(--ink);width:100%;cursor:pointer}
+.qd b{display:flex;align-items:center}
+.qb :focus-visible{outline-offset:-4px}
+.qb select:focus{outline:none}
+.qb label:focus-within,.qb .qd:hover{background:#f4f1ed}
+.qb .btn{border-radius:0;height:100%;font-size:18px}
+@media(max-width:860px){.qb{grid-template-columns:repeat(2,minmax(0,1fr))}.qb .qd,.qb .btn{grid-column:1/-1}.qb label,.qb .qd{min-height:72px;padding-inline:20px;border-bottom:1px solid var(--line)}.qb .qd,.qb label:last-of-type{border-right:0}.qb .btn{min-height:60px}}
+
+.state{font:400 clamp(30px,3.7vw,54px)/1.2 var(--head);letter-spacing:-.01em;max-width:30ch;text-wrap:balance}
+#rooms{padding-top:0}
+.room h2{font-size:clamp(56px,8vw,124px);line-height:.95;letter-spacing:-.025em}
+.room figure{margin:0}
+.room p{color:var(--soft);max-width:40ch}
+.room .fit{font-size:16px}
+.price{display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.price>span{color:var(--soft)}
+.price b{font:400 clamp(44px,4vw,60px)/1 var(--head);color:var(--ink);margin:0 4px}
+.price .btn{margin-top:16px;min-width:180px}
+/* the villa: its words beside one large photo */
+.villa{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);gap:clamp(32px,5vw,80px);align-items:end}
+.villa img{width:100%}
+.villa .txt{grid-template-columns:minmax(0,1fr)}
+.txt{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px 40px;align-items:start}
+/* the studio: one photo from edge to edge */
+.studio{margin-top:clamp(88px,11vw,160px)}
+.studio img{width:100%;height:min(56vw,88svh);object-fit:cover;object-position:50% 62%}
+.studio .txt{grid-template-columns:minmax(0,5fr) minmax(0,4fr) auto;margin-top:clamp(28px,3.6vw,52px)}
+@media(max-width:900px){.villa{grid-template-columns:minmax(0,1fr)}.villa figure{order:-1;margin-inline:calc(-1*max(5vw,20px))}.txt,.studio .txt{grid-template-columns:minmax(0,1fr);gap:18px}.studio img{height:auto;aspect-ratio:4/3}.price .btn{width:100%}.price{align-items:stretch}}
+
+.contact{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:48px}
+.contact div{border-top:1px solid rgba(255,255,255,.35);padding-top:16px;color:#e4f1f0}
+.contact b{display:block;font:400 26px var(--head);margin-bottom:8px;color:#fff}
+.contact a{font-weight:600;color:var(--sun)}
+@media(max-width:760px){.contact{grid-template-columns:minmax(0,1fr)}}
+
+footer{background:var(--night);color:#cfc3b8;padding:64px 0 28px}
+footer .wm{font:400 34px var(--head);color:#f6f2ee}
+#privacy{margin-top:32px;font-size:16px;max-width:70ch}
+#privacy summary{cursor:pointer;color:#f6f2ee;padding:10px 0}
+#privacy p{margin-top:12px}
+#privacy a{color:#f6f2ee}
+footer .row{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px 24px;font-size:14px;border-top:1px solid rgba(255,255,255,.14);padding-top:20px;margin-top:36px}
+.strip{margin-top:clamp(56px,7vw,110px)}
+/* one plain line of distances, nearest first */
+.dist{list-style:none;margin:56px 0 0;padding:0;display:flex}
+.dist li{flex:1;border-top:1px solid var(--sun);padding:22px 16px 0 0;position:relative;color:#e4f1f0;line-height:1.3}
+.dist li::before{content:"";position:absolute;left:0;top:-5px;width:9px;height:9px;border-radius:50%;background:var(--sun)}
+.dist b{display:block;font:400 30px/1.15 var(--head);color:#fff}
+@media(max-width:760px){.dist{flex-direction:column}.dist li{border:0;border-left:1px solid var(--sun);padding:0 0 26px 22px}.dist li:last-child{padding-bottom:0}.dist li::before{left:-5px;top:12px}}
+#book{background:var(--alt)}
+#contact{background:var(--night);color:#fff}
+</style>
+<meta name="robots" content="noindex">
+</head>
+<body>
+<nav id="nav" aria-label="Μενού" data-aria-en="Menu"><div class="w">
+<a class="logo" href="#top" data-c="name"></a>
+<a class="l" href="#rooms"><span class="gr">Βίλα και στούντιο</span><span class="en">Villa and studios</span></a>
+<a class="l" href="#contact"><span class="gr">Επικοινωνία</span><span class="en">Contact</span></a>
+<button id="lang" type="button">EN</button>
+<a class="btn" href="#book"><span class="gr">Κράτηση</span><span class="en">Book</span></a>
+</div></nav>
+
+<header class="hero" id="top">
+<h1 data-c="name"></h1>
+<p><span class="gr">Μία βίλα για έξι και τρία στούντιο για δύο, στη Νάξο</span><span class="en">A villa for six and three studios for two, on Naxos</span></p>
+<img src="img/hero.jpg" alt="Λευκή διώροφη βίλα με στεγασμένη βεράντα και πισίνα μπροστά" data-alt-en="White two-storey villa with a covered terrace and a pool in front" width="1600" height="1067" fetchpriority="high">
+</header>
+<form class="qb" id="qb" aria-label="Γρήγορη αναζήτηση τιμής" data-aria-en="Quick price search">
+<button class="qd" id="q-dates" type="button"><span class="gr">Ημερομηνίες</span><span class="en">Dates</span><b id="q-dv"></b></button>
+<label><span class="gr">Ενήλικες</span><span class="en">Adults</span><select id="q-ad"></select></label>
+<label><span class="gr">Παιδιά</span><span class="en">Children</span><select id="q-ch"></select></label>
+<button class="btn fill" type="submit"><span class="gr">Δείτε τιμή</span><span class="en">See price</span></button>
+</form>
+<p class="notice" id="notice" hidden></p>
+
+<section class="band"><div class="w">
+<p class="state"><span class="gr">Κλείνετε απευθείας με την ιδιοκτήτρια. Βλέπετε την τιμή κάθε μέρας, στέλνετε αίτημα και σας απαντά για να επιβεβαιώσει.</span><span class="en">You book directly with the owner. See the price of each day, send your request, and she replies to confirm it.</span></p>
+</div></section>
+
+<section class="band" id="rooms">
+<article class="room villa w">
+<div class="txt">
+<h2><span class="gr">Βίλα</span><span class="en">Villa</span></h2>
+<div><p><span class="gr">Για έως 6 άτομα. Τρία υπνοδωμάτια, κουζίνα, αυλή με πισίνα.</span><span class="en">For up to 6 guests. Three bedrooms, a kitchen and a yard with a pool.</span></p></div>
+<div class="price"><span><span class="gr">από</span><span class="en">from</span><b data-from="villa"></b></span><span class="fit" data-fit="villa"></span><button class="btn fill" type="button" data-book="villa"><span class="gr">Επιλογή</span><span class="en">Choose</span></button></div>
+</div>
+<figure><img src="img/bath.jpg" alt="Μπάνιο με λευκή μπανιέρα, φυτό και πέτρινο τοίχο" data-alt-en="Bathroom with a white freestanding tub, a palm and a rough stone wall" width="1400" height="933" loading="lazy"></figure>
+</article>
+<article class="room studio">
+<figure><img src="img/studio.jpg" alt="Ενιαίος χώρος με χαμηλό ξύλινο κρεβάτι, καναπέ και μεγάλα παράθυρα" data-alt-en="Open room with a low wooden bed, a sofa and large windows" width="1600" height="1067" loading="lazy"></figure>
+<div class="txt w">
+<h2><span class="gr">Στούντιο</span><span class="en">Studio</span></h2>
+<div><p><span class="gr">Τρία ίδια, το καθένα για 2 άτομα. Διπλό κρεβάτι, μικρή κουζίνα, κλιματισμός.</span><span class="en">Three alike, each for 2 guests. A double bed, a kitchenette, air conditioning.</span></p></div>
+<div class="price"><span><span class="gr">από</span><span class="en">from</span><b data-from="studio"></b></span><span class="fit" data-fit="studio"></span><button class="btn fill" type="button" data-book="studio"><span class="gr">Επιλογή</span><span class="en">Choose</span></button></div>
+</div>
+</article>
+</section>
+
+<section class="band" id="book"><div class="w">
+<h2><span class="gr">Τιμή και κράτηση</span><span class="en">Rates and booking</span></h2>
+<p class="lead"><span class="gr">Διαλέξτε τη βίλα ή ένα στούντιο και ημερομηνίες για να δείτε την τιμή.</span><span class="en">Choose the villa or a studio and your dates to see the price.</span></p>
+<div class="bk">
+<form id="f" name="booking" method="POST" novalidate>
+<input type="hidden" name="form-name" value="booking"><input type="hidden" name="subject" id="h-subj" data-remove-prefix><input type="hidden" name="Κατάλυμα" id="h-room"><input type="hidden" name="Άφιξη" id="h-in"><input type="hidden" name="Αναχώρηση" id="h-out"><input type="hidden" name="Βράδια" id="h-n"><input type="hidden" name="Άτομα" id="h-ppl"><input type="hidden" name="Τιμή" id="h-est"><input type="hidden" name="Γλώσσα" id="h-lang">
+<p hidden><label>Αφήστε το κενό<input name="bot-field" tabindex="-1" autocomplete="off"></label></p>
+<span class="flab"><span class="gr">Κατάλυμα</span><span class="en">Accommodation</span></span>
+<div class="rsel" id="rsel" role="group" aria-label="Κατάλυμα" data-aria-en="Accommodation"></div>
+<div class="f">
+<label><span class="gr">Ενήλικες</span><span class="en">Adults</span><select id="b-ad"></select></label>
+<label><span class="gr">Παιδιά</span><span class="en">Children</span><select id="b-ch"></select></label>
+</div>
+<input type="hidden" id="b-in"><input type="hidden" id="b-out">
+<div class="bcal" id="bcal" role="group" aria-label="Ημερομηνίες" data-aria-en="Dates">
+<span class="flab"><span class="gr">Ημερομηνίες</span><span class="en">Dates</span></span>
+<div class="dsel" aria-live="polite"><div id="d-in"><span class="gr">Άφιξη</span><span class="en">Arrival</span><b></b></div><div id="d-out"><span class="gr">Αναχώρηση</span><span class="en">Departure</span><b></b></div></div>
+<div class="cw"><button class="cnav" id="c-prev" type="button" aria-label="Προηγούμενος μήνας" data-aria-en="Previous month"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5"/></svg></button><button class="cnav" id="c-next" type="button" aria-label="Επόμενος μήνας" data-aria-en="Next month"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M7.5 4.5 13 10l-5.5 5.5"/></svg></button><div class="months" id="bcal-m"></div></div>
+<div class="clg"><span><i class="ok">185</i><span class="gr">Διαθέσιμη· τιμή ανά βράδυ σε €</span><span class="en">Available · price per night in €</span></span><span><i class="no">9</i><span class="gr">Μη διαθέσιμη</span><span class="en">Not available</span></span></div>
+<p class="cnote" id="c-note"></p>
+</div>
+<div class="f">
+<label><span class="gr">Ονοματεπώνυμο</span><span class="en">Full name</span><input id="b-name" name="Όνομα" autocomplete="name"></label>
+<label>Email<input id="b-mail" name="email" type="email" autocomplete="email"></label>
+<label class="full"><span class="gr">Κάτι που πρέπει να ξέρουμε;</span><span class="en">Anything we should know?</span><textarea id="b-note" name="Μήνυμα"></textarea></label>
+</div>
+<input type="hidden" name="Επιβεβαίωση" id="h-ok">
+</form>
+<div class="sum" aria-live="polite">
+<h3 id="s-h">–</h3>
+<div class="tot" id="s-tot">–</div>
+<ul id="s-list"></ul>
+<button class="btn send" id="send" type="button"><span class="gr">Στείλτε αίτημα</span><span class="en">Send request</span></button>
+<div class="msg" id="msg" role="status"></div>
+</div>
+</div>
+<p class="note"><span id="seasons"></span> <span class="gr">Ορισμένες ημερομηνίες έχουν δική τους τιμή. Οι τιμές είναι ανά βράδυ για όλη τη βίλα ή όλο το στούντιο· την τελική τιμή την επιβεβαιώνει η ιδιοκτήτρια. Τα στοιχεία σας χρησιμοποιούνται μόνο για να απαντήσουμε στο αίτημά σας. <a href="#privacy">Προσωπικά δεδομένα</a></span><span class="en">Some dates have their own rate. Rates are per night for the whole villa or studio; the owner confirms the final price. Your details are used only to reply to your request. <a href="#privacy">Privacy</a></span></p>
+</div></section>
+
+<section class="band" id="contact"><div class="w">
+<h2><span class="gr">Πώς θα μας βρείτε</span><span class="en">How to find us</span></h2>
+<div class="contact">
+<div><b><span class="gr">Διεύθυνση</span><span class="en">Address</span></b><span data-address></span><br><a href="https://www.google.com/maps/search/?api=1&amp;query=Naxos+Greece" target="_blank" rel="noopener"><span class="gr">Η Νάξος στον χάρτη</span><span class="en">Naxos on the map</span></a></div>
+<div><b><span class="gr">Τηλέφωνο</span><span class="en">Phone</span></b><a data-tel></a></div>
+<div><b><span class="gr">Άφιξη και αναχώρηση</span><span class="en">Check-in and check-out</span></b><span data-hours></span></div>
+</div>
+<ol class="dist">
+<li><b><span class="gr">5΄</span><span class="en">5 min</span></b><span class="gr">Παραλία</span><span class="en">Beach</span></li>
+<li><b><span class="gr">15΄</span><span class="en">15 min</span></b><span class="gr">Χώρα</span><span class="en">Naxos Town</span></li>
+<li><b><span class="gr">20΄</span><span class="en">20 min</span></b><span class="gr">Λιμάνι και αεροδρόμιο</span><span class="en">Port and airport</span></li>
+</ol>
+</div></section>
+
+<footer><div class="w">
+<div class="wm" data-c="name"></div>
+<p><span class="gr">Δείγμα ιστοσελίδας. Οι κρατήσεις δεν λειτουργούν ακόμα.</span><span class="en">Sample website. Bookings do not work yet.</span></p>
+<details id="privacy">
+<summary><span class="gr">Προσωπικά δεδομένα</span><span class="en">Privacy</span></summary>
+<div class="gr"><p>Όταν στέλνετε αίτημα ή επιβεβαιώνετε κράτηση, παίρνουμε το όνομα, το email, τις ημερομηνίες, τα άτομα και ό,τι γράψετε στο μήνυμα. Τα χρησιμοποιούμε μόνο για να απαντήσουμε και να οργανώσουμε τη διαμονή σας.</p><p>Τα στοιχεία αποθηκεύονται στην εταιρεία που φιλοξενεί το site, μαζί με τεχνικά στοιχεία όπως η διεύθυνση IP, και έρχονται στο email μας. Δεν τα πουλάμε και δεν χρησιμοποιούμε cookies διαφήμισης ή παρακολούθησης. Ο browser σας θυμάται μόνο τη γλώσσα που διαλέξατε.</p><p>Στη λίστα κρατήσεών μας το όνομα, οι ημερομηνίες και το ποσό μένουν έως το τέλος της επόμενης χρονιάς, για τα λογιστικά μας.</p><p>Αν πληρώσετε με κάρτα ή IRIS από το site, η πληρωμή γίνεται στη σελίδα της Viva.com, που παίρνει το όνομα και το email σας και τα στοιχεία της πληρωμής. Εμείς δεν βλέπουμε τον αριθμό της κάρτας ούτε τους κωδικούς της τράπεζάς σας.</p><p>Μπορείτε να ζητήσετε να δείτε, να διορθώσετε ή να διαγράψετε τα στοιχεία σας στο <a data-tel></a>. Έχετε επίσης δικαίωμα καταγγελίας στην Αρχή Προστασίας Δεδομένων Προσωπικού Χαρακτήρα.</p></div>
+<div class="en"><p>When you send a request or confirm a booking, we receive your name, email, dates, number of guests and anything you write in the message. We use them only to reply and to arrange your stay.</p><p>They are stored by the company that hosts this site, with technical details such as your IP address, and they reach us by email. We do not sell them and we use no advertising or tracking cookies. Your browser only remembers the language you chose.</p><p>In our list of bookings your name, dates and the amount stay until the end of the following year, for our accounts.</p><p>If you pay by card or IRIS from this site, the payment is made on Viva.com’s page, which receives your name, your email and the payment details. We never see your card number or your bank login.</p><p>To see, correct or delete your details, call us on <a data-tel></a>. You may also complain to the Hellenic Data Protection Authority.</p></div>
+</details>
+<div class="row">
+<span><span class="gr">Νάξος · Φανταστικό κατάλυμα · Φωτογραφίες: Unsplash</span><span class="en">Naxos · Fictional property · Photos: Unsplash</span></span>
+<span>© <span data-c="name"></span></span>
+</div>
+</div></footer>
+<script src="book.js"></script>
+<a href="../../index.html" style="position:fixed;left:12px;bottom:12px;z-index:999;padding:11px 16px;background:#1d1715;color:#fff;font:600 15px/1.2 system-ui,sans-serif;text-decoration:none;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.35)">Δείγμα · Πίσω</a>
+</body>
+</html>
