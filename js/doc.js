@@ -34,7 +34,7 @@ const clean = d => {
   d = obj(d);
   if (!Object.hasOwn(KINDS, d.t)) return null;
   const langs = LANGS.filter(l => list(d.langs, 4).includes(l));
-  return { t: d.t, n: str(d.n, 60).trim(), look: LOOKS.includes(d.look) ? d.look : LOOKS[0], langs: langs.length ? langs : ['el'], p: tel(d.p), wa: tel(d.wa), m: /^[^\s@<>,;:"\\?&]+@[^\s@<>,;:"\\?&]+\.[^\s@<>,;:"\\?&]+$/.test(d.m) ? str(d.m, 120) : '', a: str(d.a, 160), ...KINDS[d.t](d) };
+  return { t: d.t, n: str(d.n, 60).trim(), look: LOOKS.includes(d.look) ? d.look : LOOKS[0], langs: langs.length ? langs : ['el'], p: tel(d.p), wa: tel(d.wa), m: /^[^\s@<>,;:"\\?&]+@[^\s@<>,;:"\\?&]+\.[^\s@<>,;:"\\?&]+$/.test(str(d.m, 120)) ? str(d.m, 120) : '', a: str(d.a, 160), ...KINDS[d.t](d) };
 };
 
 // a whole document inside a link: small, needs no server, and what follows the # never leaves the reader's phone

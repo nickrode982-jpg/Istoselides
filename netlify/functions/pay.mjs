@@ -2,7 +2,7 @@
 // Without it the site offers the other ways to pay and the owner notes the payment in the office.
 // GET: {card: '' | 'test' | 'live', mail}, also how a page finds out whether it runs with these functions at all.
 // POST {slug} with the page's key: {url} of Stripe's page. POST {cs}, for the page the customer returns to: {paid, until}.
-import { PRODUCTS, isSlug, json, open, read, update } from '../lib.mjs';
+import { DAY, PRODUCTS, TRIAL, isSlug, json, open, read, today, update } from '../lib.mjs';
 import { extend, key } from './page.mjs';
 import { mailOn, tell } from '../mail.mjs';
 
@@ -25,7 +25,8 @@ export const settle = async (store, slug, rec) => {
     if (!r) return null;
     const { cs, ...rest } = r; fresh = cs === rec.cs && s.payment_status === 'paid';
     if (cs !== rec.cs) return r;
-    return fresh ? { ...extend(rest), pays: [...(r.pays || []), { at: new Date().toISOString(), sum: s.amount_total / 100, ...(s.livemode ? {} : { test: true }) }] } : rest;
+    // money of a test key is not money: it keeps the page only as long as a trial does
+    return fresh ? { ...(s.livemode ? extend(rest) : { ...rest, paid: true, until: [rest.until, today(Date.now() + TRIAL * DAY)].sort().at(-1) }), pays: [...(r.pays || []), { at: new Date().toISOString(), sum: s.amount_total / 100, ...(s.livemode ? {} : { test: true }) }] } : rest;
   });
   if (fresh) await tell(`${s.livemode ? 'Πληρωμή' : 'ΔΟΚΙΜΗ πληρωμής'}: ${s.amount_total / 100} €, ${next.doc.n}`, `${next.doc.n}\n${PRODUCTS[next.doc.t].name}\nΙσχύει έως ${next.until}\nEmail πελάτη: ${s.customer_details?.email ?? '–'}\nΘυμηθείτε το παραστατικό.`);
   return next;

@@ -2,6 +2,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import page, { parseIcal, synced, extend } from '../netlify/functions/page.mjs';
+import fresh from '../netlify/functions/new.mjs';
+import clean from '../netlify/functions/clean.mjs';
 import pay from '../netlify/functions/pay.mjs';
 import office from '../netlify/functions/office.mjs';
 import lead from '../netlify/functions/lead.mjs';
@@ -29,7 +31,7 @@ const menu = { t: 'menu', n: 'Ταβέρνα Το Κύμα', langs: ['el', 'en']
 const cal = { t: 'cal', n: 'Βίλα Μελτέμι', rooms: [{ n: { el: 'Βίλα' }, max: 4, p: [100, 150, 200], closed: [today(Date.now() + DAY)], ical: 'https://admin.booking.com/hotel/x.ics?t=secret' }] };
 
 test('a page is made, read, changed with its key only, and deleted', async () => {
-  const s = memory(), a = await ask(page, s, 'POST', { doc: menu });
+  const s = memory(), a = await ask(fresh, s, 'POST', { doc: menu });
   assert.equal(a.status, 201); assert.equal(a.slug, 'taverna-to-kyma'); assert.equal(a.until, today(Date.now() + 14 * DAY));
   const g = await ask(page, s, 'GET', null, null, '?s=' + a.slug);
   assert.equal(g.doc.g[0].i[0].p, 4.5); assert.equal(g.mark, true); assert.equal(g.until, undefined);
@@ -37,7 +39,7 @@ test('a page is made, read, changed with its key only, and deleted', async () =>
   assert.equal((await ask(page, s, 'PUT', { slug: a.slug, doc: { ...cal } }, a.key)).status, 400, 'a menu cannot turn into a calendar');
   assert.equal((await ask(page, s, 'PUT', { slug: a.slug, doc: { ...menu, n: 'Άλλο' } }, a.key)).status, 200);
   assert.equal((await ask(page, s, 'GET', null, null, '?s=' + a.slug)).doc.n, 'Άλλο');
-  const b = await ask(page, s, 'POST', { doc: menu }); assert.match(b.slug, /^taverna-to-kyma-[a-z0-9]{4}$/);
+  const b = await ask(fresh, s, 'POST', { doc: menu }); assert.match(b.slug, /^taverna-to-kyma-[a-z0-9]{4}$/);
   assert.equal((await ask(page, s, 'DELETE', { slug: a.slug })).status, 401);
   assert.equal((await ask(page, s, 'DELETE', { slug: a.slug }, a.key)).status, 200);
   assert.equal((await ask(page, s, 'GET', null, null, '?s=' + a.slug)).status, 404);
@@ -47,21 +49,21 @@ test('nonsense is refused', async () => {
   const s = memory();
   for (const b of [{}, { doc: 1 }, { doc: { t: 'constructor', n: 'x' } }, { doc: { t: 'menu', n: '' } }, { slug: '../leads', code: 'x' }]) assert.equal((await ask(page, s, 'POST', b)).status, 400, JSON.stringify(b));
   assert.equal((await ask(page, s, 'GET', null, null, '?s=../leads')).status, 404);
-  assert.equal((await ask(page, s, 'POST', { doc: { ...menu, x: 'a'.repeat(90_000) } })).status, 400);
+  assert.equal((await ask(fresh, s, 'POST', { doc: { ...menu, x: 'a'.repeat(90_000) } })).status, 400);
 });
 test('a guide has an address nobody can guess', async () => {
-  const a = await ask(page, memory(), 'POST', { doc: { t: 'guide', n: 'Σπίτι', wifi: { s: 'a', p: 'b' } } });
+  const a = await ask(fresh, memory(), 'POST', { doc: { t: 'guide', n: 'Σπίτι', wifi: { s: 'a', p: 'b' } } });
   assert.match(a.slug, /^spiti-[a-z0-9]{8}$/);
 });
 test('a trial ends, a payment brings the page back and paying early loses nothing', async () => {
-  const s = memory(), a = await ask(page, s, 'POST', { doc: menu }), name = 'page/' + a.slug, rec = await s.get(name);
+  const s = memory(), a = await ask(fresh, s, 'POST', { doc: menu }), name = 'page/' + a.slug, rec = await s.get(name);
   await s.setJSON(name, { ...rec, until: today(Date.now() - DAY) });
   const g = await ask(page, s, 'GET', null, null, '?s=' + a.slug); assert.equal(g.status, 410); assert.equal(g.doc, undefined);
   const one = extend(await s.get(name)); assert.equal(one.until.slice(0, 4), String(new Date().getUTCFullYear() + 1));
   assert.equal(extend(one).until.slice(0, 4), String(new Date().getUTCFullYear() + 2));
 });
 test('a calendar shows closed nights and never the calendar link', async () => {
-  const s = memory(), a = await ask(page, s, 'POST', { doc: cal }), rec = await s.get('page/' + a.slug), d = k => today(Date.now() + k * DAY).replaceAll('-', '');
+  const s = memory(), a = await ask(fresh, s, 'POST', { doc: cal }), rec = await s.get('page/' + a.slug), d = k => today(Date.now() + k * DAY).replaceAll('-', '');
   const ics = `BEGIN:VCALENDAR\r\nBEGIN:VEVENT\r\nDTSTART;VALUE=DATE:${d(5)}\r\nDTEND;VALUE=DATE:${d(7)}\r\nEND:VEVENT\r\nBEGIN:VEVENT\r\nDTSTART:${d(9)}\r\nDTEND:${d(10)}\r\nSTATUS:CANCELLED\r\nEND:VEVENT\r\nEND:VCALENDAR`;
   assert.deepEqual(parseIcal(ics), [today(Date.now() + 5 * DAY), today(Date.now() + 6 * DAY)]);
   await synced(s, a.slug, rec, async () => new Response(ics));
@@ -77,7 +79,7 @@ test('partner codes work once and only for their product', async () => {
   assert.equal((await ask(office, s, 'GET')).status, 401);
   assert.equal((await ask(office, s, 'GET', null, '9999999999999.x')).status, 401);
   const { codes } = await ask(office, s, 'PATCH', { codes: { t: 'menu', n: 2, by: 'Φωτογραφείο' } }, token); assert.equal(codes.length, 2);
-  const a = await ask(page, s, 'POST', { doc: menu }), g = await ask(page, s, 'POST', { doc: { t: 'guide', n: 'Σπίτι' } });
+  const a = await ask(fresh, s, 'POST', { doc: menu }), g = await ask(fresh, s, 'POST', { doc: { t: 'guide', n: 'Σπίτι' } });
   assert.equal((await ask(page, s, 'POST', { slug: g.slug, code: codes[0] }, g.key)).status, 400);
   assert.equal((await ask(page, s, 'POST', { slug: a.slug, code: codes[0].toUpperCase() }, a.key)).by, 'Φωτογραφείο');
   assert.equal((await ask(page, s, 'POST', { slug: a.slug, code: codes[0] }, a.key)).status, 400);
@@ -89,10 +91,10 @@ test('partner codes work once and only for their product', async () => {
   assert.equal((await ask(office, s, 'PATCH', { paid: g.slug, sum: 39 }, token)).until.slice(0, 4), String(new Date().getUTCFullYear() + 5));
 });
 test('one card payment counts once', async t => {
-  const s = memory(), a = await ask(page, s, 'POST', { doc: menu });
+  const s = memory(), a = await ask(fresh, s, 'POST', { doc: menu });
   delete process.env.STRIPE_KEY; assert.equal((await ask(pay, s, 'POST', { slug: a.slug }, a.key)).status, 503);
-  process.env.STRIPE_KEY = 'sk_test_x'; let status = 'open', paid = 'unpaid', sent;
-  t.mock.method(globalThis, 'fetch', async (u, o) => { if (o.method === 'POST') sent = o.body; return Response.json({ id: 'cs_test_1', url: 'https://checkout.stripe.com/x', status, payment_status: paid, amount_total: 5900, livemode: false }); });
+  process.env.STRIPE_KEY = 'sk_test_x'; let status = 'open', paid = 'unpaid', live = true, sent;
+  t.mock.method(globalThis, 'fetch', async (u, o) => { if (o.method === 'POST') sent = o.body; return Response.json({ id: 'cs_test_1', url: 'https://checkout.stripe.com/x', status, payment_status: paid, amount_total: 5900, livemode: live }); });
   assert.equal((await ask(pay, s, 'POST', { slug: a.slug }, 'wrong')).status, 401);
   assert.match((await ask(pay, s, 'POST', { slug: a.slug }, a.key)).url, /stripe/); assert.equal(sent.get('line_items[0][price_data][unit_amount]'), '5900');
   assert.equal((await ask(pay, s, 'POST', { slug: a.slug, done: true }, a.key)).paid, false);
@@ -100,17 +102,35 @@ test('one card payment counts once', async t => {
   const [x, y] = await Promise.all([1, 2].map(() => ask(pay, s, 'POST', { slug: a.slug, done: true }, a.key))); assert.ok(x.paid && y.paid);
   const rec = await s.get('page/' + a.slug); assert.equal(rec.pays.length, 1); assert.equal(rec.until.slice(0, 4), String(new Date().getUTCFullYear() + 1)); assert.equal(rec.cs, undefined);
   // paid, but the tab was closed before coming back: the next visitor's request notices it, even after the trial has ended
-  const b = await ask(page, s, 'POST', { doc: menu }); status = 'open'; paid = 'unpaid'; await ask(pay, s, 'POST', { slug: b.slug }, b.key);
+  const b = await ask(fresh, s, 'POST', { doc: menu }); status = 'open'; paid = 'unpaid'; await ask(pay, s, 'POST', { slug: b.slug }, b.key);
   await s.setJSON('page/' + b.slug, { ...(await s.get('page/' + b.slug)), until: today(Date.now() - DAY) }); status = 'complete'; paid = 'paid';
   const seen = await ask(page, s, 'GET', null, null, '?s=' + b.slug); assert.equal(seen.status, 200); assert.equal(seen.mark, false);
+  // a test key gives no more than another trial
+  const c = await ask(fresh, s, 'POST', { doc: menu }); status = 'open'; paid = 'unpaid'; live = false; await ask(pay, s, 'POST', { slug: c.slug }, c.key); status = 'complete'; paid = 'paid';
+  assert.equal((await ask(pay, s, 'POST', { slug: c.slug, done: true }, c.key)).until, today(Date.now() + 14 * DAY));
   delete process.env.STRIPE_KEY;
+});
+test('a robot cannot fill the store, push out messages or slow the site down', async () => {
+  const s = memory(); await s.setJSON('made', { d: today(), n: 300 });
+  assert.equal((await ask(fresh, s, 'POST', { doc: menu })).status, 429); assert.equal((await ask(page, s, 'POST', { doc: menu })).status, 400);
+  const l = done => ({ id: 'x', at: new Date().toISOString(), name: 'Α', to: 'a@b.gr', done }); await s.setJSON('leads', Array.from({ length: 300 }, () => l(false)));
+  assert.equal((await ask(lead, s, 'POST', { name: 'Ρομπότ', to: 'r@b.gr' })).status, 503); assert.equal((await s.get('leads')).length, 300);
+  await s.setJSON('leads', [l(false), l(true), ...Array.from({ length: 298 }, () => l(false))]); assert.equal((await ask(lead, s, 'POST', { name: 'Άννα', to: 'r@b.gr' })).status, 200);
+  const left = await s.get('leads'); assert.equal(left.length, 300); assert.ok(left.every(x => !x.done) && left.at(-1).name === 'Άννα');
+  const t = Date.now(); globalThis.DOC.clean({ ...menu, m: 'a@' + '.'.repeat(79000) + ' ' }); assert.ok(Date.now() - t < 200);
+});
+test('the night job keeps what /oroi/ promises', async () => {
+  const s = memory(), rec = (days, o) => ({ doc: menu, until: today(Date.now() - days * DAY), ...o });
+  await Promise.all([['old-trial', rec(91)], ['new-trial', rec(80)], ['paid', rec(200, { paid: true })], ['old-paid', rec(366, { paid: true })]].map(([k, v]) => s.setJSON('page/' + k, v)));
+  await s.setJSON('leads', [{ id: 'a', at: '2020-01-01T00:00:00Z' }, { id: 'b', at: new Date().toISOString() }]); await clean(null, {}, s);
+  assert.deepEqual([...s.m.keys()].filter(k => k.startsWith('page/')).sort(), ['page/new-trial', 'page/paid']); assert.deepEqual((await s.get('leads')).map(x => x.id), ['b']);
 });
 test('messages and counts', async () => {
   const s = memory();
   assert.equal((await ask(lead, s, 'POST', { name: 'Άννα', to: '6900000000', text: 'Γεια' })).status, 200);
   assert.equal((await ask(lead, s, 'POST', { name: 'Άννα', to: '12' })).status, 400);
   await ask(lead, s, 'POST', { name: 'Robot', to: 'a@b.gr', site: 'x' }); assert.equal((await s.get('leads')).length, 1);
-  const a = await ask(page, s, 'POST', { doc: menu });
+  const a = await ask(fresh, s, 'POST', { doc: menu });
   await Promise.all([ask(hit, s, 'POST', { e: 'home' }), ask(hit, s, 'POST', { e: 'home' }), ask(hit, s, 'POST', { v: a.slug }), ask(hit, s, 'POST', { v: 'no-such-page' }), ask(hit, s, 'POST', { e: '__proto__' })]);
   assert.equal((await s.get('hits/' + today().slice(0, 7))).home[today()], 2); assert.equal((await s.get('views/' + a.slug))[today()], 1); assert.equal(await s.get('views/no-such-page'), null);
 });

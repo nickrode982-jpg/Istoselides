@@ -1,13 +1,12 @@
 // The pages customers make: QR menu, guest guide, booking calendar. No accounts: whoever makes a page gets a key, and the key opens it again for changes.
 // GET ?s=slug, public: {doc, live, mark}. A calendar comes with its nights closed (the owner's own and those from Booking.com or Airbnb) and never with the calendar links themselves.
-// GET ?s=slug with "Authorization: Bearer <key>": also {until, paid, views}, and the whole document.
-// POST {doc}: {slug, key, until}; the page works at once and is free for TRIAL days. PUT {slug, doc}, DELETE {slug} and POST {slug, code} (a partner's code) need the key.
+// GET ?s=slug&k with "Authorization: Bearer <key>", another address than the public one so that no cache mixes them up: also {until, paid, views}, and the whole document.
+// New pages are made in new.mjs. PUT {slug, doc}, DELETE {slug} and POST {slug, code} (a partner's code) need the key.
 import '../../js/doc.js';
-import { DAY, PRODUCTS, TRIAL, bearer, hash, isSlug, json, open, read, same, today, update, word } from '../lib.mjs';
-import { tell } from '../mail.mjs';
+import { DAY, PRODUCTS, bearer, hash, isSlug, json, open, read, same, today, update } from '../lib.mjs';
 import { settle } from './pay.mjs';
 
-const { clean, web } = globalThis.DOC;
+const { clean } = globalThis.DOC;
 export const key = (rec, req) => !!rec && !!bearer(req) && same(hash(bearer(req)), rec.key);
 export const live = rec => rec.until >= today();
 // a payment starts where the paid time ends, so paying early loses nothing
@@ -63,22 +62,6 @@ export default async (req, context, store = open()) => {
   }
   const body = await read(req);
   if (!body) return json({ error: 'invalid data' }, 400);
-
-  if (req.method === 'POST' && body.code === undefined) {
-    const doc = clean(body.doc);
-    if (!doc || !doc.n) return json({ error: 'invalid data' }, 400);
-    // a guide holds the Wi-Fi password, so its address must not be possible to guess
-    const base = web(doc.n).slice(0, 28).replace(/-$/, '') || 'selida', k = word(20);
-    for (let n = 0; n < 5; n++) {
-      const slug = doc.t === 'guide' ? `${base}-${word(8)}` : n ? `${base}-${word(4)}` : base.length > 2 ? base : `${base}-${word(4)}`;
-      const rec = { doc, key: hash(k), made: today(), until: today(Date.now() + TRIAL * DAY) };
-      if ((await store.setJSON('page/' + slug, rec, { onlyIfNew: true })).modified) {
-        await tell(`Νέα δοκιμή: ${PRODUCTS[doc.t].name}, ${doc.n}`, `${doc.n}\n${PRODUCTS[doc.t].name}\nΤηλέφωνο στη σελίδα: ${doc.p || '–'}\nΔοκιμή έως: ${rec.until}\n${new URL('/p/?' + slug, req.url)}`);
-        return json({ slug, key: k, until: rec.until }, 201);
-      }
-    }
-    return json({ error: 'store busy' }, 503);
-  }
 
   if (!isSlug(body.slug)) return json({ error: 'invalid data' }, 400);
   const name = 'page/' + body.slug, was = await store.get(name, { type: 'json' });

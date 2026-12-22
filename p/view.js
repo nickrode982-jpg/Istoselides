@@ -112,7 +112,8 @@ function basket() {
 const api = (globalThis.ME?.api || new URL('../api/', location.href).href).replace(/\/?$/, '/');
 async function load() {
   const h = location.hash.slice(1), q = location.search.slice(1).split('&')[0];
-  if (/^[zj][\w-]{8,}$/.test(h)) { doc = await DOC.unpack(h); if (!doc) return say(W.el.none); mark = true; lang = first(doc); return draw(); }
+  // the link's own content counts only without an address: otherwise anyone could show their page at a customer's address
+  if (!/^[a-z0-9-]{3,40}$/.test(q) && /^[zj][\w-]{8,}$/.test(h)) { doc = await DOC.unpack(h); if (!doc) return say(W.el.none); mark = true; lang = first(doc); return draw(); }
   if (!/^[a-z0-9-]{3,40}$/.test(q)) return say(W.el.none);
   slug = q;
   try {
@@ -130,5 +131,5 @@ if (/&embed\b/.test(location.search)) { document.body.classList.add('embed'); ne
 if (location.search === '?preview') {
   addEventListener('message', e => { if (e.source !== parent || e.origin !== location.origin) return; const d = DOC.clean(e.data?.doc); if (!d) return; const fresh = !doc || doc.t !== d.t; doc = d; mark = true; if (e.data.lang) lang = e.data.lang; if (fresh || !doc.langs.includes(lang)) lang = doc.langs.includes(lang) ? lang : doc.langs[0]; const y = scrollY; draw(); scrollTo({ top: y, behavior: 'instant' }); });
   parent.postMessage({ katofli: 'ready' }, location.origin);
-} else { addEventListener('hashchange', load); load(); }
+} else { addEventListener('hashchange', () => { if (/^#[zj][\w-]{8,}$/.test(location.hash)) load(); }); load(); }
 }

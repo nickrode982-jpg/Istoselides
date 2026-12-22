@@ -6,7 +6,6 @@ import { extend } from './page.mjs';
 import { card, settle } from './pay.mjs';
 import { mailOn } from '../mail.mjs';
 
-const YEAR = 365 * 864e5;
 export default async (req, context, store = open()) => {
   const secret = process.env.ADMIN_PASSWORD || '';
   if (secret.length < 8) return json({ error: 'no password set' }, 503);
@@ -24,8 +23,7 @@ export default async (req, context, store = open()) => {
       const slug = key.slice(5), r = await settle(store, slug, await get(key)).catch(() => get(key));
       return r && { slug, n: r.doc.n, t: r.doc.t, p: r.doc.p, made: r.made, until: r.until, paid: !!r.paid, by: r.by, pays: r.pays || [], waiting: !!r.cs };
     }));
-    // names and phones go after a year, also when nobody new has written
-    const [leads, codes, ...hits] = await Promise.all([get('leads').then(l => (l?.some(x => Date.now() - Date.parse(x.at) >= YEAR) ? update(store, 'leads', all => all.filter(x => Date.now() - Date.parse(x.at) < YEAR)) : l)), get('codes'), ...months.map(m => get('hits/' + m))]);
+    const [leads, codes, ...hits] = await Promise.all([get('leads'), get('codes'), ...months.map(m => get('hits/' + m))]);
     return json({ pages: pages.filter(Boolean).sort((a, b) => (a.made < b.made ? 1 : -1)), leads: (leads || []).toReversed(), codes: codes || {}, hits: Object.fromEntries(months.map((m, i) => [m, hits[i] || {}])), card: card(), mail: mailOn() });
   }
   const b = req.method === 'PATCH' && await read(req, 5000);
