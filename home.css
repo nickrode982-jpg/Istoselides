@@ -61,8 +61,8 @@ h1{font-size:clamp(40px,4.3vw,72px)}
 .try{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,8fr);margin-top:clamp(40px,5vw,72px);align-items:center}
 .own{position:relative;z-index:1;background:#10161d;color:#f4f6f8;padding:clamp(20px,2vw,28px);border-radius:42px;box-shadow:inset 0 0 0 1px #ffffff2e,0 0 0 8px #0b0f14,0 0 0 9px #59616b,0 50px 60px -30px #0a1420b0;margin-right:-60px}
 .own h3{font:600 17px 'Ysabeau Office',sans-serif;margin-bottom:14px;color:#c7d0d9}
-.guest{background:url(deigmata/alismari/img/studio.jpg) center/cover;padding:clamp(28px,5vw,72px) clamp(20px,4vw,60px) clamp(28px,5vw,72px) clamp(90px,9vw,130px);border-radius:4px}
-.card{background:#fffffff2;padding:clamp(16px,2.2vw,32px);border-radius:4px;box-shadow:0 30px 50px -30px #0008}
+.guest{position:relative;overflow:hidden;background:#d9d3cb;padding:clamp(28px,5vw,72px) clamp(20px,4vw,60px) clamp(28px,5vw,72px) clamp(90px,9vw,130px);border-radius:4px}
+.guest>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.card{position:relative;background:#fffffff2;padding:clamp(16px,2.2vw,32px);border-radius:4px;box-shadow:0 30px 50px -30px #0008}
 .mon{font:400 32px/1 var(--head);display:flex;justify-content:space-between;align-items:baseline;margin-bottom:16px}
 .mon small{font:400 16px 'Ysabeau Office',sans-serif}
 .g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center;font-variant-numeric:lining-nums tabular-nums}

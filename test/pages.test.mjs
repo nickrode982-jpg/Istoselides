@@ -12,7 +12,7 @@ const own = ['index.html', ...readdirSync(root, { withFileTypes: true }).filter(
 const same = (s, up) => s.replaceAll(`"${up}`, '"').replace('href="#top" class="brand" id="name"', 'href="" class="brand"');
 
 test('every link and file opens, and every #place exists', () => {
-  for (const [f, s] of [...pages, ['404.html', text('404.html').replace(/<script>.*?<\/script>/gs, '')]]) for (const [, u] of s.matchAll(/(?:href|src|srcset)="([^"]+)"/g)) {
+  for (const [f, s] of [...pages, ['404.html', text('404.html').replace(/<script>.*?<\/script>/gs, '')]]) for (const u of [...s.matchAll(/(?:href|src|srcset)="([^"]+)"/g)].flatMap(m => m[1].split(', ').map(x => x.replace(/ \d+w$/, '')))) {
     if (/^(https?:|mailto:|tel:|viber:|data:)/.test(u)) continue;
     const [path, id] = u.split('#'), to = normalize(join(f, '..', path.split('?')[0])), file = path === '' ? f : to === '.' || path.endsWith('/') ? join(to, 'index.html') : to;
     assert.ok(existsSync(join(root, file)), `${f}: ${u}`); if (id) assert.ok(text(file).includes(`id="${id}"`), `${f}: ${u}`);
