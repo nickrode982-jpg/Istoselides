@@ -166,9 +166,9 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Γαρίδες σαγανάκι|Prawns with tomato and feta|Garnelen mit Tomate und Feta|Crevettes à la tomate et à la feta
 Γαρίδες ψητές|Grilled prawns|Gegrillte Garnelen|Crevettes grillées
 Γαρίδες|Prawns|Garnelen|Crevettes
-Αστακός|Lobster|Hummer|Homard
+Αστακός|Lobster|Languste|Langouste
 Γαριδομακαρονάδα|Spaghetti with prawns|Spaghetti mit Garnelen|Spaghetti aux crevettes
-Αστακομακαρονάδα|Spaghetti with lobster|Spaghetti mit Hummer|Spaghetti au homard
+Αστακομακαρονάδα|Spaghetti with lobster|Spaghetti mit Languste|Spaghetti à la langouste
 Μύδια αχνιστά|Steamed mussels|Gedämpfte Miesmuscheln|Moules à la vapeur
 Μύδια σαγανάκι|Mussels with tomato and feta|Miesmuscheln mit Tomate und Feta|Moules à la tomate et à la feta
 Γαύρος τηγανητός|Fried anchovies|Frittierte Sardellen|Anchois frits
@@ -259,7 +259,7 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Χύμα κρασί|House wine|Offener Wein|Vin de la maison
 Ρετσίνα|Retsina (white wine with pine resin)|Retsina (geharzter Weißwein)|Retsina (vin blanc résiné)
 Ούζο|Ouzo|Ouzo|Ouzo
-Τσίπουρο|Tsipouro (grape spirit)|Tsipouro (Tresterbrand)|Tsipouro (eau-de-vie de raisin)
+Τσίπουρο|Tsipouro (grape spirit)|Tsipouro (Tresterbrand)|Tsipouro (eau-de-vie de marc)
 Ρακή|Raki (grape spirit from Crete)|Raki (Tresterbrand aus Kreta)|Raki (eau-de-vie de Crète)
 Ρακόμελο|Rakomelo (warm raki with honey)|Rakomelo (warmer Raki mit Honig)|Rakomelo (raki chaud au miel)
 Μαστίχα|Mastiha liqueur|Mastix-Likör|Liqueur de mastic
