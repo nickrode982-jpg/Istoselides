@@ -5,22 +5,28 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Κατώφλι, ιστοσελίδες για δωμάτια, βίλες και μικρές επιχειρήσεις</title>
 <meta name="description" content="Ιστοσελίδα για το κατάλυμα ή το μαγαζί σας, στα ελληνικά και στα αγγλικά. Ημερολόγιο κρατήσεων, πίνακας για τις τιμές από το κινητό, πληρωμή με κάρτα και IRIS στον λογαριασμό σας.">
-<meta name="theme-color" content="#1d2a1c">
+<meta name="theme-color" content="#0f4454">
 <meta property="og:title" content="Κατώφλι, ιστοσελίδες για δωμάτια, βίλες και μικρές επιχειρήσεις">
-<meta property="og:description" content="Κάποιος ψάχνει τον τόπο σας. Ας βρει την πόρτα σας ανοιχτή.">
+<meta property="og:description" content="Πώς λένε το μέρος σας; Γράψτε το και δείτε το να γίνεται ιστοσελίδα.">
 <meta property="og:image" content="https://nickrode982-jpg.github.io/Istoselides/img/share.jpg">
 <meta property="og:url" content="https://nickrode982-jpg.github.io/Istoselides/">
 <meta property="og:type" content="website">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='6' fill='%2313263d'/><path d='M10 5h12v20H10z' fill='%23fff'/><path d='M10 5l8 3v20l-8-3z' fill='%23f0b13a'/><path d='M7 25h18v3H7z' fill='%23fff'/></svg>">
-<link rel="preload" href="img/p/lake.jpg" as="image">
+<link rel="preload" href="deigmata/alismari/img/hero.jpg" as="image">
 <link rel="stylesheet" href="fonts/base.css">
 <link rel="stylesheet" href="home.css">
 </head>
 <body>
 <header id="top" class="hero">
 <nav aria-label="Μενού"><a href="#top" class="brand" id="name">Κατώφλι</a><a href="#deigmata">Δείγματα</a><a href="#times">Τιμές</a><a href="#rotiseis">Ερωτήσεις</a><a href="#mail">Επικοινωνία</a></nav>
-<div class="stage"><img src="img/p/lake.jpg" alt="Σπίτι με κόκκινη πόρτα και δύο πολυθρόνες στη βεράντα, δίπλα σε μια λίμνη, αργά το απόγευμα" width="1600" height="1068" fetchpriority="high"><canvas id="lake" width="1200" height="184" aria-hidden="true"></canvas></div>
-<div class="say"><h1>Κάποιος ψάχνει τον τόπο σας</h1><div class="foot"><p>Ας βρει την πόρτα σας ανοιχτή. Φτιάχνω ιστοσελίδες για δωμάτια, βίλες και μικρές επιχειρήσεις, στα ελληνικά και στα αγγλικά.</p><a class="btn" href="#mail">Ζητήστε δωρεάν δείγμα</a></div></div>
+<div class="naming">
+<div class="you"><h1>Πώς λένε το μέρος σας;</h1>
+<label class="vh" for="biz">Το όνομα της επιχείρησής σας</label><input id="biz" maxlength="30" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" placeholder="Γράψτε το εδώ" value="Βίλα Μελτέμι">
+<div class="kinds" id="kinds" role="group" aria-label="Τι είναι"><button type="button" data-k="vila" aria-pressed="true">Βίλα</button><button type="button" data-k="domatia" aria-pressed="false">Δωμάτια</button><button type="button" data-k="xenonas" aria-pressed="false">Ξενώνας</button><button type="button" data-k="kafe" aria-pressed="false">Καφέ</button><button type="button" data-k="fournos" aria-pressed="false">Φούρνος</button></div></div>
+<div class="site" id="site" data-k="vila" role="img" aria-label="Παράδειγμα ιστοσελίδας με το όνομά σας"><div class="addr"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 7V5a4 4 0 0 1 8 0v2h1v8H3V7zm2 0h4V5a2 2 0 0 0-4 0z"/></svg><span id="url">www.vila-meltemi.gr</span></div>
+<div class="pg"><img class="on" data-k="vila" src="deigmata/alismari/img/hero.jpg" alt="" width="1600" height="1067" fetchpriority="high"><div class="sn"><b id="logo">Βίλα Μελτέμι</b><span id="menu"></span></div><div class="mid"><div class="big" id="big">Βίλα Μελτέμι</div><p id="tag">Όλο το σπίτι δικό σας, με πισίνα</p><span class="sb" id="sb">Δείτε ημερομηνίες</span></div></div></div>
+<div class="then"><p>Φτιάχνω ιστοσελίδες για δωμάτια, βίλες και μικρές επιχειρήσεις<span class="more">, στα ελληνικά και στα αγγλικά. Δείτε πρώτα τη δική σας, δωρεάν</span>.</p><a class="btn" id="want" href="#mail">Τη θέλω, δείξτε μου δείγμα</a></div>
+</div>
 </header>
 
 <main>
@@ -81,7 +87,7 @@
 </div></section>
 
 <section class="shop"><picture><source media="(max-width:700px)" srcset="deigmata/dentro/img/kapoutsino.jpg"><img src="deigmata/dentro/img/pagkos.jpg" alt="Ο πάγκος ενός μικρού καφέ, με αναμμένες λάμπες" width="1438" height="850" loading="lazy"></picture><div class="w">
-<h2>Έχετε μαγαζί;</h2><p class="lead">Καφέ, ταβέρνα, κομμωτήριο, συνεργείο. Μία σελίδα με τις φωτογραφίες, τις τιμές και το ωράριό σας, και κουμπιά για κλήση και οδηγίες. Χωρίς πίνακα και κρατήσεις, γι’ αυτό κοστίζει λιγότερο.</p><a class="btn" href="deigmata/dentro/index.html">Δείτε ένα καφέ</a>
+<h2>Έχετε μαγαζί;</h2><p class="lead">Καφέ, ταβέρνα, κομμωτήριο, συνεργείο. Από μία σελίδα με τις φωτογραφίες, τις τιμές και το ωράριό σας, ως τέσσερις με κατάλογο, όπως του καφέ εδώ. Χωρίς ημερολόγιο κρατήσεων, γι’ αυτό κοστίζει λιγότερο.</p><a class="btn" href="deigmata/dentro/index.html">Δείτε ένα καφέ</a>
 </div></section>
 
 <section class="band" id="times"><div class="w">
