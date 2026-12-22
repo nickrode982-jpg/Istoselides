@@ -122,8 +122,9 @@ test('a robot cannot fill the store, push out messages or slow the site down', a
 test('the night job keeps what /oroi/ promises', async () => {
   const s = memory(), rec = (days, o) => ({ doc: menu, until: today(Date.now() - days * DAY), ...o });
   await Promise.all([['old-trial', rec(91)], ['new-trial', rec(80)], ['paid', rec(200, { paid: true })], ['old-paid', rec(366, { paid: true })]].map(([k, v]) => s.setJSON('page/' + k, v)));
-  await s.setJSON('leads', [{ id: 'a', at: '2020-01-01T00:00:00Z' }, { id: 'b', at: new Date().toISOString() }]); await clean(null, {}, s);
-  assert.deepEqual([...s.m.keys()].filter(k => k.startsWith('page/')).sort(), ['page/new-trial', 'page/paid']); assert.deepEqual((await s.get('leads')).map(x => x.id), ['b']);
+  await s.setJSON('leads', [{ id: 'a', at: '2020-01-01T00:00:00Z' }, { id: 'b', at: new Date().toISOString() }]); await s.setJSON('page/ends', rec(-14, { paid: true, doc: { ...menu, p: '22850 1' } })); let mail; await clean(null, {}, s, async (t, x) => { mail = t + x; });
+  assert.match(mail, /^Λήγουν σύντομα: 1Ταβέρνα Το Κύμα[^]*22850 1[^]*\?ends$/);
+  assert.deepEqual([...s.m.keys()].filter(k => k.startsWith('page/')).sort(), ['page/ends', 'page/new-trial', 'page/paid']); assert.deepEqual((await s.get('leads')).map(x => x.id), ['b']);
 });
 test('messages and counts', async () => {
   const s = memory();

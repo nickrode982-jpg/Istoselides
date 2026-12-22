@@ -75,6 +75,9 @@ new IntersectionObserver(([e])=>{const was=inView;inView=e.isIntersecting;if(inV
 // a message ready to send, in the email link and in the form
 function letter(subject,body,note){const m='Καλησπέρα σας. '+body+(SITE.ref()?`\n(Από συνεργάτη: ${SITE.ref()})`:'');$('pick').hidden=false;$('pick').textContent=`${note} ${$('f').hidden?'Το μήνυμα είναι έτοιμο: πατήστε το email, ή πείτε μου τα στο τηλέφωνο.':'Το μήνυμα είναι έτοιμο στη φόρμα. Γράψτε όνομα και τηλέφωνο και στείλτε το.'}`;$('c-txt').value=m;$('c-biz').value=typed();if($('to'))$('to').href=`mailto:${ME.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(m)}`}
 
+// from a sample: ?d=folder starts the message about it
+{const d=q.get('d'),b=/^[a-z]+$/.test(d||'')&&document.querySelector(`#phones a[href="deigmata/${d}/index.html"] b`);if(b)SITE.server().then(()=>{letter(`Ιστοσελίδα όπως: ${b.textContent}`,`Μου άρεσε το δείγμα «${b.textContent}» και θέλω κάτι αντίστοιχο.\n\nΗ επιχείρησή μου λέγεται: \nΒρίσκεται: \nΣύνδεσμος ή φωτογραφίες: `,`Θέλετε κάτι σαν το «${b.textContent}».`);$('mail').scrollIntoView()})}
+
 // choosing a package shows the extras and the sum; the button writes the message
 const packs=[...document.querySelectorAll('.bells button')],boxes=[...$('extra').querySelectorAll('input')];let pack;
 const picked=()=>boxes.filter(b=>b.checked&&!b.closest('label').hidden),cost=()=>{const once=+pack.dataset.p.match(/\((\d+)/)[1]+picked().filter(b=>!('year'in b.dataset)).reduce((s,b)=>s+ +b.value,0),year=picked().some(b=>'year'in b.dataset);return`${eur(once)} μία φορά, ${pack.closest('.shopb')?25:30} € τον μήνα${year?' και 90 € κάθε άνοιξη':''}`};
