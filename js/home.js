@@ -1,6 +1,6 @@
 {
 const $=i=>document.getElementById(i),eur=n=>SITE.eur(Math.round(n)),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-if(ME.name)$('name').textContent=ME.name;
+if(ME.name)$('name').lastChild.textContent=ME.name;
 for(const [k,href,label] of [['phone',v=>'tel:'+v.replace(/[^+\d]/g,''),'Κλήση'],['viber',v=>'viber://chat?number='+encodeURIComponent(v.replace(/[^+\d]/g,'')),'Viber'],['email',v=>'mailto:'+v,'Email']])
   if(ME[k]){const a=document.createElement('a'),s=document.createElement('span');a.href=href(ME[k]);s.textContent=label;a.append(s,ME[k]);if(k==='email')a.id='to';a.onclick=()=>SITE.hit('contact');$('me').append(a)}
 // the form goes to our own server when there is one, otherwise through Formspree, otherwise it stays hidden
