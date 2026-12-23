@@ -36,13 +36,15 @@ const DID = {
 // the name on the button, what to keep in mind, the lines. good / sorry / did stand for what was chosen
 const K = {
   good: ['Καλή', 'Δυο γραμμές φτάνουν. Πείτε κάτι από αυτά που έγραψε, για να φανεί ότι το διαβάσατε.', ['thanks', 'good', 'back']],
-  mixed: ['Καλή, με παράπονο', 'Όποιος διαβάζει κριτικές κοιτάζει πρώτα πώς απαντάτε σε αυτές.', ['both', 'sorry', 'did', 'hope']],
+  mixed: ['Καλή, με παράπονο', 'Όποιος διαβάζει την κριτική διαβάζει και την απάντησή σας. Πιάστε το παράπονο που έγραψε και αφήστε τα υπόλοιπα.', ['both', 'sorry', 'did', 'hope']],
   bad: ['Κακή', 'Αφήστε την να περάσει μια νύχτα. Απαντήστε σύντομα, χωρίς να εξηγείτε γιατί έχει άδικο: σας διαβάζει ο επόμενος πελάτης.', ['told', 'sorry', 'did', 'talk']],
   wrong: ['Δεν τον θυμάστε', 'Μόνο αν ψάξατε στ’ αλήθεια και δεν τον βρήκατε. Αν η κριτική είναι για άλλο μαγαζί, αναφέρετέ την και στη Google.', ['who', 'ask', 'talk']],
-  stars: ['Μόνο αστέρια', 'Όταν δεν έγραψε τίποτα. Μία γραμμή, για να φαίνεται ότι είστε εκεί.', ['stars', 'back']],
+  stars: ['Μόνο αστέρια', 'Για τέσσερα ή πέντε αστέρια χωρίς κείμενο. Μία γραμμή, για να φαίνεται ότι είστε εκεί.', ['stars', 'back']],
 };
-const say = (kind, lang, v) => { const k = L.indexOf(lang), row = { good: GOOD[v.good], sorry: SORRY[v.sorry || ''], did: DID[v.did] };
-  const body = K[kind][2].map(x => x in S ? (x === 'talk' && !v.t ? '' : S[x][k].replace('{t}', () => v.t)) : row[x]?.[k + 1]).filter(Boolean); if (lang === 'de') body[0] = body[0][0].toLowerCase() + body[0].slice(1);
+const say = (kind, lang, v) => { const k = L.indexOf(lang), row = { good: GOOD[v.good], sorry: SORRY[v.sorry || ''], did: v.sorry && v.sorry !== 'price' ? DID[v.did] : 0 };
+  // nothing is «put right» before a fault was named, and a guest is asked to answer only where there is somewhere to
+  if (kind === 'mixed' && !v.sorry) row.sorry = 0;
+  const body = K[kind][2].map(x => x in S ? ((x === 'talk' || x === 'ask') && !v.t ? '' : S[x][k].replace('{t}', () => v.t)) : row[x]?.[k + 1]).filter(Boolean); if (lang === 'de') body[0] = body[0][0].toLowerCase() + body[0].slice(1);
   return [`${HI[lang]}${v.n ? ' ' + v.n : ''},`, body.join(' '), v.s].filter(Boolean).join('\n\n'); };
 globalThis.REVIEW = { L, S, GOOD, SORRY, DID, K, say };
 
@@ -51,7 +53,7 @@ if (globalThis.document?.getElementById('rev-f')) {
   let kind = 'good', lang = 'en'; const pick = { good: '', sorry: '', did: '' };
   $('r-kinds').innerHTML = pills(K, 'rk'); $('r-good').innerHTML = pills(GOOD, 'good'); $('r-sorry').innerHTML = pills(SORRY, 'sorry'); $('r-did').innerHTML = pills(DID, 'did');
   for (const k of ['s', 't']) if (typeof kept[k] === 'string') $('r-' + k).value = kept[k].slice(0, 80);
-  const run = () => { const need = K[kind][2]; $('r-when').textContent = K[kind][1]; for (const g of ['good', 'sorry', 'did']) { $(`r-${g}-l`).hidden = !need.includes(g); q(`[data-${g}]`).forEach(b => b.setAttribute('aria-pressed', b.dataset[g] === pick[g])); } $('r-t-l').hidden = !need.includes('talk');
+  const run = () => { const need = K[kind][2]; $('r-when').textContent = K[kind][1]; for (const g of ['good', 'sorry', 'did']) { $(`r-${g}-l`).hidden = !need.includes(g); q(`[data-${g}]`).forEach(b => b.setAttribute('aria-pressed', b.dataset[g] === pick[g])); } $('r-t-l').hidden = !need.includes('talk'); if (!pick.sorry || pick.sorry === 'price') $('r-did-l').hidden = true;
     q('[data-rk]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rk === kind)); q('[data-rl]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rl === lang)); const v = Object.fromEntries(['n', 's', 't'].map(k => [k, $('r-' + k).value.trim()]));
     $('r-out').value = say(kind, lang, { ...v, ...pick }); $('r-out').lang = lang; SITE.store.set('reviews', { s: v.s, t: v.t }); };
   // a second press takes the choice back

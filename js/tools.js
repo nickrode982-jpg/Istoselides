@@ -16,7 +16,7 @@ if ($('com-f')) {
   };
   // what is written in the box is what the sum uses
   $('com-f').onchange = () => { for (const [i, lo, hi] of [['c', 0, 40], ['n', 1, 20000]]) if (/\d/.test($(i).value)) $(i).value = String(num(i, lo, hi)).replace('.', i === 'c' ? ',' : '.'); run(); };
-  $('com-f').oninput = run; $('com-f').onsubmit = e => e.preventDefault(); run(); copier('com-c', link);
+  $('com-f').oninput = run; /* after «back» the browser fills the boxes by itself */ addEventListener('pageshow', run); $('com-f').onsubmit = e => e.preventDefault(); run(); copier('com-c', link);
 }
 
 if ($('fee-f')) {
@@ -33,7 +33,7 @@ if ($('fee-f')) {
     $('fs').textContent = bad ? '–' : show(sum); $('fx').textContent = long ? EN ? 'Up to one year at a time.' : 'Έως έναν χρόνο τη φορά.' : bad ? EN ? 'The departure must be after the arrival.' : 'Η αναχώρηση πρέπει να είναι μετά την άφιξη.' : [hi && `${hi} ${nights(hi)} × ${show(f[0])}`, lo && `${lo} ${nights(lo)} × ${show(f[1])}`].filter(Boolean).join(' + ') + (r > 1 ? `, ${EN ? 'for' : 'για'} ${r} ${UNIT[EN ? 'en' : 'el'][w + 1]}` : '');
     text = bad ? '' : MSG[lang](hi && lo ? `${e(f[1])}–${e(f[0])}` : e(hi ? f[0] : f[1]), n, e(sum), u[w], r > 1 ? `${r} ${u[w + 1]}, ` : ''); $('fm').value = text; $('fc').disabled = bad; document.querySelectorAll('[data-fl]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fl === lang));
   };
-  $('fee-f').onchange = () => { if ($('fr').value) $('fr').value = Math.round(num('fr', 1, 200)); run(); }; $('fee-f').oninput = run; $('fee-f').onsubmit = e => e.preventDefault(); document.querySelectorAll('[data-fl]').forEach(b => { b.onclick = () => { lang = b.dataset.fl; run(); }; }); copier('fc', () => $('fm').value); run();
+  $('fee-f').onchange = () => { if ($('fr').value) $('fr').value = Math.round(num('fr', 1, 200)); run(); }; $('fee-f').oninput = run; addEventListener('pageshow', run); $('fee-f').onsubmit = e => e.preventDefault(); document.querySelectorAll('[data-fl]').forEach(b => { b.onclick = () => { lang = b.dataset.fl; run(); }; }); copier('fc', () => $('fm').value); run();
 }
 
 if ($('cost-f')) {

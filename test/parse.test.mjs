@@ -123,3 +123,8 @@ test('a known dish with known things in it is translated', () => {
   assert.equal(of('Χωριάτικη')[0].slice(0, 11), 'Greek salad');
   assert.deepEqual(of('Ομελέτα με κάτι άγνωστο'), [undefined, undefined, undefined]);
 });
+test('a dish that was read as something else is told to the owner, and a good menu brings no such note', () => {
+  const m = s => globalThis.DISHES.missed(s, parse(s));
+  assert.deepEqual(m('Μουσακάς 9,00\nΠαστίτσιο\nΣουτζουκάκια\nΤζατζίκι 4,50'), ['Παστίτσιο', 'Σουτζουκάκια']);
+  for (const [name, raw] of CASES) if (!/set menu has in it/.test(name)) assert.deepEqual(m(raw), [], name);
+});

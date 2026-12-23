@@ -49,6 +49,8 @@ button,input,textarea,select{font:inherit;color:inherit}
  .links .drop:last-child .sub{left:auto;right:-20px;transform-origin:calc(100% - 20px) 0}
  .links .sub::before{content:"";position:absolute;inset:-10px 0 auto;height:10px}
  .links .sub a{min-height:60px;padding:8px 12px;border-radius:var(--r-s);font-weight:600}.links .sub small{color:var(--soft)}}
+/* a short window: the names alone, so that the last one is still on the screen */
+@media(max-height:660px){@container(min-width:60em){.links .sub a{min-height:44px;padding-block:4px}.links .sub small{display:none}}}
 @keyframes drop{from{opacity:0;transform:translateY(-8px) scale(.97)}}
 @media(hover:hover){.links a:hover{text-decoration:underline}.links .sub a:hover{text-decoration:none;background:#ffffff14}}
 @container(min-width:60em){.links .sub a:hover{background:#eaf0f6}}

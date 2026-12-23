@@ -68,14 +68,19 @@ test('the QR page completes a phone number, and the allergens are the same fourt
 test('no line of a pasted menu disappears from the table of allergens', async () => {
   await import('../js/doc.js'); await import('../js/dishes.js'); await import('../js/allergens.js'); const { read } = globalThis.ALLERGENS, f = a => a.map(x => (x.g ? x.g + '/' : '') + x.n).join(' | ');
   for (const [raw, yes, no] of [
-    ['Τζατζίκι 4\nΜους σοκολάτα με φουντούκι', 'Τζατζίκι', 'Μους σοκολάτα με φουντούκι'], ['Ορεκτικά\nΨωμί\nΤζατζίκι 4', 'Ψωμί/Τζατζίκι', 'Ψωμί'], ['Τυριά\nΦέτα ψητή\nΦέτα 4', 'Φέτα ψητή/Φέτα', 'Φέτα ψητή'],
+    ['Τζατζίκι 4\nΜους σοκολάτα με φουντούκι', 'Τζατζίκι', 'Μους σοκολάτα με φουντούκι'], ['Ορεκτικά\nΨωμί\nΤζατζίκι 4', 'Ψωμί/Τζατζίκι', 'Ορεκτικά/Ψωμί'], ['Τυριά\nΦέτα ψητή\nΦέτα 4', 'Φέτα ψητή/Φέτα', 'Τυριά/Φέτα ψητή'],
     ['Σούπες\nΚοτόπουλο 5\nΨητά\nΚοτόπουλο 9', 'Σούπες/Κοτόπουλο | Ψητά/Κοτόπουλο', ''], ['Μπύρα 4€ μικρή, 6€ μεγάλη\nΝερό 1', 'Μπύρα (μικρή) | Μπύρα (μεγάλη) | Νερό', ''], ['- Τζατζίκι 4\n• Φάβα 5\nμε κάπαρη', 'Τζατζίκι | Φάβα', 'με κάπαρη'],
-    ['Τζατζίκι\nΨΗΤΑ\nΜουσακάς', 'Τζατζίκι | Ψητά/Μουσακάς', '']]) { const r = read(raw); assert.equal(f(r.yes), yes, raw); assert.equal(f(r.no).replace(/[^ |/]+\/(?=[^|]*)/g, ''), no, raw); }
+    ['Τζατζίκι\nΨΗΤΑ\nΜουσακάς', 'Τζατζίκι | Ψητά/Μουσακάς', ''],
+    ['Ψητά\nΚοτόπουλο 9\nΧταπόδι στη σχάρα 2 ατόμων\nΧταπόδι 12', 'Ψητά/Κοτόπουλο | Ψητά/Χταπόδι', 'Ψητά/Χταπόδι στη σχάρα 2 ατόμων'], ['Μουσακάς 9\nΦάβα 5\nΑυγά\nΤυριά', 'Μουσακάς | Φάβα', 'Αυγά | Τυριά'], ['Μουσακάς 9\nΠιάτο ημέρας\nΤοστ\nΦάβα 5', 'Μουσακάς | Τοστ/Φάβα', 'Πιάτο ημέρας | Τοστ'],
+    ['Κυρίως πιάτα\nΜουσακάς 9\nΠαστίτσιο\nΣουτζουκάκια\nΤζατζίκι 4,50', 'Κυρίως πιάτα/Μουσακάς | Σουτζουκάκια/Τζατζίκι', 'Κυρίως πιάτα/Παστίτσιο | Κυρίως πιάτα/Σουτζουκάκια'], ['Αυγά\nΤυριά', '', 'Αυγά | Αυγά/Τυριά'], ['Πίτα με φέτα 2 άτομα\nΦέτα 5', 'Πίτα με φέτα 2 άτομα/Φέτα', 'Πίτα με φέτα 2 άτομα'], ['== Ορεκτικά ==\nΤζατζίκι 4\nΜουσακάς\n9,00', 'Ορεκτικά/Τζατζίκι | Ορεκτικά/Μουσακάς', ''],
+    ['Κοκτέιλ\nΜαργαρίτα 7\nΓλυκά\nΜπακλαβάς', 'Κοκτέιλ/Μαργαρίτα', 'Γλυκά/Μπακλαβάς'], ['ΚΥΡΙΩΣ\nΜουσακάς', 'Κυρίως/Μουσακάς', '']]) { const r = read(raw); assert.equal(f(r.yes), yes, raw); assert.equal(f(r.no), no, raw); }
+  const { menu } = globalThis.ALLERGENS, [a, b] = read('Μπύρα 4€ μικρή, 6€ μεγάλη\nΨάρια\nΤσιπούρα 48€/κιλό').yes, m = menu('Κύμα', [{ ...a, a: [0] }, { ...b, a: [] }, { ...read('Ψάρια\nΤσιπούρα 48€/κιλό').yes[0], a: [3, 13] }]);
+  assert.deepEqual(m.g.map(g => g.i.map(i => [i.p, i.kg, i.al])), [[[4, false, [1]], [6, false, []]], [[48, true, [4, 14]]]]); assert.match(m.g[0].i[0].n.de, /klein/); assert.equal(m.g[1].n.en, 'Fish');
 });
 test('a reply to a review is whole in four languages and says nothing the owner did not choose', async () => {
   await import('../js/reviews.js'); const { L, S, GOOD, SORRY, DID, K, say } = globalThis.REVIEW;
   for (const x of Object.values(S)) assert.equal(x.filter(Boolean).length, 4); for (const o of [GOOD, SORRY, DID]) for (const [k, x] of Object.entries(o)) assert.equal(x.filter(Boolean).length, k ? 5 : 4);
-  for (const kind of Object.keys(K)) for (const l of L) for (const good of ['', ...Object.keys(GOOD)]) for (const sorry of Object.keys(SORRY)) for (const did of ['', 'done', 'look']) { const s = say(kind, l, { n: 'Anna', s: 'Μαρία', t: '', good, sorry, did }); assert.doesNotMatch(s, /undefined|\{|  /); assert.ok(s.endsWith('\n\nΜαρία')); if (!did) assert.ok(!s.includes(DID.done[L.indexOf(l) + 1])); }
+  for (const kind of Object.keys(K)) for (const l of L) for (const good of ['', ...Object.keys(GOOD)]) for (const sorry of Object.keys(SORRY)) for (const did of ['', 'done', 'look']) { const s = say(kind, l, { n: 'Anna', s: 'Μαρία', t: '', good, sorry, did }); assert.doesNotMatch(s, /undefined|\{|  /); assert.ok(s.endsWith('\n\nΜαρία')); if (!did || !sorry || sorry === 'price') assert.ok(!s.includes(DID.done[L.indexOf(l) + 1])); assert.ok(!s.includes(S.ask[L.indexOf(l)])); }
   assert.equal(say('bad', 'de', { n: '', s: '', t: '+30 1', sorry: 'noise', did: 'look' }), 'Guten Tag,\n\ndanke, dass Sie uns das mitteilen. Der Lärm tut uns leid. Wir haben darüber gesprochen und kümmern uns darum. Wenn Sie mit uns darüber sprechen möchten: +30 1');
 });
 test('the list of dishes in /piata/ is the one the menu translates from', () => { const [a, b] = parts(); assert.equal(text('piata/index.html'), `${a}\n${table()}\n${b}`); });
@@ -91,4 +96,14 @@ test('messages for guests: every one in four languages, no field left open, and 
   for (const k of Object.keys(M)) for (const l of L) { const all = say(k, l, v), none = say(k, l, {}); for (const s of [all, none]) assert.doesNotMatch(s, /[{}]|undefined|Invalid|\n{3}/, k + l); assert.ok(!seen.has(all) && none.split('\n').length >= 3, k + l); seen.add(all); for (const x of used(k)) if (!'adio'.includes(x)) assert.ok(all.includes(v[x]), k + l + x); }
   for (const k of Object.keys(M)) assert.doesNotMatch(say(k, 'en', { ...v, platform: true }), /https:|\+30/, k);
   assert.match(say('yes', 'de', v), /Anreise: Freitag, 2\. Juli, ab 15:00 Uhr/); assert.match(say('leave', 'fr', v), /vendredi 9 juillet, avant 9 h 30/); assert.doesNotMatch(say('yes', 'en', { a: '' }), /Arrival/);
+});
+test('the link that changes a page never gets into a QR, and neither does half an address', () => {
+  const s = text('js/site.js'), [link, secret] = Function('location', s.match(/const link = .*?\n/)[0] + s.match(/const secret = .*?\n/)[0] + 'return [link, secret]')({ hostname: 'localhost' });
+  for (const x of ['https://x.gr/katalogos/#e=taverna.abcdefghijklmnopqrst', 'www.meltemi', 'www,vila.gr', 'www.vila..gr', 'javascript:alert(1)', 'https://a:b@x.gr', 'vila']) assert.equal(link(x), '', x);
+  assert.equal(link('vila-meltemi.gr'), 'https://vila-meltemi.gr/'); assert.equal(link('http://localhost/p/'), 'http://localhost/p/'); assert.ok(secret('δείτε https://x.gr/odigos/#e=vila.abcdefghijklmnopqrst')); assert.equal(secret('https://x.gr/p/taverna'), '');
+  assert.equal(text('js/makeqr.js').match(/SITE\.secret\(v\)/g).length, 2);
+});
+test('the English prices and the messages they open say the same', () => {
+  const all = [...text('en/index.html').matchAll(/data-pack="[^"]*€(\d+)[^"]*"><b>[^<]*<\/b><span>[^<]*<\/span><em>€(\d+)/g)]; assert.equal(all.length, 4); for (const [, a, b] of all) assert.equal(a, b);
+  assert.ok(text('en/index.html').includes(`€${globalThis.PRODUCTS.cal.price} a year</em>`));
 });

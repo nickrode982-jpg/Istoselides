@@ -860,6 +860,8 @@ const sheet = s => { let l = s.replace(/\r/g, '').split('\n'); const most = re =
   const rows = l.map(three), full = rows.filter(Boolean), sorts = full.length > 1 && full.every(c => groups[0].i.some(d => norm(d.el) === norm(c[0]))); let last = '';
   return l.flatMap((x, i) => { const c = rows[i]; if (!c) { const two = x.split('\t').map(y => y.trim()).filter(Boolean); return [two.length === 2 && !/\d/.test(x) && /[α-ωά-ώ]/i.test(two[0]) && !/[α-ωά-ώ]/i.test(two[1]) ? two.join(' / ') : x]; } if (!sorts) return [`${c[0]}\t${c[2]}`, `(${c[1]})`]; const head = c[0] === last ? [] : [c[0] + ':']; last = c[0]; return [...head, `${c[1]}\t${c[2]}`]; }).join('\n'); };
 const MANY = /^(?:\d{1,3}[.,]\d{1,2}\s*€?\s+)+\d{1,3}[.,]\d{1,2}\s*€?$/;
+const KIND = /^(?:πιτσ|κρεπ|βαφλ|ομελετ|μακαρον|ποικιλι|σαλατ|σουπ|πιτα|κρασι|μπιρ|μπυρ|ουζο|τσιπουρ|τσικουδ|ρακι|ρακη|ουισκ|βοτκ|τζιν|ρουμι|τεκιλ|λικερ|μαστιχ|σοκολατ|τσαι|καφε|χυμ|παγωτ|τουρτ|γρανιτ|σαγκρ|γυρο|σκεπαστ|καλαμακι|κοντοσουβλ|κοτοπουλ|μοσχαρ|χοιριν|αρν|κατσικ|μπριζολ|μπιφτεκ|λουκανικ|τηγανι|γαριδ|χταποδ|καλαμαρ|σαγανακ|φετα|ριζοτ|κρουασαν|μπουγατσ|γλυκ)[α-ω]*$/;
+const isDish = l => { const k = norm(l); return /[α-ω]/.test(DOC.plain(l)) && !KIND.test(DOC.plain(l)) && groups.some((x, i) => i && x.i.some(d => norm(d.el) === k)); };
 const parse = raw => {
   let all = '';
   const s = tidy(sheet(raw)), stars = /^\s*\(?\*+\)?\s*[:=]?\s*(?:τα\s+)?κατεψ/im.test(DOC.plain(raw));
@@ -886,8 +888,7 @@ const parse = raw => {
   const blanks = L.filter(x => x.gap).length, spaced = blanks > 0 && blanks < L.length * .6, rows = L.map(x => (x.open ? [{ n: named(x.l.slice(0, 100)), d: {}, p: null, al: [] }] : priced(x.l)) || (ASK.test(x.l) && !low(x.l) && !known(x.l) ? (([, a, b]) => [{ n: named(calm(a)), d: { el: b.trim() }, p: null, al: [] }])(x.l.match(ASK)) : null) || (/\d\s*€|€\s*\d/.test(x.l) && !low(x.l) ? [{ n: named(x.l.slice(0, 100)), d: {}, p: null, al: [] }] : null)), g = [];
   // so does a dish of our list under another dish, with its price forgotten: it is not a new section, nor what the dish above has in it.
   // One word that heads its own kinds («Βότκα», «Γύρος» over «Γύρος χοιρινός») stays a section, and so does a name over dishes we do not know. Two in a row are what a set menu has in it
-  const KIND = /^(?:πιτσ|κρεπ|βαφλ|ομελετ|μακαρον|ποικιλι|σαλατ|σουπ|πιτα|κρασι|μπιρ|μπυρ|ουζο|τσιπουρ|τσικουδ|ρακι|ρακη|ουισκ|βοτκ|τζιν|ρουμι|τεκιλ|λικερ|μαστιχ|σοκολατ|τσαι|καφε|χυμ|παγωτ|τουρτ|γρανιτ|σαγκρ|γυρο|σκεπαστ|καλαμακι|κοντοσουβλ|κοτοπουλ|μοσχαρ|χοιριν|αρν|κατσικ|μπριζολ|μπιφτεκ|λουκανικ|τηγανι|γαριδ|χταποδ|καλαμαρ|σαγανακ|φετα|ριζοτ|κρουασαν|μπουγατσ|γλυκ)[α-ω]*$/;
-  const dish = l => { const k = norm(l); return /[α-ω]/.test(DOC.plain(l)) && !KIND.test(DOC.plain(l)) && !known(l) && groups.some((x, i) => i && x.i.some(d => norm(d.el) === k)); };
+  const dish = l => !known(l) && isDish(l);
   for (let i = L.length - 1; i > 0; i--) { const { l, gap } = L[i], next = L[i + 1] && !L[i + 1].gap && rows[i + 1]; if (!rows[i] && !gap && !/:$/.test(l) && l[0] !== l[0].toLowerCase() && dish(l) && (!next || (find(next[0].n.el) && !DOC.plain(next[0].n.el).startsWith(DOC.plain(l).slice(0, 4)))) && (l !== l.toUpperCase() || L[i - 1].l === L[i - 1].l.toUpperCase())) { if (rows[i - 1] && (next || !L[i + 1] || L[i + 1].gap || known(L[i + 1].l))) rows[i] = [{ n: named(l), d: {}, p: null, al: [] }]; } }
   // a line with a price that could not be read stays a dish without one, for the owner to see and fix
   L.forEach(({ l, gap, en }, i) => { const last = g.at(-1);
@@ -908,5 +909,8 @@ const parse = raw => {
   for (const { d } of g.flatMap(x => x.i)) if (d.el) Object.assign(d, beside(d.el));
   const out = twoNames(g.filter(x => x.i.length)); if (all) out.note = { el: all[0].toUpperCase() + all.slice(1) }; else if (stars) out.note = { el: 'Τα κατεψυγμένα σημειώνονται με αστερίσκο.', en: 'Frozen products are marked with an asterisk.', de: 'Tiefgekühlte Produkte sind mit einem Sternchen gekennzeichnet.', fr: 'Les produits surgelés sont signalés par un astérisque.' }; return out;
 };
-return { groups, find, look, beside, parse };
+// pasted lines that are nowhere in what was read, or name a dish we know and yet became a title or what another dish has in it: usually a price was forgotten
+const missed = (raw, g) => { const words = s => norm(s).match(/[a-zα-ω]{3,}/g) || [], all = new Set(words(JSON.stringify([g, g.note || '']))), names = g.flatMap(x => x.i.map(i => norm(i.n.el)));
+  return [...new Set(tidy(sheet(raw)).split('\n').map(x => x.replace(/^[\s\-–•*·]+/, '').replace(/\s+/g, ' ').trim()))].filter(l => words(l).length && !/\d/.test(l) && !FOOT.test(l) && !/(?:^|\s)τιμη$/.test(DOC.plain(l)) && ((!words(l).some(x => all.has(x)) && !find(l, true)) || (l[0] !== l[0].toLowerCase() && isDish(l) && !names.some(n => n.includes(norm(l))) && !g.some(x => norm(x.n.el) === norm(l) && !find(x.i[0].n.el))))).map(l => l.slice(0, 60)); };
+return { groups, find, look, beside, parse, missed, isDish };
 })();
