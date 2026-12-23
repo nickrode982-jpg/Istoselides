@@ -8,6 +8,8 @@ const { parse, find } = globalThis.DISHES;
 const flat = s => parse(s).map(g => `${g.n.el}: ${g.i.map(i => `${i.n.el} ${i.p}${i.kg ? 'kg' : ''}${i.d.el ? ` (${i.d.el})` : ''}`).join(' | ')}`);
 
 const CASES = [
+  ['house wine by the size, no price lost', 'ΚΡΑΣΙΑ\nΧύμα κρασί μισόκιλο 5€ κιλό 9€\nΚρασί λευκό τέταρτο 3€ μισό 5€ κιλό 9€\nΡετσίνα μισό λίτρο 5€, ένα λίτρο 9€\nΡοζέ ένα κιλό 9€', ['Κρασιά: Χύμα κρασί (μισόκιλο) 5 | Χύμα κρασί (κιλό) 9 | Κρασί λευκό (τέταρτο) 3 | Κρασί λευκό (μισό) 5 | Κρασί λευκό (κιλό) 9 | Ρετσίνα (μισό λίτρο) 5 | Ρετσίνα (ένα λίτρο) 9 | Ροζέ 9kg']],
+  ['the size of a bottle and a price without cents', 'ΜΠΥΡΕΣ\nΜΥΘΟΣ 0,5 4€\nΑΛΦΑ 0,33 3€\nFix 0,33/0,50 3€/4€\nΚάιζερ 0,33 3', ['Μπίρες: Μύθος 0,5lt 4 | Άλφα 0,33lt 3 | Fix (0,33lt) 3 | Fix (0,50lt) 4 | Κάιζερ 0,33lt 3']],
   ['from a photo: the letter O for a zero', 'ΟΡΕΚΤΙΚΑ\nΤζατζίκι 4,OO\nΦέτα 5,O0€', ['Ορεκτικά: Τζατζίκι 4 | Φέτα 5']],
   ['from a photo: the prices of a column on one line', 'ΟΡΕΚΤΙΚΑ\nΤζατζίκι\nΦέτα\nΣαγανάκι\n4,00 5,00 6,50', ['Ορεκτικά: Τζατζίκι 4 | Φέτα 5 | Σαγανάκι 6.5']],
   ['from a delivery app: the contents, then «από» and the price', 'Κρέπες\nΚρέπα Nutella\nαπό 4,50 €\nΚρέπα ζαμπόν τυρί\nαπό 5,00 €', ['Κρέπες: Κρέπα Nutella 4.5 | Κρέπα ζαμπόν τυρί 5']],
