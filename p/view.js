@@ -19,17 +19,18 @@ const AL = {
 let doc, mark = false, by = '', lang = 'el', slug = '', w = W.el;
 const T = o => o?.[lang] ?? o?.en ?? o?.el ?? Object.values(o ?? {})[0] ?? '';
 const eur = n => { const s = n.toLocaleString(LOC[lang], { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); return lang === 'en' ? '€' + s : s + ' €'; };
-const digits = s => s.replace(/[^+\d]/g, ''), intl = s => { const d = digits(s); return d.startsWith('+') ? d.slice(1) : d.startsWith('00') ? d.slice(2) : d.length === 10 ? '30' + d : d; };
+// two numbers in one field: the first whole one is called
+const digits = s => (s.split(/[,;/]| ή /).find(x => x.replace(/\D/g, '').length >= 10) ?? s).replace(/[^+\d]/g, ''), tel = s => { const d = digits(s); return /^\d{10}$/.test(d) ? '+30' + d : d; }, intl = s => { const d = digits(s); return d.startsWith('+') ? d.slice(1) : d.startsWith('00') ? d.slice(2) : d.length === 10 ? '30' + d : d; };
 const maps = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
 const copy = async s => { try { await navigator.clipboard.writeText(s); return true; } catch { const t = document.createElement('textarea'); t.value = s; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } };
 
 // the ways to send a ready message; the guest's own app sends it, so nothing about the guest passes through us
 const ways = text => [doc.wa && ['WhatsApp', `https://wa.me/${intl(doc.wa)}?text=${encodeURIComponent(text)}`], doc.m && ['Email', `mailto:${doc.m}?subject=${encodeURIComponent(doc.n)}&body=${encodeURIComponent(text)}`]].filter(Boolean)
   .map(([n, h], i) => `<a class="btn${i ? ' o' : ''}" href="${esc(h)}" target="_blank" rel="noopener">${w.by} ${n}</a>`).join('')
-  + (doc.p ? `<a class="btn o" href="tel:${esc(digits(doc.p))}">${w.call}: ${esc(doc.p)}</a>` : '') + `<button type="button" class="btn o" data-copy="${esc(text)}">${w.copy}</button>`;
+  + (doc.p ? `<a class="btn o" href="tel:${esc(tel(doc.p))}">${w.call}: ${esc(doc.p)}</a>` : '') + `<button type="button" class="btn o" data-copy="${esc(text)}">${w.copy}</button>`;
 
 const head = () => `<header>${doc.langs.length > 1 ? `<div class="lang" role="group" aria-label="Language">${doc.langs.map(l => `<button type="button" data-l="${l}" lang="${l}" aria-pressed="${l === lang}" aria-label="${{ el: 'Ελληνικά', en: 'English', de: 'Deutsch', fr: 'Français' }[l]}">${l === 'el' ? 'ΕΛ' : l.toUpperCase()}</button>`).join('')}</div>` : ''}<h1>${esc(doc.n || '…')}</h1>${T(doc.s) ? `<p>${esc(T(doc.s))}</p>` : ''}${T(doc.h) ? `<p>${esc(T(doc.h))}</p>` : ''}</header>`;
-const foot = () => `<footer><div>${doc.p && doc.t !== 'guide' ? `<a href="tel:${esc(digits(doc.p))}">${esc(doc.p)}</a>` : ''}${doc.a ? `<a href="${esc(maps(doc.a))}" target="_blank" rel="noopener">${w.map}: ${esc(doc.a)}</a>` : ''}</div>${by ? `<span class="mark">${esc(by)}</span>` : mark ? `<a class="mark" href="../${{ menu: 'katalogos', guide: 'odigos', cal: 'imerologio' }[doc.t]}/" target="_blank" rel="noopener">${w.mark}</a>` : ''}</footer>`;
+const foot = () => `<footer><div>${doc.p && doc.t !== 'guide' ? `<a href="tel:${esc(tel(doc.p))}">${esc(doc.p)}</a>` : ''}${doc.a ? `<a href="${esc(maps(doc.a))}" target="_blank" rel="noopener">${w.map}: ${esc(doc.a)}</a>` : ''}</div>${by ? `<span class="mark">${esc(by)}</span>` : mark ? `<a class="mark" href="../${{ menu: 'katalogos', guide: 'odigos', cal: 'imerologio' }[doc.t]}/" target="_blank" rel="noopener">${w.mark}</a>` : ''}</footer>`;
 
 const cart = new Map();
 const V = {
@@ -46,7 +47,7 @@ const V = {
   guide() {
     const { S, P } = PHRASES, L = DOC.LANGS.indexOf(lang), kinds = { food: w.food, beach: w.beach, see: w.see2, shop: w.shop, health: w.health };
     const secs = doc.sec.map(s => { const li = s.ph.filter(([id]) => Object.hasOwn(P, id)).filter(([id, v]) => v || !P[id][1]).map(([id, v]) => `<li>${esc(P[id][2 + L].replace('{x}', () => v))}</li>`).join(''), x = T(s.x); return li || x ? `<details${s.k === 'arrive' ? ' open' : ''}><summary>${esc(S[s.k]?.[L] ?? '')}</summary>${li ? `<ul>${li}</ul>` : ''}${x ? `<p>${esc(x)}</p>` : ''}</details>` : ''; }).join('');
-    const f = doc.wifi, tiles = (f.s ? `<button type="button" class="wifi" data-copy="${esc(f.p)}"><span>${w.wifi}</span><b>${esc(f.s)}</b>${f.p ? `<span>${w.pass}: ${esc(f.p)}</span><em>${w.copy}</em>` : ''}</button>` : '') + (doc.in ? `<div><span>${w.in}</span><b>${doc.in}</b></div>` : '') + (doc.out ? `<div><span>${w.out2}</span><b>${doc.out}</b></div>` : '') + (doc.p ? `<a href="tel:${esc(digits(doc.p))}"><span>${w.host}</span><b style="font-size:22px">${esc(doc.p)}</b></a>` : '') + (doc.wa ? `<a href="https://wa.me/${intl(doc.wa)}" target="_blank" rel="noopener"><span>WhatsApp</span><b style="font-size:22px">${esc(doc.wa)}</b></a>` : '');
+    const f = doc.wifi, tiles = (f.s ? f.p ? `<button type="button" class="wifi" data-copy="${esc(f.p)}"><span>${w.wifi}</span><b>${esc(f.s)}</b><span>${w.pass}: ${esc(f.p)}</span><em>${w.copy}</em></button>` : `<div class="wifi"><span>${w.wifi}</span><b>${esc(f.s)}</b></div>` : '') + (doc.in ? `<div><span>${w.in}</span><b>${doc.in}</b></div>` : '') + (doc.out ? `<div><span>${w.out2}</span><b>${doc.out}</b></div>` : '') + (doc.p ? `<a href="tel:${esc(tel(doc.p))}"><span>${w.host}</span><b style="font-size:22px">${esc(doc.p)}</b></a>` : '') + (doc.wa ? `<a href="https://wa.me/${intl(doc.wa)}" target="_blank" rel="noopener"><span>WhatsApp</span><b style="font-size:22px">${esc(doc.wa)}</b></a>` : '');
     return head() + `<main>${tiles && `<div class="tiles">${tiles}</div>`}<div style="padding-top:14px">${secs}</div>${doc.places.length ? `<section><h2>${w.near}</h2>${doc.places.map(p => `<div class="place"><h3>${esc(p.n)}<small>${kinds[p.k]}</small></h3>${T(p.x) ? `<p>${esc(T(p.x))}</p>` : ''}<a href="${esc(maps(p.n + (doc.a ? ', ' + doc.a : '')))}" target="_blank" rel="noopener">${w.dir}</a></div>`).join('')}</section>` : ''}<p class="sos">${w.sos} <a href="tel:112">112</a></p></main>` + foot();
   },
   cal() { return head() + '<main id="cal"></main>' + foot(); },
@@ -56,20 +57,21 @@ const V = {
 const st = { r: 0, i: '', o: '', ppl: 2, view: null };
 const pad = n => String(n).padStart(2, '0'), iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, day = s => new Date(s + 'T12:00'), plus = (s, n) => { const d = day(s); d.setDate(d.getDate() + n); return iso(d); };
 const rate = (r, s) => r.p[doc.months[+s.slice(5, 7) - 1]];
+const limit = r => r.closed.find(c => c > st.i) ?? '9999';
 function cal() {
   const box = $('cal'), r = doc.rooms[Math.min(st.r, doc.rooms.length - 1)]; if (!box) return; if (!r) { box.innerHTML = `<p class="wait">${w.empty}</p>`; return; }
   const now = iso(new Date()), first = now.slice(0, 7), f = (s, o) => day(s).toLocaleDateString(LOC[lang], o), shut = new Set(r.closed), out = !!st.i && !st.o; st.view ??= first;
-  // while the departure day is chosen, the stay may end on the first closed night after arrival, never past it
-  const stop = out ? r.closed.find(c => c > st.i) ?? '9999' : '9999', [Y, M] = st.view.split('-').map(Number), last = iso(new Date(+first.slice(0, 4), +first.slice(5) - 1 + 17, 1)).slice(0, 7);
+  // while the departure day is chosen, the stay may end on the first closed night after arrival; a free day past it starts again from there
+  const stop = out ? limit(r) : '9999', [Y, M] = st.view.split('-').map(Number), last = iso(new Date(+first.slice(0, 4), +first.slice(5) - 1 + 17, 1)).slice(0, 7);
   let cells = Array.from({ length: 7 }, (_, k) => `<span aria-hidden="true">${new Date(2024, 0, k + 1).toLocaleDateString(LOC[lang], { weekday: 'short' }).slice(0, 2)}</span>`).join('') + '<span></span>'.repeat((new Date(Y, M - 1, 1).getDay() + 6) % 7);
-  for (let d = 1, n = new Date(Y, M, 0).getDate(); d <= n; d++) { const s = `${Y}-${pad(M)}-${pad(d)}`, past = s < now, taken = shut.has(s), dis = past || (out && s > st.i ? s > stop : taken), v = rate(r, s);
+  for (let d = 1, n = new Date(Y, M, 0).getDate(); d <= n; d++) { const s = `${Y}-${pad(M)}-${pad(d)}`, past = s < now, taken = shut.has(s), dis = past || (taken && !(out && s === stop)), v = rate(r, s);
     cells += `<button type="button" data-d="${s}" class="${taken && !past ? 'shut ' : ''}${s === st.i || s === st.o ? 'end' : st.o && s > st.i && s < st.o ? 'rng' : ''}"${dis ? ' disabled' : ''} aria-label="${f(s, { weekday: 'long', day: 'numeric', month: 'long' })}${past ? '' : taken ? ', ' + w.na : v ? ', ' + eur(v) : ''}">${d}<small>${past || taken || !v ? '&nbsp;' : v}</small></button>`; }
   const nights = []; if (st.i && st.o) for (let d = st.i; d < st.o; d = plus(d, 1)) nights.push(d);
   const least = st.i ? doc.min[doc.months[+st.i.slice(5, 7) - 1]] : 1, priced = nights.every(d => rate(r, d)), sum = nights.reduce((s, d) => s + rate(r, d), 0), sh = { weekday: 'short', day: 'numeric', month: 'short' };
   const most = Math.max(...doc.rooms.map(x => x.max)); st.ppl = Math.min(st.ppl, most);
   const bad = !st.i ? w.pick : !st.o ? w.pick2 : nights.some(d => shut.has(d)) ? w.shut : nights.length < least ? w.min(least) : st.ppl > r.max ? w.big(r.max) : '';
   // the message is for the owner, so the facts in it are always in Greek too
-  const long = s => day(s).toLocaleDateString('el-GR', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }), text = bad ? '' : `${w.hello}\n${doc.n}${T(r.n) ? ', ' + (r.n.el ?? T(r.n)) : ''}\n${long(st.i)} – ${long(st.o)} (${W.el.nights(nights.length)})\n${st.ppl} άτομα${priced ? `\nΤιμή στη σελίδα: ${sum.toLocaleString('el-GR')} €` : ''}`;
+  const long = s => day(s).toLocaleDateString('el-GR', { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }), text = bad ? '' : `${w.hello}\n${doc.n}${T(r.n) ? ', ' + (r.n.el ?? T(r.n)) : ''}\n${long(st.i)} – ${long(st.o)} (${W.el.nights(nights.length)})\n${st.ppl} ${st.ppl === 1 ? 'άτομο' : 'άτομα'}${priced ? `\nΤιμή στη σελίδα: ${sum.toLocaleString('el-GR')} €` : ''}`;
   box.innerHTML = `${doc.rooms.length > 1 ? `<div class="rooms" role="group">${doc.rooms.map((x, k) => `<button type="button" data-r="${k}" aria-pressed="${x === r}">${esc(T(x.n) || '…')}<small>${w.big(x.max)}</small></button>`).join('')}</div>` : ''}
 <div class="when"><div class="${!st.i ? 'on' : ''}"><span>${w.arr}</span><b>${st.i ? f(st.i, sh) : '–'}</b></div><div class="${out ? 'on' : ''}"><span>${w.dep}</span><b>${st.o ? f(st.o, sh) : '–'}</b></div><label>${w.ppl}<select id="ppl">${Array.from({ length: most }, (_, k) => `<option${k + 1 === st.ppl ? ' selected' : ''}>${k + 1}</option>`).join('')}</select></label></div>
 <div class="mh"><h2>${new Date(Y, M - 1, 1).toLocaleDateString(LOC[lang], { month: 'long', year: 'numeric' })}</h2><div class="step"><button type="button" data-m="-1" aria-label="${w.prev}"${st.view <= first ? ' disabled' : ''}>‹</button><button type="button" data-m="1" aria-label="${w.next}"${st.view >= last ? ' disabled' : ''}>›</button></div></div>
@@ -92,17 +94,18 @@ page.addEventListener('click', async e => {
   // a free link holds the whole page after its #, so a jump inside the page must not write there
   const jump = e.target.closest('.cats a'); if (jump) { e.preventDefault(); return $('c' + jump.dataset.c).scrollIntoView(); }
   const b = e.target.closest('button,a'); if (!b) return; const { dataset: x } = b;
-  if (x.l) { lang = x.l; return draw(); }
+  const back = s => page.querySelector(s)?.focus({ preventScroll: true });
+  if (x.l) { lang = x.l; draw(); return back(`[data-l="${x.l}"]`); }
   if (x.copy !== undefined) { const ok = await copy(x.copy), s = b.querySelector('em') || b, was = s.textContent; if (ok && was !== w.copied) { s.textContent = w.copied; setTimeout(() => { s.textContent = was; }, 1600); } return; }
   if (x.n && b.parentNode.dataset.k) { const k = b.parentNode.dataset.k, n = Math.max(0, Math.min(50, (cart.get(k) || 0) + +x.n)); n ? cart.set(k, n) : cart.delete(k); const y = scrollY; draw(); scrollTo({ top: y, behavior: 'instant' }); page.querySelector(`[data-k="${k}"] button:last-child`)?.focus({ preventScroll: true }); return; }
   if (b.id === 'see') { $('dlg').showModal(); return basket(); }
   if ('x' in x) return $('dlg').close();
   if ('again' in x) return load();
-  if (x.r) { st.r = +x.r; st.i = st.o = ''; return cal(); }
+  if (x.r) { st.r = +x.r; st.i = st.o = ''; cal(); return back(`[data-r="${x.r}"]`); }
   if (x.m) { const [Y, M] = st.view.split('-').map(Number); st.view = iso(new Date(Y, M - 1 + +x.m, 1)).slice(0, 7); cal(); return page.querySelector(`[data-m="${x.m}"]`)?.focus(); }
-  if (x.d) { if (st.i && !st.o && x.d > st.i) st.o = x.d; else { st.i = x.d; st.o = ''; } cal(); page.querySelector(`[data-d="${x.d}"]`)?.focus({ preventScroll: true }); }
+  if (x.d) { if (st.i && !st.o && x.d > st.i && x.d <= limit(doc.rooms[Math.min(st.r, doc.rooms.length - 1)])) st.o = x.d; else { st.i = x.d; st.o = ''; } cal(); page.querySelector(`[data-d="${x.d}"]`)?.focus({ preventScroll: true }); }
 });
-page.addEventListener('change', e => { if (e.target.id === 'ppl') { st.ppl = +e.target.value; cal(); } });
+page.addEventListener('change', e => { if (e.target.id === 'ppl') { st.ppl = +e.target.value; cal(); $('ppl').focus({ preventScroll: true }); } });
 page.addEventListener('input', e => { if (/^o-/.test(e.target.id)) basket(); });
 page.addEventListener('keydown', e => { const k = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -7, ArrowDown: 7 }[e.key], d = e.target.dataset?.d; if (!k || !d) return; e.preventDefault(); let s = d;
   for (let n = 0; n < 62; n++) { s = plus(s, k); if (s < iso(new Date())) return; if (s.slice(0, 7) !== st.view) { st.view = s.slice(0, 7); cal(); } const t = page.querySelector(`[data-d="${s}"]`); if (t && !t.disabled) return t.focus(); } });
