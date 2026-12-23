@@ -1,6 +1,6 @@
 {
 const $=i=>document.getElementById(i),eur=n=>SITE.eur(Math.round(n)),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
-if(ME.name)$('name').textContent=ME.name;
+if(ME.name)$('name').lastChild.textContent=ME.name;
 for(const [k,href,label] of [['phone',v=>'tel:'+v.replace(/[^+\d]/g,''),'Κλήση'],['viber',v=>'viber://chat?number='+encodeURIComponent(v.replace(/[^+\d]/g,'')),'Viber'],['email',v=>'mailto:'+v,'Email']])
   if(ME[k]){const a=document.createElement('a'),s=document.createElement('span');a.href=href(ME[k]);s.textContent=label;a.append(s,ME[k]);if(k==='email')a.id='to';a.onclick=()=>SITE.hit('contact');$('me').append(a)}
 // the form goes to our own server when there is one, otherwise through Formspree, otherwise it stays hidden
@@ -30,10 +30,10 @@ const sum=()=>{const v=+$('inc').value;$('incv').textContent=eur(v);$('com').tex
 // 15% of twenty nights is three
 $('nights').innerHTML='<i></i>'.repeat(20);
 
-// samples: the one in the middle colours the room around it
-const list=$('phones'),items=[...list.children],bgs=[...$('bgs').children],gbs=[...document.querySelectorAll('.gb')];let mid=-1;
-const near=()=>{const c=list.scrollLeft+list.clientWidth/2,i=items.reduce((b,x,j)=>Math.abs(x.offsetLeft+x.offsetWidth/2-c)<Math.abs(items[b].offsetLeft+items[b].offsetWidth/2-c)?j:b,0);if(i===mid)return;mid=i;bgs.forEach((b,j)=>b.classList.toggle('on',j===i));gbs[0].disabled=!i;gbs[1].disabled=i===items.length-1};
-const to=i=>{const x=items[Math.max(0,Math.min(items.length-1,i))];list.scrollTo({left:x.offsetLeft+x.offsetWidth/2-list.clientWidth/2,behavior:calm?'auto':'smooth'})};
+// samples: a row that starts at the text and stops at its last phone
+const list=$('phones'),items=[...list.children],gbs=[...document.querySelectorAll('.gb')],left=x=>x.offsetLeft-items[0].offsetLeft;let mid=0;
+const near=()=>{const at=list.scrollLeft;mid=items.reduce((b,x,j)=>Math.abs(left(x)-at)<Math.abs(left(items[b])-at)?j:b,0);gbs[0].disabled=at<4;gbs[1].disabled=at+list.clientWidth>list.scrollWidth-4};
+const to=i=>list.scrollTo({left:left(items[Math.max(0,Math.min(items.length-1,i))]),behavior:calm?'auto':'smooth'});
 list.addEventListener('scroll',near,{passive:true});addEventListener('resize',near);near();
 gbs.forEach(b=>b.onclick=()=>to(mid+ +b.dataset.dir));
 list.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();to(mid+d)}});
@@ -90,14 +90,15 @@ function letter(subject,body,note){asked=false;subj=subject;const t=$('c-txt').v
 // from a sample: ?d=folder starts the message about it
 {const d=q.get('d'),b=/^[a-z]+$/.test(d||'')&&document.querySelector(`#phones a[href="deigmata/${d}/index.html"] b`);if(b)SITE.server().then(()=>{liked=b.textContent;letter(`Ιστοσελίδα όπως: ${b.textContent}`,`Μου άρεσε το δείγμα «${b.textContent}» και θέλω κάτι αντίστοιχο.\n\nΗ επιχείρησή μου λέγεται: \nΒρίσκεται: \nΣύνδεσμος ή φωτογραφίες: `,`Θέλετε κάτι σαν το «${b.textContent}».`);$('mail').scrollIntoView()})}
 
-// choosing a package shows the extras and the sum; the button writes the message
-const packs=[...document.querySelectorAll('.bells button')],boxes=[...$('extra').querySelectorAll('input')];let pack;
+// choosing a package shows the extras and the sum under its own group; the button writes the message
+const packs=[...document.querySelectorAll('.bells .opt input')],boxes=[...$('extra').querySelectorAll('input')];let pack;
 const picked=()=>boxes.filter(b=>b.checked&&!b.closest('label').hidden),cost=()=>{const once=+pack.dataset.p.match(/\((\d+)/)[1]+picked().filter(b=>!('year'in b.dataset)).reduce((s,b)=>s+ +b.value,0),year=picked().some(b=>'year'in b.dataset);return`${eur(once)} μία φορά, ${pack.closest('.shopb')?25:30} € τον μήνα${year?' και 90 € κάθε άνοιξη':''}`};
 const total=()=>{$('sumup').innerHTML='<b></b><span></span>';$('sumup').firstChild.textContent=cost();$('sumup').lastChild.textContent=[pack.dataset.p.replace(/ \(.*/,''),...picked().map(b=>b.dataset.x.toLowerCase().replace('google','Google'))].join(' + ');
   // once the message is written, it follows every change of mind
   if(asked)write()};
-packs.forEach(b=>b.onclick=()=>{const first=!pack;pack=b;packs.forEach(o=>{o.classList.toggle('on',o===b);o.setAttribute('aria-pressed',o===b)});$('extra').hidden=$('total').hidden=false;$('extra').querySelectorAll('[data-shop]').forEach(l=>{l.hidden=!b.closest('.shopb')});total();if(first)SITE.hit('package');
-  $('extra').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})});
+packs.forEach(b=>b.onchange=()=>{const first=!pack;pack=b;b.closest('.bp').append($('extra'),$('total'));packs.forEach(o=>o.parentNode.classList.toggle('on',o===b));$('extra').hidden=$('total').hidden=false;$('extra').querySelectorAll('[data-shop]').forEach(l=>{l.hidden=!b.closest('.shopb')});total();if(first)SITE.hit('package');
+  // with the arrow keys the choice itself stays in view: centred, since the browser is still scrolling to where it stood before the extras moved
+  const keys=b.matches(':focus-visible');setTimeout(()=>(keys?b.parentNode:$('extra')).scrollIntoView({block:keys?'center':'nearest',behavior:calm?'auto':'smooth'}),60)});
 $('extra').onchange=total;
 const write=()=>{const p=pack.dataset.p,x=picked();letter('Ιστοσελίδα: '+p,`Με ενδιαφέρει: ${p}.${x.length?`\nΜαζί με: ${x.map(b=>`${b.dataset.x} (${b.value} €)`).join(', ')}.`:''}\nΣύνολο: ${cost()}.${liked?`\nΜου άρεσε το δείγμα «${liked}».`:''}\n\nΗ επιχείρησή μου λέγεται: ${typed()}\nΒρίσκεται: \nΣύνδεσμος ή φωτογραφίες: `,`Διαλέξατε: ${$('sumup').lastChild.textContent}, ${cost()}.`);asked=true};
 $('go').onclick=()=>{write();($('f').hidden?$('mail'):$('f')).scrollIntoView({behavior:calm?'auto':'smooth'});$('pick').tabIndex=-1;$('pick').focus({preventScroll:true})};
@@ -107,7 +108,8 @@ $('f').onsubmit=async e=>{e.preventDefault();const need=[$('c-name'),$('c-to')],
   need[0].setAttribute('aria-invalid',!need[0].value.trim());need[1].setAttribute('aria-invalid',!(/^\S+@\S+\.\S+$/.test(to)||to.replace(/\D/g,'').length>=10));
   const bad=need.find(i=>i.getAttribute('aria-invalid')==='true');if(bad){say('Συμπληρώστε το όνομά σας και ένα σωστό τηλέφωνο ή email.');return bad.focus()}
   $('send').disabled=true;say('Αποστολή…');
-  try{const s=await SITE.server();if(!s&&!ME.form)throw 0;const r=s?await SITE.call('lead',{method:'POST',body:{name:$('c-name').value,to,kind:'Ιστοσελίδα',biz:$('c-biz').value,text:$('c-txt').value,ref:SITE.ref(),site:$('f').elements._gotcha.value}}):await fetch(ME.form,{method:'POST',headers:{Accept:'application/json'},body:new FormData($('f'))});if(!r.ok)throw 0;SITE.hit('lead');$('f').reset();$('pick').hidden=true;ready='';head='—';asked=false;link();say('Ευχαριστώ! Το μήνυμα στάλθηκε και θα σας απαντήσω σύντομα.')}
-  catch{say('Δεν στάλθηκε. Δοκιμάστε ξανά σε λίγο.'+(ME.phone?' Ή καλέστε στο '+ME.phone+'.':''))}
+  try{const s=await SITE.server();if(!s&&!ME.form)throw 0;const r=s?await SITE.call('lead',{method:'POST',body:{name:$('c-name').value,to,kind:'Ιστοσελίδα',biz:$('c-biz').value,text:$('c-txt').value,ref:SITE.ref(),site:$('f').elements._gotcha.value}}):await fetch(ME.form,{method:'POST',headers:{Accept:'application/json'},body:new FormData($('f'))});if(!r.ok)throw r.status;SITE.hit('lead');$('f').reset();$('pick').hidden=true;ready='';head='—';asked=false;link();say('Ευχαριστώ! Το μήνυμα στάλθηκε και θα σας απαντήσω σύντομα.')}
+  catch(e){say(e===429?SITE.FULL:'Δεν στάλθηκε. Δοκιμάστε ξανά σε λίγο, ή με email ή τηλέφωνο.');
+    const ways=document.createElement('span');for(const [on,t,href] of [[ME.email,'Με email',()=>$('to').href],[ME.phone,'Κλήση',()=>'tel:'+SITE.digits(ME.phone)]])if(on){const a=document.createElement('a');a.className='btn o';a.textContent=t;a.href=href();a.onclick=()=>{a.href=href()};ways.append(a)}$('msg').append(ways)}
   $('send').disabled=false};
 }

@@ -5,19 +5,25 @@ import { mailOn, send, tell } from '../mail.mjs';
 import { settle } from './pay.mjs';
 
 const day = d => new Date(d + 'T12:00Z').toLocaleDateString('el-GR', { day: 'numeric', month: 'long', year: 'numeric' });
-// the name is whatever someone typed: an address or a phone in it is left out, so that these letters cannot carry anyone's advertising
-const letter = ({ doc, paid, until, mail }) => { const p = PRODUCTS[doc.t], n = doc.n.replace(/\S*(?:\/\/|\.\p{L}{2,})\S*|\+?\d[\d\s().-]{6,}/giu, '').trim() || p.name; return { to: mail, subject: `${paid ? 'Ο χρόνος' : 'Η δοκιμή'} για «${n}» τελειώνει στις ${day(until)}`.replace(/[\r\n]+/g, ' '), text: `Καλησπέρα σας.\n\n${paid ? 'Ο χρόνος που έχετε πληρώσει' : 'Η δωρεάν δοκιμή'} για τη σελίδα «${n}» τελειώνει στις ${day(until)}. Μετά σταματά να φαίνεται.\n\nΑν θέλετε να συνεχίσει: ${p.price} € ${p.years === 1 ? 'για έναν χρόνο' : `μία φορά, για ${p.years} χρόνια`}. Η διεύθυνση και το QR μένουν ίδια. Ανοίξτε τη σελίδα με τον σύνδεσμο που είναι το κλειδί σας, ή από τη συσκευή που τη φτιάξατε:\n${process.env.URL || ''}/${p.path}/\n\nΑν δεν τη χρειάζεστε, δεν κάνετε τίποτα και δεν χρωστάτε τίποτα.\n\nΤο μήνυμα ήρθε επειδή ζητήσατε υπενθύμιση όταν φτιάχνατε τη σελίδα. Αν δεν ήσασταν εσείς, απαντήστε μου και το σβήνω.\nΚατώφλι` }; };
+// the address is one nobody confirmed and the page's name is whatever a stranger typed, so the letter names only the product and cannot carry anyone's words
+const letter = ({ doc, paid, until, mail }) => { const p = PRODUCTS[doc.t]; return { to: mail, subject: `${paid ? 'Ο χρόνος της σελίδας σας' : 'Η δοκιμή της σελίδας σας'} τελειώνει στις ${day(until)} (${p.name})`, text: `Καλησπέρα σας.\n\n${paid ? 'Ο χρόνος που έχετε πληρώσει' : 'Η δωρεάν δοκιμή'} για τη σελίδα σας (${p.name}) τελειώνει στις ${day(until)}. Μετά σταματά να φαίνεται.\n\nΑν θέλετε να συνεχίσει: ${p.price} € ${p.years === 1 ? 'για έναν χρόνο' : `μία φορά, για ${p.years} χρόνια`}. Η διεύθυνση και το QR μένουν ίδια. Ανοίξτε τη σελίδα με τον σύνδεσμο που είναι το κλειδί σας, ή από τη συσκευή που τη φτιάξατε:\n${process.env.URL || ''}/${p.path}/\n\nΑν δεν τη χρειάζεστε, δεν κάνετε τίποτα και δεν χρωστάτε τίποτα.\n\nΤο μήνυμα ήρθε επειδή ζητήσατε υπενθύμιση όταν φτιάχνατε τη σελίδα. Αν δεν ήσασταν εσείς, απαντήστε μου και το σβήνω.\nΚατώφλι` }; };
 export default async (req, context, store = open(), say = tell, post = m => (mailOn() ? send(m) : Promise.reject(new Error('mail is off')))) => {
-  const ends = [], now = today(), soon = today(Date.now() + 14 * DAY), next = today(Date.now() + 3 * DAY);
+  const ends = [], gone = [], now = today(), due = r => r.until < today(Date.now() - (r.paid ? 365 : 90) * DAY), soon = today(Date.now() + 14 * DAY), next = today(Date.now() + 3 * DAY);
+  // yesterday's counts of who made a page or sent a message; what is left holds nobody
+  for (const name of ['made', 'sent']) await update(store, name, m => (m && m.d !== now ? { d: now, n: 0 } : null)).catch(e => console.error('counts', e.message));
   const { blobs } = await store.list({ prefix: 'page/' });
-  for (const { key } of blobs) {
+  const look = async ({ key }) => {
     let r = await store.get(key, { type: 'json' });
     // a payment nobody came back from is noticed here too; while Stripe does not answer, the page stays
     if (r?.cs) r = await settle(store, key.slice(5), r).catch(() => null);
-    if (!r) continue;
-    if (r.until >= now && r.until <= (r.paid ? soon : next)) ends.push([key, r]);
-    if (r.until < today(Date.now() - (r.paid ? 365 : 90) * DAY)) await erase(store, key.slice(5));
-  }
+    if (!r) return;
+    if (due(r)) gone.push(key);
+    return r.until >= now && r.until <= (r.paid ? soon : next) && [key, r];
+  };
+  // twenty at once, because Netlify stops this job at thirty seconds; a page that fails holds nothing else up and is looked at again the night after
+  for (let n = 0; n < blobs.length; n += 20) ends.push(...(await Promise.all(blobs.slice(n, n + 20).map(b => look(b).catch(e => console.error('page', b.key, e.message))))).filter(Boolean));
+  // one after another, because they all write in the same record of money received. After ten seconds the rest wait for the next night, so that the letters still go. Each is read again first: it may have been paid, or have a payment page open, since the look above
+  const from = Date.now(); for (const key of gone) if (Date.now() - from < 10_000) await store.get(key, { type: 'json' }).then(r => r && !r.cs && due(r) && erase(store, key.slice(5))).catch(e => console.error('page', key, e.message));
   const old = x => Date.now() - Date.parse(x.at) >= 365 * DAY;
   await update(store, 'leads', all => (all?.some(old) ? all.filter(x => !old(x)) : null));
   // the letters come last, so a mailbox that does not answer holds nothing else up. What went out is noted with the end it was about: a night that fails is made up for the night after, and nobody hears twice.

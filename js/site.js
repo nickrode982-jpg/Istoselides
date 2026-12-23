@@ -21,6 +21,8 @@ const ref = () => { const a = store.get('apo'); return a && Date.now() - a.at < 
 const copy = async s => { try { await navigator.clipboard.writeText(s); return true; } catch { const t = document.createElement('textarea'); t.value = s; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } };
 const mail = (subject, text) => `mailto:${ME.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
 
+// the server takes ten messages a day from one caller, and Netlify five calls a minute
+const FULL = 'Δεν στάλθηκε, γιατί έχουν σταλεί πολλά μηνύματα από τη σύνδεσή σας. Στείλτε το με email ή καλέστε με.';
 // a window with the customer's message written for them. With a server it is sent from here; without one, their own email or Viber sends it
 let dlg;
 const order = async ({ title, lead, kind, text }) => {
@@ -42,7 +44,7 @@ const order = async ({ title, lead, kind, text }) => {
       b.disabled = true; msg.textContent = 'Στέλνεται…';
       const r = await call('lead', { method: 'POST', body: { name: n.value, to: t.value, kind, text: box.value, ref: ref() } });
       if (r.ok) { hit('lead'); form.remove(); box.parentNode.remove(); ways.remove(); $('h2').textContent = 'Το έλαβα'; $('h2').tabIndex = -1; $('h2').focus(); $('p').textContent = 'Θα σας απαντήσω το συντομότερο. Αν βιάζεστε, καλέστε με.'; msg.textContent = ''; return; }
-      b.disabled = false; msg.textContent = 'Δεν στάλθηκε. Δοκιμάστε με email ή τηλέφωνο.'; if (ways.children.length === 1) mine(true);
+      b.disabled = false; msg.textContent = r.status === 429 ? FULL : 'Δεν στάλθηκε. Δοκιμάστε με email ή τηλέφωνο.'; ways.replaceChildren(...(r.status === 429 ? [] : [b])); mine(r.status !== 429);
     }); form.onsubmit = e => { e.preventDefault(); send.click(); }; if (ME.phone) btn('Κλήση', true, 'tel:' + digits(ME.phone));
   } else mine(false);
 };
@@ -52,11 +54,20 @@ const save = (name, blob) => { const a = document.createElement('a'); a.href = U
 const png = async (mark, size = 1600) => { const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(mark.replace('<svg ', `<svg width="${size}" height="${size}" `)); await i.decode(); const c = document.createElement('canvas'); c.width = c.height = size; c.getContext('2d').drawImage(i, 0, 0, size, size); return new Promise(r => c.toBlob(r)); };
 
 const burger = document.querySelector('.burger'), links = document.getElementById('links');
-if (burger) { const set = o => { links.classList.toggle('open', o); burger.setAttribute('aria-expanded', o); }; burger.onclick = () => set(!links.classList.contains('open')); links.onclick = () => set(false); addEventListener('keydown', e => { if (e.key === 'Escape' && links.classList.contains('open')) { set(false); burger.focus(); } }); }
+if (burger) {
+  const nav = burger.closest('.nav'), isOpen = () => links.classList.contains('open'), set = o => { links.classList.toggle('open', o); burger.setAttribute('aria-expanded', o); };
+  // detail 0: opened from the keyboard. The links come before the button in the page, so the focus goes to them
+  burger.onclick = e => { set(!isOpen()); if (!isOpen()) burger.focus(); else if (!e.detail) links.querySelector('a').focus(); };
+  nav.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
+  addEventListener('pointerdown', e => { if (!nav.contains(e.target)) set(false); });
+  addEventListener('blur', () => set(false)); // a tap in an iframe reaches this page only as a blur
+  nav.addEventListener('focusout', e => { if (e.relatedTarget && !nav.contains(e.relatedTarget)) set(false); });
+  addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) { set(false); burger.focus(); } });
+}
 document.querySelectorAll('[data-order]').forEach(b => { b.onclick = () => order({ title: b.dataset.title || 'Το μήνυμά σας', lead: b.dataset.lead || 'Συμπληρώστε ό,τι θέλετε και στείλτε το.', kind: b.dataset.order, text: b.dataset.text || '' }); });
 document.querySelectorAll('[data-me]').forEach(a => { const k = a.dataset.me; if (!ME[k]) return a.remove(); a.textContent ||= ME[k]; a.href = k === 'email' ? 'mailto:' + ME.email + (ref() ? `?body=${encodeURIComponent(`\n\n(${document.documentElement.lang === 'el' ? 'Από συνεργάτη' : 'Referred by'}: ${ref()})`)}` : '') : (k === 'viber' ? 'viber://chat?number=' : 'tel:') + (k === 'viber' ? encodeURIComponent(digits(ME[k])) : digits(ME[k])); });
 // what is true only with the server says something else without it
 const off = document.querySelectorAll('[data-off]'); if (off.length) server().then(s => { if (s === null) off.forEach(x => { x.textContent = x.dataset.off; }); });
 if (document.body.dataset.page) hit(document.body.dataset.page);
-return { base, api, eur, store, call, server, hit, ref, copy, mail, order, svg, save, png, digits };
+return { FULL, base, api, eur, store, call, server, hit, ref, copy, mail, order, svg, save, png, digits };
 })();
