@@ -144,8 +144,9 @@
 .bells .on input{border:7px solid var(--night)}
 .extra{border:0;margin:16px 0 0;padding:0;scroll-margin-bottom:150px}.extra legend{font-size:1.1875rem;font-weight:600;padding:0 0 10px}
 .extra label{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 14px;align-items:start;padding:12px 0;border-top:1px solid var(--line);cursor:pointer;line-height:1.4}
-.extra input{width:24px;height:24px;margin:0;accent-color:var(--night)}.extra b{display:block;color:var(--ink)}.extra span{color:var(--soft);font-size:1rem}
-.total{position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding:14px 0;background:#fff;border-top:2px solid var(--night)}
+.extra input{scroll-margin-bottom:11em;width:24px;height:24px;margin:0;accent-color:var(--night)}.extra b{display:block;color:var(--ink)}.extra span{color:var(--soft);font-size:1rem}
+/* sticky, unless the text is large for the screen: then the sum would cover the choices, and a far negative bottom lets it go */
+.total{position:sticky;bottom:min(0px,(100vw - 17em)*99);z-index:5;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center;justify-content:space-between;padding:14px 0;background:#fff;border-top:2px solid var(--night)}
 .total p{flex:1 1 240px;line-height:1.4}.total b{display:block;font-size:1.25rem;line-height:1.3;font-variant-numeric:lining-nums}.total span{color:var(--soft);font-size:1rem}
 @media(max-width:860px){.bells{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.opt{padding:16px 16px 16px 50px}.opt input{left:16px;top:19px}.extra em{max-width:5em;white-space:normal;text-align:right}.total p{flex-basis:100%}.total .btn{width:100%}}

@@ -110,6 +110,6 @@ $('f').onsubmit=async e=>{e.preventDefault();const need=[$('c-name'),$('c-to')],
   $('send').disabled=true;say('Αποστολή…');
   try{const s=await SITE.server();if(!s&&!ME.form)throw 0;const r=s?await SITE.call('lead',{method:'POST',body:{name:$('c-name').value,to,kind:'Ιστοσελίδα',biz:$('c-biz').value,text:$('c-txt').value,ref:SITE.ref(),site:$('f').elements._gotcha.value}}):await fetch(ME.form,{method:'POST',headers:{Accept:'application/json'},body:new FormData($('f'))});if(!r.ok)throw r.status;SITE.hit('lead');$('f').reset();$('pick').hidden=true;ready='';head='—';asked=false;link();say('Ευχαριστώ! Το μήνυμα στάλθηκε και θα σας απαντήσω σύντομα.')}
   catch(e){say(e===429?SITE.FULL:'Δεν στάλθηκε. Δοκιμάστε ξανά σε λίγο, ή με email ή τηλέφωνο.');
-    const ways=document.createElement('span');for(const [on,t,href] of [[ME.email,'Με email',$('to')?.href],[ME.phone,'Κλήση','tel:'+SITE.digits(ME.phone)]])if(on){const a=document.createElement('a');a.className='btn o';a.textContent=t;a.href=href;ways.append(a)}$('msg').append(ways)}
+    const ways=document.createElement('span');for(const [on,t,href] of [[ME.email,'Με email',()=>$('to').href],[ME.phone,'Κλήση',()=>'tel:'+SITE.digits(ME.phone)]])if(on){const a=document.createElement('a');a.className='btn o';a.textContent=t;a.href=href();a.onclick=()=>{a.href=href()};ways.append(a)}$('msg').append(ways)}
   $('send').disabled=false};
 }

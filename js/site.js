@@ -21,8 +21,8 @@ const ref = () => { const a = store.get('apo'); return a && Date.now() - a.at < 
 const copy = async s => { try { await navigator.clipboard.writeText(s); return true; } catch { const t = document.createElement('textarea'); t.value = s; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } };
 const mail = (subject, text) => `mailto:${ME.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
 
-// the server takes ten messages a day from one caller
-const FULL = 'Δεν στάλθηκε. Σήμερα έχουν ήδη σταλεί πολλά μηνύματα από τη σύνδεσή σας. Στείλτε το με email ή καλέστε με.';
+// the server takes ten messages a day from one caller, and Netlify five calls a minute
+const FULL = 'Δεν στάλθηκε, γιατί έχουν σταλεί πολλά μηνύματα από τη σύνδεσή σας. Στείλτε το με email ή καλέστε με.';
 // a window with the customer's message written for them. With a server it is sent from here; without one, their own email or Viber sends it
 let dlg;
 const order = async ({ title, lead, kind, text }) => {
