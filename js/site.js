@@ -83,7 +83,8 @@ document.querySelectorAll('[data-me]').forEach(a => { const k = a.dataset.me; if
 // what is true only with the server says something else without it
 const off = document.querySelectorAll('[data-off]'); if (off.length) server().then(s => { if (s === null) off.forEach(x => { if (x.dataset.off) x.textContent = x.dataset.off; else x.remove(); }); });
 // a word at the end of every free tool
-document.querySelectorAll('[data-say]').forEach(b => { b.onclick = () => order({ title: 'Γράψτε μου', lead: 'Πείτε μου τι χρειάζεστε και σας απαντώ.', kind: b.dataset.say, text: `Καλησπέρα σας. Σας βρήκα από το «${b.dataset.say}».\n\nΤο μέρος μου λέγεται: \nΒρίσκεται: \nΧρειάζομαι: ` }); });
+document.querySelectorAll('[data-say]').forEach(b => { b.onclick = e => { e.preventDefault(); const { say: from, want } = b.dataset, sells = want !== undefined;
+  order({ title: 'Γράψτε μου', lead: sells ? 'Συμπληρώστε ό,τι θέλετε. Σας απαντώ και σας ετοιμάζω δωρεάν δείγμα.' : 'Πείτε μου τι χρειάζεστε και σας απαντώ.', kind: from, text: `Καλησπέρα σας. ${want ? `Με ενδιαφέρει: ${from}, ${want.toLowerCase()}.` : sells ? 'Θα ήθελα ένα δωρεάν δείγμα.' : `Σας βρήκα από το «${from}».`}\n\nΤο μέρος μου λέγεται: \nΒρίσκεται: \n${sells ? 'Σύνδεσμος ή φωτογραφίες: \n\nΤο όνομά μου' : 'Χρειάζομαι'}: ` }); }; });
 if (document.body.dataset.page) hit(document.body.dataset.page);
 return { FULL, base, api, eur, store, call, server, hit, ref, copy, mail, order, svg, save, png, digits, link, secret };
 })();

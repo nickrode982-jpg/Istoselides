@@ -49,7 +49,7 @@ test('prices in the pages are the ones charged', () => {
   assert.deepEqual(old, [], 'pages that do not say this');
 });
 test('the prices of a whole website are the same on every page that names them', () => {
-  const home = Object.fromEntries([...text('index.html').matchAll(/<label class="opt">.*?<b>([^<]+)<\/b><em>(\d+) €<\/em>/g)].map(m => [m[1], m[2]])), rows = f => [...text(f).matchAll(/<div><b>([^<]+)<\/b><span>[^<]*<\/span><em>(\d+) €<\/em>/g)].map(m => [m[1], m[2]]);
+  const home = Object.fromEntries([...text('index.html').matchAll(/<label class="opt">.*?<b>([^<]+)<\/b><em>(\d+) €<\/em>/g)].map(m => [m[1], m[2]])), rows = f => [...text(f).matchAll(/data-want="[^"]*, (\d+) €"><b>([^<]+)<\/b><span>[^<]*<\/span><em>(\d+) €<\/em>/g)].map(m => { assert.equal(m[1], m[3], f); return [m[2], m[3]]; });
   for (const [, p, x] of text('index.html').matchAll(/data-p="[^"(]*\((\d+) €\)"><b>[^<]*<\/b><em>(\d+) €/g)) assert.equal(p, x, 'what the sum charges');
   const nums = Object.values(home).map(Number), ld = [...text('index.html').matchAll(/"@type": "Offer", "name": "[^"]*", "price": "(\d+)"/g)].map(m => +m[1]); assert.deepEqual(ld, nums); assert.ok(text('index.html').includes(`"priceRange": "${Math.min(...nums)}–${Math.max(...nums)} €"`));
   const [, shop, stay] = text('js/home.js').match(/'\.shopb'\)\?(\d+):(\d+)/), { menu, cal } = globalThis.PRODUCTS;

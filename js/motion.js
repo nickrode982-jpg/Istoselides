@@ -26,7 +26,7 @@ if (!still) {
   document.addEventListener('focusin', e => { const x = e.target.closest('.wait'); if (x) { io.unobserve(x); x.classList.remove('wait'); } });
 }
 
-const rooms = all('.hero,.sum,#mail,.top,.sec.dark'), cards = all('.own,.do,.me a,.opt'), phones = all('.phones a');
+const rooms = all('.hero,.sum,#mail,.top,.sec.dark,.dark-end'), cards = all('.own,.do,.me a,.opt'), phones = all('.phones a');
 if (!still) { rooms.forEach(x => x.classList.add('glow')); cards.forEach(x => x.classList.add('lit')); }
 
 if (!still && !mouse) {
