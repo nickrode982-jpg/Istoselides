@@ -27,6 +27,7 @@ const FULL = say('Δεν στάλθηκε, γιατί έχουν σταλεί π
 // a window with the customer's message written for them. With a server it is sent from here; without one, their own email or Viber sends it
 let dlg;
 const order = async ({ title, lead, kind, text }) => {
+  hit('order');
   const full = text + (ref() ? `\n\n(${say('Από συνεργάτη', 'Referred by')}: ${ref()})` : '');
   dlg?.remove(); dlg = document.createElement('dialog'); dlg.className = 'send'; dlg.setAttribute('aria-labelledby', 'send-h');
   dlg.innerHTML = `<button type="button" class="x" aria-label="${say('Κλείσιμο', 'Close')}">×</button><h2 id="send-h"></h2><p></p><form novalidate hidden><label class="fld">${say('Όνομα', 'Name')}<input name="name" autocomplete="name" maxlength="80"></label><label class="fld">${say('Τηλέφωνο ή email', 'Phone or email')}<input name="to" autocomplete="email" maxlength="120"></label></form><label class="fld">${say('Το μήνυμα', 'Your message')}<textarea rows="6" maxlength="5000"></textarea></label><p class="msg" role="status"></p><div class="ways"></div>`;

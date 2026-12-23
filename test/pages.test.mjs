@@ -113,3 +113,10 @@ test('what a dish costs and what it should sell for', () => {
   // 100 g of a thing at 10 € a kilo is 1 €; at 25% of a price with 13% on top that is 4,52, so 5 €
   const one = calc({ m: '1', w: '0', t: '25', v: '13', p: '4', l: [['α', '100', 'g', '10']] }); assert.equal(one.cost, 1); assert.equal(one.price, 5); assert.equal(one.now, 4); assert.equal(calc({ m: '', w: '', t: '', v: '', p: '', l: [] }).cost, 0);
 });
+
+test('every page and action that is counted is let in by the server and has a name in the office', () => {
+  const list = text('netlify/functions/hit.mjs').match(/EVENTS = (\[[^\]]*\])/)[1].match(/[a-z-]+/g), names = text('js/office.js').match(/const LABEL = \{(.*?)\};/s)[1];
+  const js = readdirSync(join(root, 'js')).map(f => text('js/' + f)).join('\n'), sent = [...own.map(f => text(f).match(/data-page="([a-z-]+)"/)?.[1]).filter(Boolean), ...[...js.matchAll(/\bhit\('([a-z]+)'\)/g)].map(m => m[1])];
+  assert.deepEqual([...new Set(sent)].filter(e => !list.includes(e)), []);
+  assert.deepEqual(list.filter(e => !new RegExp(`(^|[ '])${e}'?: `).test(names)), []);
+});

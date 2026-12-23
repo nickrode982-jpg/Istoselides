@@ -2,7 +2,7 @@
 // Kept as hits/YYYY-MM = {event: {day: n}} and views/slug = {day: n}. Two visits in the same instant may retry; a count that still fails is dropped.
 import { isSlug, open, read, today, update } from '../lib.mjs';
 
-export const EVENTS = ['home', 'katalogos', 'odigos', 'imerologio', 'elegxos', 'ektyposi', 'synergates', 'promitheia', 'telos', 'piata', 'allergiogona', 'kritikes', 'qr', 'oroi', 'en', 'named', 'package', 'contact', 'lead', 'publish-menu', 'publish-guide', 'publish-cal', 'pay', 'code', 'check', 'print', 'order'];
+export const EVENTS = ['home', 'domatia', 'magazi', 'katalogos', 'odigos', 'imerologio', 'elegxos', 'ektyposi', 'synergates', 'promitheia', 'telos', 'climate-fee', 'minymata', 'kostos', 'piata', 'allergiogona', 'kritikes', 'qr', 'oroi', 'en', 'named', 'package', 'contact', 'lead', 'publish-menu', 'publish-guide', 'publish-cal', 'pay', 'code', 'check', 'print', 'order'];
 export default async (req, context, store = open()) => {
   const b = req.method === 'POST' && await read(req, 300), d = today(), ok = new Response(null, { status: 204 });
   if (!b) return new Response(null, { status: 400 });
