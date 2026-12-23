@@ -862,14 +862,19 @@ const sheet = s => { let l = s.replace(/\r/g, '').split('\n'); const most = re =
 const MANY = /^(?:\d{1,3}[.,]\d{1,2}\s*€?\s+)+\d{1,3}[.,]\d{1,2}\s*€?$/;
 const KIND = /^(?:πιτσ|κρεπ|βαφλ|ομελετ|μακαρον|ποικιλι|σαλατ|σουπ|πιτα|κρασι|μπιρ|μπυρ|ουζο|τσιπουρ|τσικουδ|ρακι|ρακη|ουισκ|βοτκ|τζιν|ρουμι|τεκιλ|λικερ|μαστιχ|σοκολατ|τσαι|καφε|χυμ|παγωτ|τουρτ|γρανιτ|σαγκρ|γυρο|σκεπαστ|καλαμακι|κοντοσουβλ|κοτοπουλ|μοσχαρ|χοιριν|αρν|κατσικ|μπριζολ|μπιφτεκ|λουκανικ|τηγανι|γαριδ|χταποδ|καλαμαρ|σαγανακ|φετα|ριζοτ|κρουασαν|μπουγατσ|γλυκ)[α-ω]*$/;
 const isDish = l => { const k = norm(l); return /[α-ω]/.test(DOC.plain(l)) && !KIND.test(DOC.plain(l)) && groups.some((x, i) => i && x.i.some(d => norm(d.el) === k)); };
+// what stands after the price at the end of a line. «Μουσακάς 9 (1,3,7)», «9,00€ 1,3,7», «9 (Α,Γ)»: codes of allergens, not a second price, and they are left out. «Σοκολάτα 3,5 (ζεστή)», «Καλαμάρι 12 (κατεψυγμένο)»: the number before the words is the price
+const ends = raw => { const few = t => t.split(/[\s,.·-]+/).filter(Boolean).every(x => +x > 0 && +x < 15), rows = raw.split('\n').map(l => l.trimEnd()), last = l => { const k = l.lastIndexOf(' '); return [l.slice(0, k).trimEnd(), l.slice(k + 1)]; }, price = /\d[.,]\d{1,2}(?:€|ευρ[ώω])?$|\d€$|€\d{1,3}$/, coded = rows.some(l => { const [a, b] = last(l); return /^\d{1,2}(?:,\d{1,2}){2,}$/.test(b) && few(b) && price.test(a); });
+  return rows.map(l => { const end = l.at(-1), k = end === ')' ? l.lastIndexOf('(') : end === ']' ? l.lastIndexOf('[') : -1; if (k > 0) { const a = l.slice(0, k).trimEnd(), b = l.slice(k + 1, -1).trim(); if (!/[a-zα-ωά-ώ]/i.test(a) || !/\d(?:\s?(?:€|ευρ[ώω]))?$/.test(a)) return l; if ((/^[\d\s,.·-]+$/.test(b) && few(b)) || /^[A-ZΑ-Ω](?:[\s,.·-]+[A-ZΑ-Ω])*$/.test(b)) return a; return /[a-zα-ωά-ώ]/i.test(b) && !/^(?:lt|ml|cl|λίτρ|κιλ|gr|γρ|kg|άτομ|ατόμ|τεμ)/i.test(b) && /[a-zα-ωά-ώ)]\s+(?:[1-9]\d{0,2}[.,]\d{1,2}|[2-9]|[1-9]\d{1,2})$/i.test(a) && !/\d.*\s\d/.test(a) ? `${a}€ ${l.slice(k)}` : l; }
+    if (!coded) return l; const [a, b] = last(l); return /^\d{1,2}(?:,\d{1,2})*$/.test(b) && few(b) && price.test(a) ? a : l; }).join('\n'); };
 const parse = raw => {
   let all = '';
+  raw = ends(raw);
   const s = tidy(sheet(raw)), stars = /^\s*\(?\*+\)?\s*[:=]?\s*(?:τα\s+)?κατεψ/im.test(DOC.plain(raw));
   const known = l => { const k = norm(l.replace(/\s*\([^)]*\)$|:$/g, '')); return groups.some((x, i) => norm(x.el) === k || (!i && x.i.some(d => d.en.toLowerCase() === k)) || (!i && x.i.some(d => norm(d.el) === k))); };
   // prices alone on their lines are prices without a sign too, when there are more than one of them
   const rowsOf = s.split('\n'), bare = /^\s*\d{1,3}(?:[.,]\d{1,2})?\s*$/, alone = rowsOf.filter(l => bare.test(l)).length > 1;
   let gap = false; const L = [];
-  for (const raw of rowsOf.map(l => (alone && bare.test(l) ? l.trim() + '€' : l.replace(/^(.*[a-zα-ωά-ώ].*\s)([1-9]\d{0,2}[.,]\d{1,2})(\s*\((?!\s*(?:lt|ml|cl|λίτρ|κιλ))[^()]*\))$/i, '$1$2€$3')))) { const l = raw.replace(/\s+/g, ' ').trim(); if (l && !FOOT.test(l)) { const m = l.match(/^([^:\d]{3,40}):\s+(.*[α-ωά-ώa-z]{3}.*\d.*)$/i); if (m && known(m[1])) L.push({ l: m[1] + ':', gap }, { l: m[2], gap: false }); else L.push({ l, gap }); } gap = !l; }
+  for (const raw of rowsOf.map(l => (alone && bare.test(l) ? l.trim() + '€' : l))) { const l = raw.replace(/\s+/g, ' ').trim(); if (l && !FOOT.test(l)) { const m = l.match(/^([^:\d]{3,40}):\s+(.*[α-ωά-ώa-z]{3}.*\d.*)$/i); if (m && known(m[1])) L.push({ l: m[1] + ':', gap }, { l: m[2], gap: false }); else L.push({ l, gap }); } gap = !l; }
   const low = l => /^[(a-zα-ωά-ώ]/.test(l);
   // «Μεζέδες (όλα 5€)»: the same price for every name under it
   L.forEach((x, i) => { const own = priced(x.l), m = x.l.match(ALL) || (own?.length === 1 && known(own[0].n.el) && L[i + 2] && [1, 2].every(n => !L[i + n].gap && !low(L[i + n].l) && !known(L[i + n].l) && !/\d/.test(L[i + n].l)) && [0, own[0].n.el, own[0].p]); if (!m) return; let k = i + 1; for (; L[k] && !L[k].gap && !low(L[k].l) && !known(L[k].l) && !priced(L[k].l); k++) L[k].l += ` ${m[2]}€`; if (k > i + 1) x.l = m[1] + ':'; });
@@ -917,6 +922,6 @@ const missed = (raw, g) => { const words = s => norm(s).match(/[a-zα-ω]{3,}/g)
   return [...new Set(lines.filter((l, n) => { const k = norm(l); if (!words(l).length || /\d/.test(l) || FOOT.test(l) || /(?:^|\s)τιμη$/.test(DOC.plain(l)) || groups.some(x => norm(x.el) === k) || (n < first && !isDish(l)) || names.some(x => x.includes(k))) return false;
     // the name of a dish over dishes that are not of its kind
     if (titles.includes(k)) return isDish(l) && g.some(x => norm(x.n.el) === k && find(x.i[0].n.el));
-    return !words(l).some(x => all.has(x)) || (l[0] !== l[0].toLowerCase() && inside.some(d => d.includes(k)) && (isDish(l) || (/[α-ω]/.test(DOC.plain(l)) && !/,|^(?:Με|Σε|Από|Και|Χωρίς|Για|Όλα|Όλες|Σερβίρ|Συνοδεύ|Φρέσκ|Τα|Οι|Η|Ο|Το) ?/.test(l) && l.split(' ').length < 4))); }))].map(l => l.slice(0, 60)); };
+    return !words(l).some(x => all.has(x)) || (l[0] !== l[0].toLowerCase() && inside.some(d => d.includes(k)) && (isDish(l) || KIND.test(DOC.plain(l)) || (/[α-ω]/.test(DOC.plain(l)) && !/,|^(?:Με|Σε|Από|Και|Χωρίς|Για|Όλα|Όλες|Σερβίρ|Συνοδεύ|Φρέσκ|Τα|Οι|Η|Ο|Το) ?/.test(l) && l.split(' ').length < 4))); }))].map(l => l.slice(0, 60)); };
 return { groups, find, look, beside, parse, missed, isDish };
 })();

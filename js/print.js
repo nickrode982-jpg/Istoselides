@@ -49,7 +49,8 @@ const given = location.hash.includes('=') ? location.hash.slice(1) : ''; let own
 for (const [k, v] of new URLSearchParams(given || store.get('print', ''))) if (['k', 'n', 'look', 's', 'p', 'u', 'h', 'from', 'to', 'x'].includes(k) && (k !== 'k' || has(KINDS, v)) && (k !== 'look' || has(LOOK, v))) F.elements[k].value = v.slice(0, 1000);
 // whoever comes from their own page lands on their card, not on the introduction
 if (/^#k=/.test(location.hash)) $('sxedio').scrollIntoView({ behavior: 'instant' });
-F.oninput = () => { own = true; draw(); }; F.onsubmit = e => e.preventDefault();
+// what came by link and was then changed is yours: a reload must not bring the link's version back
+F.oninput = () => { if (given) history.replaceState(null, '', location.pathname + location.search); own = true; draw(); }; F.onsubmit = e => e.preventDefault();
 $('pr').onclick = () => { hit('print'); print(); };
 $('po').onclick = () => { const T = TXT[kind()], st = state(); if (kind() === 'wifi') st.set('p', '…'); order({ title: `${T.n} ${T.unit}, ${eur(T.price)}`, lead: 'Σας στέλνω πρώτα εικόνα για έγκριση. Πληρώνετε πριν τυπωθούν, με κατάθεση ή IRIS.', kind: 'Παραγγελία εκτύπωσης', text: `Καλησπέρα σας. Θέλω τυπωμένα: ${T.n} ${T.unit}, «${T.t}» (${eur(T.price)}).\n\nΌνομα πάνω: ${val('n')}\nΣχέδιο: ${location.href.split('#')[0]}#${st}${kind() === 'wifi' && val('p') ? '\nΟ κωδικός του Wi-Fi δεν γράφεται εδώ: θα σας τον πω στο τηλέφωνο.' : ''}\nΔιεύθυνση αποστολής: ` }); };
 draw();

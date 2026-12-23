@@ -73,7 +73,7 @@ test('no line of a pasted menu disappears from the table of allergens', async ()
     ['Τζατζίκι\nΨΗΤΑ\nΜουσακάς', 'Τζατζίκι | Ψητά/Μουσακάς', ''],
     ['Ψητά\nΚοτόπουλο 9\nΧταπόδι στη σχάρα 2 ατόμων\nΧταπόδι 12', 'Ψητά/Κοτόπουλο | Ψητά/Χταπόδι', 'Ψητά/Χταπόδι στη σχάρα 2 ατόμων'], ['Μουσακάς 9\nΦάβα 5\nΑυγά\nΤυριά', 'Μουσακάς | Φάβα', 'Αυγά | Τυριά'], ['Μουσακάς 9\nΠιάτο ημέρας\nΤοστ\nΦάβα 5', 'Μουσακάς | Τοστ/Φάβα', 'Πιάτο ημέρας | Τοστ'],
     ['Κυρίως πιάτα\nΜουσακάς 9\nΠαστίτσιο\nΣουτζουκάκια\nΤζατζίκι 4,50', 'Κυρίως πιάτα/Μουσακάς | Σουτζουκάκια/Τζατζίκι', 'Κυρίως πιάτα/Παστίτσιο | Κυρίως πιάτα/Σουτζουκάκια'], ['Αυγά\nΤυριά', '', 'Αυγά | Αυγά/Τυριά'], ['Πίτα με φέτα 2 άτομα\nΦέτα 5', 'Πίτα με φέτα 2 άτομα/Φέτα', 'Πίτα με φέτα 2 άτομα'], ['== Ορεκτικά ==\nΤζατζίκι 4\nΜουσακάς\n9,00', 'Ορεκτικά/Τζατζίκι | Ορεκτικά/Μουσακάς', ''],
-    ['Κοκτέιλ\nΜαργαρίτα 7\nΓλυκά\nΜπακλαβάς', 'Κοκτέιλ/Μαργαρίτα', 'Γλυκά/Μπακλαβάς'], ['ΚΥΡΙΩΣ\nΜουσακάς', 'Κυρίως/Μουσακάς', '']]) { const r = read(raw); assert.equal(f(r.yes), yes, raw); assert.equal(f(r.no), no, raw); }
+    ['Κοκτέιλ\nΜαργαρίτα 7\nΓλυκά\nΜπακλαβάς', 'Κοκτέιλ/Μαργαρίτα', 'Γλυκά/Μπακλαβάς'], ['ΚΥΡΙΩΣ\nΜουσακάς', 'Κυρίως/Μουσακάς', ''], ['Ψάρια και θαλασσινά\nΤσιπούρα 14\nΓαρίδες 12', 'Ψάρια και θαλασσινά/Τσιπούρα | Ψάρια και θαλασσινά/Γαρίδες', '']]) { const r = read(raw); assert.equal(f(r.yes), yes, raw); assert.equal(f(r.no), no, raw); }
   const { menu } = globalThis.ALLERGENS, [a, b] = read('Μπύρα 4€ μικρή, 6€ μεγάλη\nΨάρια\nΤσιπούρα 48€/κιλό').yes, m = menu('Κύμα', [{ ...a, a: [0] }, { ...b, a: [] }, { ...read('Ψάρια\nΤσιπούρα 48€/κιλό').yes[0], a: [3, 13] }]);
   assert.deepEqual(m.g.map(g => g.i.map(i => [i.p, i.kg, i.al])), [[[4, false, [1]], [6, false, []]], [[48, true, [4, 14]]]]); assert.match(m.g[0].i[0].n.de, /klein/); assert.equal(m.g[1].n.en, 'Fish');
 });
@@ -81,7 +81,7 @@ test('a reply to a review is whole in four languages and says nothing the owner 
   await import('../js/reviews.js'); const { L, S, GOOD, SORRY, DID, K, say } = globalThis.REVIEW;
   for (const x of Object.values(S)) assert.equal(x.filter(Boolean).length, 4); for (const o of [GOOD, SORRY, DID]) for (const [k, x] of Object.entries(o)) assert.equal(x.filter(Boolean).length, k ? 5 : 4);
   for (const kind of Object.keys(K)) for (const l of L) for (const good of ['', ...Object.keys(GOOD)]) for (const sorry of Object.keys(SORRY)) for (const did of ['', 'done', 'look']) { const s = say(kind, l, { n: 'Anna', s: 'Μαρία', t: '', good, sorry, did }); assert.doesNotMatch(s, /undefined|\{|  /); assert.ok(s.endsWith('\n\nΜαρία')); if (!did || !sorry || sorry === 'price') assert.ok(!s.includes(DID.done[L.indexOf(l) + 1])); assert.ok(!s.includes(S.ask[L.indexOf(l)])); }
-  assert.equal(say('bad', 'de', { n: '', s: '', t: '+30 1', sorry: 'noise', did: 'look' }), 'Guten Tag,\n\ndanke, dass Sie uns das mitteilen. Der Lärm tut uns leid. Wir haben darüber gesprochen und kümmern uns darum. Wenn Sie mit uns darüber sprechen möchten: +30 1');
+  assert.equal(say('bad', 'de', { n: '', s: '', t: '+30 1', sorry: 'noise', did: 'look' }), 'Guten Tag,\n\ndanke, dass Sie uns das mitteilen. Der Lärm tut uns leid. Wir kümmern uns darum. Wenn Sie mit uns darüber sprechen möchten: +30 1');
 });
 test('the list of dishes in /piata/ is the one the menu translates from', () => { const [a, b] = parts(); assert.equal(text('piata/index.html'), `${a}\n${table()}\n${b}`); });
 test('the office and the customers\' pages run only the site\'s own scripts', () => {

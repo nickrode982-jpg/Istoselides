@@ -8,6 +8,7 @@ const { parse, find } = globalThis.DISHES;
 const flat = s => parse(s).map(g => `${g.n.el}: ${g.i.map(i => `${i.n.el} ${i.p}${i.kg ? 'kg' : ''}${i.d.el ? ` (${i.d.el})` : ''}`).join(' | ')}`);
 
 const CASES = [
+  ['numbers of allergens after the price are not the price', 'Μουσακάς 9 (1,3,7)\nΦάβα 5 (9)\nΤζατζίκι 4,50€ [7]\nΓαρίδες 14€ (6 τεμ.)', ['Κατάλογος: Μουσακάς 9 | Φάβα 5 | Τζατζίκι 4.5 | Γαρίδες 14 (6 τεμ.)']],
   ['a drink with its kinds in brackets', 'Τσάι 2,5\nΣοκολάτα 3,5 (ζεστή ή κρύα)', ['Κατάλογος: Τσάι 2.5 | Σοκολάτα 3.5 (ζεστή ή κρύα)']],
   ['prices alone on their lines without a sign', 'ΟΡΕΚΤΙΚΑ\n\nΤζατζίκι\n4\n\nΤυροκαυτερή\n4,5\n\nΓΛΥΚΑ\n\nΚαρυδόπιτα\n4', ['Ορεκτικά: Τζατζίκι 4 | Τυροκαυτερή 4.5', 'Γλυκά: Καρυδόπιτα 4']],
   ['prices in words under names in two alphabets', 'ΠΟΤΑ\nΝερό\n1 ευρώ\nMythos\n4 ευρώ\nΚρασί\n6 ευρώ\nCorona\n5 ευρώ', ['Ποτά: Νερό 1 | Mythos 4 | Κρασί 6 | Corona 5']],
@@ -128,6 +129,6 @@ test('a known dish with known things in it is translated', () => {
 test('a dish that was read as something else is told to the owner, and a good menu brings no such note', () => {
   const m = s => globalThis.DISHES.missed(s, parse(s));
   assert.deepEqual(m('Μουσακάς 9,00\nΠαστίτσιο\nΣουτζουκάκια\nΤζατζίκι 4,50'), ['Παστίτσιο', 'Σουτζουκάκια']);
-  assert.deepEqual(m('Καρμπονάρα 8\nΓαριδομακαρονάδα\nΨΑΡΙΑ\nΤσιπούρα 9'), ['Γαριδομακαρονάδα']); assert.deepEqual(m('ΤΑΒΕΡΝΑ Ο ΓΙΩΡΓΟΣ\nΤηλ. 22860 12345\nΟρεκτικά\nΤζατζίκι 4\nΚαλή σας όρεξη!'), []);
+  assert.deepEqual(m('Καρμπονάρα 8\nΓαριδομακαρονάδα\nΨΑΡΙΑ\nΤσιπούρα 9'), ['Γαριδομακαρονάδα']); assert.deepEqual(m('Γλυκά\nΚουλουράκια 8\nΚέικ σοκολάτας\nΠαγωτό'), ['Κέικ σοκολάτας', 'Παγωτό']); assert.deepEqual(m('ΤΑΒΕΡΝΑ Ο ΓΙΩΡΓΟΣ\nΤηλ. 22860 12345\nΟρεκτικά\nΤζατζίκι 4\nΚαλή σας όρεξη!'), []);
   for (const [name, raw] of CASES) if (!/set menu has in it/.test(name)) assert.deepEqual(m(raw), [], name);
 });

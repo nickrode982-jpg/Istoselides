@@ -4,18 +4,18 @@ const $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[
 // the fourteen, in the order of the EU list, as on the menus made here
 const AL = [['Γλουτένη', 'Gluten'], ['Καρκινοειδή', 'Crustaceans'], ['Αυγά', 'Eggs'], ['Ψάρι', 'Fish'], ['Αράπικα φιστίκια', 'Peanuts'], ['Σόγια', 'Soya'], ['Γάλα', 'Milk'], ['Ξηροί καρποί', 'Nuts'], ['Σέλινο', 'Celery'], ['Μουστάρδα', 'Mustard'], ['Σουσάμι', 'Sesame'], ['Θειώδη', 'Sulphites'], ['Λούπινο', 'Lupin'], ['Μαλάκια', 'Molluscs']];
 // what is pasted, line by line: yes = dishes, no = lines to ask about. A title is taken for one without a question only when a dish stands right under it
-const name = l => DISHES.groups[0].i.find(d => DOC.plain(d.el) === DOC.plain(l.replace(/[:\s]+$/, '')))?.el || (/^κυριως:?$/.test(DOC.plain(l)) ? 'Κυρίως' : undefined), bare = s => DOC.plain(s).replace(/ευρω|[^α-ωa-z]/g, '');
-const read = raw => { const all = raw.split('\n').map(x => x.replace(/^[\s\-–•*·=_#]+|[\s*=_#]+$/g, '')), lines = all.filter(x => /[α-ωa-z]{2}/i.test(DOC.plain(x))), no = [], one = (n, g, w = DISHES.find(n) || {}) => ({ n: n.trim().slice(0, 100), g, e: w.en || '', de: w.de || '', fr: w.fr || '' }); let g = '', at = 0;
+const one = l => DISHES.groups[0].i.find(d => DOC.plain(d.el) === DOC.plain(l.replace(/[:\s]+$/, '')))?.el || (/^κυριως:?$/.test(DOC.plain(l)) ? 'Κυρίως' : undefined), name = l => one(l) || (/ (?:και|&) /i.test(l) && l.split(/ (?:και|&) /i).every(one) ? l.replace(/[:\s]+$/, '') : undefined), bare = s => DOC.plain(s).replace(/ευρω|[^α-ωa-z]/g, '');
+const read = raw => { const all = raw.split('\n').map(x => x.replace(/^[\s\-–•*·=_#]+|[\s*=_#]+$/g, '')), lines = all.filter(x => /[α-ωa-z]{2}/i.test(DOC.plain(x))), no = [], row = (n, g, w = DISHES.find(n) || {}) => ({ n: n.trim().slice(0, 100), g, e: w.en || '', de: w.de || '', fr: w.fr || '' }); let g = '', at = 0;
   // «Τοστ» over «Φάβα» may be a toast without its price; over «Τοστ με τυρί» it is a title
   const heads = (l, next) => next && !name(next) && !(DISHES.isDish(l) && !bare(next).includes(bare(l).slice(0, 4)) && DISHES.find(next.replace(/\s*\d.*$/, '')));
-  const found = /\d/.test(raw) ? DISHES.parse(all.join('\n')).flatMap(x => x.i.map(i => ({ ...one(i.n.el, x.n.el === 'Κατάλογος' ? '' : x.n.el, i.n), d: i.d, p: i.p, kg: i.kg === true }))).filter(x => x.n) : [];
-  if (!found.length) { const yes = []; lines.forEach((l, i) => { if (!name(l)) return yes.push(one(l, g)); if (!heads(l, lines[i + 1])) no.push(one(l, g)); g = name(l); }); return { yes, no }; }
+  const found = /\d/.test(raw) ? DISHES.parse(all.join('\n')).flatMap(x => x.i.map(i => ({ ...row(i.n.el, x.n.el === 'Κατάλογος' ? '' : x.n.el, i.n), d: i.d, p: i.p, kg: i.kg === true }))).filter(x => x.n) : [];
+  if (!found.length) { const yes = []; lines.forEach((l, i) => { if (!name(l)) return yes.push(row(l, g)); if (!heads(l, lines[i + 1])) no.push(row(l, g)); g = name(l); }); return { yes, no }; }
   // a line with a number holds the dish whose name is in it, unless a later line is that very name; without a number it has to be the name itself, or «Φέτα ψητή» would hide behind «Φέτα 4»
   const same = (l, x) => bare(l) === bare(x.n), from = (l, x) => { const c = bare(x.n.replace(/\s*\([^)]*\)$/, '')); return same(l, x) || (/\d/.test(l) && !!c && bare(l).includes(c)); };
   lines.forEach((l, n) => { const rest = lines.slice(n + 1); let k = found.findIndex((x, i) => i >= at && from(l, x)); if (k >= 0 && !same(l, found[k]) && rest.some(m => same(m, found[k]))) k = -1;
     // the name alone and then the name with its price: the second is the dish
     if (k >= 0 && !/\d/.test(l)) { const x = found[k], later = rest.filter(m => /\d/.test(m) && same(m, x)).length; if (later && later >= found.slice(k).filter(y => bare(y.n) === bare(x.n)).length) k = -1; }
-    if (k < 0) { const title = name(l) && heads(l, lines[n + 1]); if (!title) no.push(one(l, g)); g = found.slice(at).find(x => bare(x.g) && bare(x.g) === bare(l))?.g || (title ? name(l) : g); return; }
+    if (k < 0) { const title = name(l) && heads(l, lines[n + 1]); if (!title) no.push(row(l, g)); g = found.slice(at).find(x => bare(x.g) && bare(x.g) === bare(l))?.g || (title ? name(l) : g); return; }
     g = found[k].g; at = k + 1; while (found[at] && /\d/.test(l) && found[at].g === g && from(l, found[at]) && !rest.some(m => from(m, found[at]))) at++; });
   return { yes: found, no }; };
 // the same dishes, prices and ticks as a menu for the builder, which counts the fourteen from 1
@@ -56,7 +56,7 @@ $('a-add').onclick = () => { if (list.length && !$('a-t').value.trim()) return $
   const to = ask.length ? $('a-out') : $('a-list').children[open]; (ask.length ? to.querySelector('.pill') : to.querySelector('summary')).focus({ preventScroll: true }); to.scrollIntoView({ block: 'center' }); };
 // a line that turns out to be a dish goes after the others of its section
 // If it had been taken for the title of the dishes under it, they lose that title
-$('a-out').onclick = e => { const b = e.target.closest('button'); if (!b) return; if ('rest' in b.dataset) out = []; else { if (list.length >= MAX) return; const [x] = out.splice(+b.dataset.o, 1); for (const y of [...list, ...out]) if (y.g && DOC.plain(y.g) === DOC.plain(x.n)) y.g = x.g; const at = list.findLastIndex ? list.findLastIndex(y => y.g === x.g) + 1 || list.length : list.length; list.splice(at, 0, { ...x, a: [], no: false }); open = at; } save(); draw(); ($('a-out').querySelector('.pill') || $('a-list').querySelector('details[open] summary') || $('a-t')).focus(); };
+$('a-out').onclick = e => { const b = e.target.closest('button'); if (!b) return; if ('rest' in b.dataset) out = []; else { if (list.length >= MAX) return; const [x] = out.splice(+b.dataset.o, 1); for (const y of [...list, ...out]) if (y.g && DOC.plain(y.g) === DOC.plain(x.n)) y.g = x.g; const dish = { ...x, a: [], no: false }; list.push(dish); const secs = [...new Set(list.map(y => y.g))]; list.sort((a, b) => secs.indexOf(a.g) - secs.indexOf(b.g)); open = list.indexOf(dish); } save(); draw(); ($('a-out').querySelector('.pill') || $('a-list').querySelector('details[open] summary') || $('a-t')).focus(); };
 // the same table open in a second window follows, so neither writes over the other
 addEventListener('pageshow', e => { if (e.persisted) { load(); draw(); } });
 addEventListener('storage', e => { if (e.key === 'kato-' + KEY || e.key === null) { load(); draw(); } });

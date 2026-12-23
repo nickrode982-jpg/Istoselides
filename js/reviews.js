@@ -31,7 +31,7 @@ const SORRY = {
 };
 const DID = {
   done: ['Το διορθώσαμε ήδη', 'Το διορθώσαμε ήδη.', 'We have already put it right.', 'Wir haben das bereits behoben.', 'C’est déjà corrigé.'],
-  look: ['Το κοιτάμε', 'Το συζητήσαμε και το κοιτάμε.', 'We have talked about it and are looking into it.', 'Wir haben darüber gesprochen und kümmern uns darum.', 'Nous en avons parlé et nous nous en occupons.'],
+  look: ['Το κοιτάμε', 'Το κοιτάμε.', 'We are looking into it.', 'Wir kümmern uns darum.', 'Nous nous en occupons.'],
 };
 // the name on the button, what to keep in mind, the lines. good / sorry / did stand for what was chosen
 const K = {
