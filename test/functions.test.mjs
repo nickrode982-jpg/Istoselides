@@ -271,6 +271,7 @@ test('a link to a customer page carries their own name', async t => {
   let reply = () => Response.json({ doc: { t: 'menu', n: 'Το "Κύμα" <b>$&' } }); t.mock.method(globalThis, 'fetch', async () => reply());
   const go = q => edge(new Request('https://x.gr/p/' + q), { next: async () => new Response(html, { headers: { 'content-type': 'text/html' } }) });
   const out = await (await go('?to-kyma')).text(); assert.ok(out.includes('<title>Το &#34;Κύμα&#34; &#60;b&#62;$&#38;</title>') && out.includes('og:title') && out.includes('noindex'));
+  const pic = out.match(/og:image" content="https:\/\/x\.gr\/([^"]+)"/)[1]; for (const t of ['menu', 'guide', 'cal']) readFileSync(new URL('../' + pic.replace('menu', t), import.meta.url));
   assert.equal(await go(''), undefined); reply = () => { throw new Error('down'); }; assert.equal(await (await go('?to-kyma')).text(), html);
 });
 test('a big menu goes up whole, and national Airbnb calendars are accepted', async () => {
