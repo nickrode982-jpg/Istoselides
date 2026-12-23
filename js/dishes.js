@@ -52,7 +52,7 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Βάφλες|Waffles|Waffeln|Gaufres
 Κρύα ροφήματα|Cold drinks|Kalte Getränke|Boissons fraîches
 Ζεστά ροφήματα|Hot drinks|Heiße Getränke|Boissons chaudes
-Σφολιάτες|Savoury pastries|Blätterteiggebäck|Feuilletés salés
+Σφολιάτες|Filled pastries|Blätterteiggebäck|Feuilletés
 Αρτοποιήματα|Bread and bakery|Brot und Backwaren|Boulangerie
 Ψωμιά|Breads|Brote|Pains
 Βουτήματα|Biscuits and rusks|Gebäck und Zwieback|Biscuits et biscottes
@@ -698,7 +698,7 @@ const MADE = Object.fromEntries(`ντομάτα/ντοματα φρεσκια/φ
 κόκκινο κρεμμύδι|red onion|rote Zwiebel|oignon rouge
 φρέσκο κρεμμύδι/φρεσκο κρεμμυδακι/κρεμμυδακι|spring onion|Frühlingszwiebel|oignon nouveau
 καραμελωμένα κρεμμύδια/καραμελωμενο κρεμμυδι|caramelised onions|karamellisierte Zwiebeln|oignons caramélisés
-πιπεριά/πιπεριες/πρασινη πιπερια|pepper|Paprika|poivron
+πιπεριά/πιπεριες/πρασινη πιπερια|peppers|Paprika|poivrons
 πιπεριά Φλωρίνης/πιπεριες φλωρινης|roasted red pepper|geröstete rote Paprika|poivron rouge grillé
 καυτερή πιπεριά/πιπερια καυτερη|hot pepper|scharfe Peperoni|piment
 ελιές/ελια|olives|Oliven|olives
