@@ -60,6 +60,11 @@ test('the prices of a whole website are the same on every page that names them',
   assert.equal(Object.keys(home).length, 6); for (const f of ['domatia/index.html', 'magazi/index.html']) { assert.equal(rows(f).length, 3, f); for (const [n, x] of rows(f)) assert.equal(x, home[n], `${f}: ${n}`); }
   for (const [n, x] of [['Everything', 'Με όλα'], ['With a panel', 'Με πίνακα'], ['Simple page', 'Απλή σελίδα']]) assert.match(text('en/index.html'), new RegExp(`<b>${n}</b><span>[^<]*</span><em>€${home[x]}</em>`));
 });
+test('the QR page completes a phone number, and the allergens are the same fourteen everywhere', () => {
+  const number = Function('return ' + text('js/makeqr.js').match(/const number = (.*?);\n/)[1].replace(/^s => /, 's=>'))();
+  for (const [a, b] of [['22810 12345', '302281012345'], ['690 000 0000', '306900000000'], ['+30 690 0000000', '306900000000'], ['0030 6900000000', '306900000000'], ['+49 170 1234567', '491701234567'], ['+2012345678', '2012345678'], ['123', ''], ['', '']]) assert.equal(number(a), b, a);
+  const a = [...text('js/allergens.js').match(/const AL = (\[\[.*?\]\]);/)[1].matchAll(/\['([^']+)', '/g)].map(m => m[1].toLowerCase()), b = [...text('js/build.js').match(/const AL = \[(.*?)\];/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]); assert.equal(a.length, 14); assert.deepEqual(a, b);
+});
 test('the list of dishes in /piata/ is the one the menu translates from', () => { const [a, b] = parts(); assert.equal(text('piata/index.html'), `${a}\n${table()}\n${b}`); });
 test('the office and the customers\' pages run only the site\'s own scripts', () => {
   for (const f of ['grafeio', 'p']) { const h = readFileSync(new URL(`../${f}/index.html`, import.meta.url), 'utf8'); assert.match(h, /Content-Security-Policy" content="default-src 'self'/); assert.doesNotMatch(h, /<script>|<script [^>]*src="http|\son[a-z]+=/); }

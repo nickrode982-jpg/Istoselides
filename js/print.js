@@ -1,6 +1,6 @@
 // Cards and stands with a QR, drawn as a real A4 sheet. The browser prints it; for a printed set the same design goes along in the order as a link.
 {
-const { svg, order, hit, eur, store } = SITE, $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), F = $('pf');
+const { svg, order, hit, eur, store, link } = SITE, $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), F = $('pf');
 const TXT = {
   menu: { t: 'Σταντ καταλόγου', h: ['Ο κατάλογος', 'Menu'], b: ['Σκανάρετε με το κινητό σας', 'Scan with your phone · Mit dem Handy scannen · Scannez avec votre téléphone'], per: 4, n: 10, price: 35, unit: 'σταντ' },
   wifi: { t: 'Κάρτα Wi-Fi', h: ['Wi-Fi', ''], b: ['Σκανάρετε και συνδέεστε', 'Scan to connect · Scannen und verbinden · Scannez pour vous connecter'], per: 8, n: 50, price: 29, unit: 'κάρτες' },
@@ -18,11 +18,9 @@ const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, 
 const date = (v, l) => v ? new Date(v + 'T12:00').toLocaleDateString(l, { weekday: 'long', day: 'numeric', month: 'long' }) : '';
 const LOOK = { thalassa: ['#143f63', '#fff'], avli: ['#2c4a34', '#fff'], melani: ['#15171b', '#f4c871'], touvlo: ['#a8361d', '#fff'], lemoni: ['#ffd23f', '#15130a'] };
 const val = n => F.elements[n]?.value.trim() ?? '', kind = () => F.elements.k.value;
-// a phone number without its spaces would pass for the address of some machine
-const safeUrl = s => { const t = s.trim(); if (!t) return ''; try { const u = new URL(/^[a-z]+:/i.test(t) ? t : 'https://' + t); return /^https?:$/.test(u.protocol) && !u.username && (/\..*[a-z]/i.test(u.hostname) || u.hostname === 'localhost') ? u.href : ''; } catch { return ''; } };
 // the text phones understand as «join this network»; these five characters have a meaning in it
 const wifi = (s, p) => `WIFI:T:${p ? 'WPA' : 'nopass'};S:${s.replace(/[\\;,:"]/g, '\\$&')};${p ? `P:${p.replace(/[\\;,:"]/g, '\\$&')};` : ''};`;
-const data = () => kind() === 'wifi' ? (val('s') ? wifi(val('s'), val('p')) : '') : safeUrl(val('u'));
+const data = () => kind() === 'wifi' ? (val('s') ? wifi(val('s'), val('p')) : '') : link(val('u'));
 const LINES = 12, lines = () => val('h').split('\n').map(x => x.trim()).filter(Boolean);
 function sign() {
   const k = kind(), T = SIGN[k], [bg, fg] = LOOK[F.elements.look.value], d = data(), day = i => [date(val(i), 'el-GR'), date(val(i), 'en-GB')], [f, t] = [day('from'), day('to')], pair = ([a, b]) => `<p>${esc(a)}</p>${b ? `<p lang="en">${esc(b)}</p>` : ''}`;

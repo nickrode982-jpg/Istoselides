@@ -50,6 +50,8 @@ const order = async ({ title, lead, kind, text }) => {
 };
 
 const svg = text => { const q = qrcode(0, text.length > 300 ? 'L' : 'M'); q.addData(text, 'Byte'); q.make(); const n = q.getModuleCount(); let d = ''; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) { let e = c; while (e < n && q.isDark(r, e)) e++; d += `M${c + 4} ${r + 4}h${e - c}v1h-${e - c}z`; c = e; } return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + 8} ${n + 8}" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n + 8}v${n + 8}H0z"/><path d="${d}"/></svg>`; };
+// a phone number without its spaces would pass for the address of some machine
+const link = s => { const t = s.trim(); if (!t) return ''; try { const u = new URL(/^[a-z]+:/i.test(t) ? t : 'https://' + t); return /^https?:$/.test(u.protocol) && !u.username && (/\..*[a-z]/i.test(u.hostname) || u.hostname === 'localhost') ? u.href : ''; } catch { return ''; } };
 const save = (name, blob) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
 const png = async (mark, size = 1600) => { const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(mark.replace('<svg ', `<svg width="${size}" height="${size}" `)); await i.decode(); const c = document.createElement('canvas'); c.width = c.height = size; c.getContext('2d').drawImage(i, 0, 0, size, size); return new Promise(r => c.toBlob(r)); };
 
@@ -77,5 +79,5 @@ document.querySelectorAll('[data-me]').forEach(a => { const k = a.dataset.me; if
 // what is true only with the server says something else without it
 const off = document.querySelectorAll('[data-off]'); if (off.length) server().then(s => { if (s === null) off.forEach(x => { if (x.dataset.off) x.textContent = x.dataset.off; else x.remove(); }); });
 if (document.body.dataset.page) hit(document.body.dataset.page);
-return { FULL, base, api, eur, store, call, server, hit, ref, copy, mail, order, svg, save, png, digits };
+return { FULL, base, api, eur, store, call, server, hit, ref, copy, mail, order, svg, save, png, digits, link };
 })();

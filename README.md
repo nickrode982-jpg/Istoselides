@@ -9,7 +9,7 @@
 | `index.html`, `home.css`, `js/home.js` | Η αρχική: ιστοσελίδες, τιμές, πρόσθετα, επικοινωνία |
 | `katalogos/` `odigos/` `imerologio/` | Κατάλογος με QR, οδηγός επισκέπτη, ημερολόγιο κρατήσεων. Τα τρία μοιράζονται το `js/build.js` |
 | `p/` | Η σελίδα που βλέπει ο πελάτης του πελάτη. `imerologio/embed.js` τη βάζει μέσα σε άλλη ιστοσελίδα |
-| `elegxos/` `ektyposi/` `promitheia/` `telos/` `minymata/` `kostos/` `piata/` | Έλεγχος σελίδας, κάρτες για εκτύπωση, και υπολογισμοί |
+| `elegxos/` `ektyposi/` `promitheia/` `telos/` `minymata/` `kostos/` `allergiogona/` `qr/` `piata/` | Έλεγχος σελίδας, κάρτες για εκτύπωση, και υπολογισμοί |
 | `domatia/` `magazi/` | Ιστοσελίδες για καταλύματα και για μαγαζιά, για όποιον ψάχνει στη Google |
 | `synergates/` `oroi/` | Συνεργάτες, όροι και απόρρητο |
 | `en/` `climate-fee/` | Στα αγγλικά: η αρχική και το τέλος ανθεκτικότητας |
