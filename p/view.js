@@ -116,13 +116,13 @@ function basket() {
 
 const api = (globalThis.ME?.api || new URL('../api/', location.href).href).replace(/\/?$/, '/');
 async function load() {
-  const h = location.hash.slice(1), q = location.search.slice(1).split('&')[0];
+  const h = location.hash.slice(1), q = location.search.slice(1).split('&')[0].toLowerCase().replace(/[.=]+$/, ''), l = (navigator.language || 'el').slice(0, 2); w = W[l] || W.en;
   // the link's own content counts only without an address: otherwise anyone could show their page at a customer's address
-  if (!/^[a-z0-9-]{3,40}$/.test(q) && /^[zj][\w-]{8,}$/.test(h)) { doc = await DOC.unpack(h); if (!doc) return say(W.el.none); mark = true; lang = first(doc); return draw(); }
-  if (!/^[a-z0-9-]{3,40}$/.test(q)) return say(W.el.none);
+  if (!/^[a-z0-9-]{3,40}$/.test(q) && /^[zj][\w-]{8,}$/.test(h)) { doc = await DOC.unpack(h); if (!doc) return say(w.none); mark = true; lang = first(doc); return draw(); }
+  if (!/^[a-z0-9-]{3,40}$/.test(q)) return say(w.none);
   slug = q;
   try {
-    const r = await fetch(api + 'page?s=' + slug, { signal: AbortSignal.timeout?.(12000) }), j = await r.json().catch(() => null), l = (navigator.language || 'el').slice(0, 2); w = W[l] || W.en;
+    const r = await fetch(api + 'page?s=' + slug, { signal: AbortSignal.timeout?.(12000) }), j = await r.json().catch(() => null);
     if (r.status === 410) return say(j?.name || w.gone, `${w.gone}. ${w.gone2}`);
     if (r.status === 404) return say(w.none);
     doc = r.ok && DOC.clean(j.doc); if (!doc) throw 0;

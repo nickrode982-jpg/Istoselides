@@ -147,6 +147,22 @@ test('a reminder goes to whoever asked, once, and their address stays private', 
   assert.equal(sent.length, 1); assert.equal(sent[0].to, 'owner@taverna.gr'); assert.match(sent[0].subject, /^Η δοκιμή για «Ταβέρνα Το Κύμα» τελειώνει στις /); assert.match(sent[0].text, /59 € για έναν χρόνο[^]*\/katalogos\//);
   assert.equal((await put('')).mail, ''); assert.equal((await s.get(name)).mail, undefined); await night(); assert.equal(sent.length, 1);
 });
+test('a reminder asked for late or lost to a bad night still goes, once for each end', async () => {
+  const s = memory(), put = (k, days, o) => s.setJSON('page/' + k, { doc: menu, until: today(Date.now() + days * DAY), ...o }), sent = [], lists = []; let down = true;
+  const night = () => clean(null, {}, s, async (t, x) => { if (down) return false; lists.push(x); return true; }, async m => { if (down) throw new Error('down'); sent.push(m.to); });
+  await put('late', 1, { mail: 'late@x.gr' }); await put('last', 0, { mail: 'last@x.gr' }); await put('over', -1, { mail: 'over@x.gr' }); await put('paid', 12, { paid: true, mail: 'paid@x.gr' }); await put('far', 5, { mail: 'far@x.gr' });
+  await night(); assert.equal(sent.length, 0); down = false; await night(); await night();
+  assert.deepEqual(sent.sort(), ['last@x.gr', 'late@x.gr', 'paid@x.gr']); assert.equal(lists.length, 1); assert.equal(lists[0].match(/Του στάλθηκε/g).length, 3);
+  await s.setJSON('page/paid', { ...(await s.get('page/paid')), until: today(Date.now() + 13 * DAY) }); await night(); assert.equal(sent.length, 4, 'the next end is another reminder');
+});
+test('money received stays in the books when its page goes', async () => {
+  process.env.ADMIN_PASSWORD = 'long enough';
+  const s = memory(), { token } = await ask(office, s, 'POST', { password: 'long enough' }), a = await ask(fresh, s, 'POST', { doc: menu }), b = await ask(fresh, s, 'POST', { doc: { ...menu, n: 'Άλλη' } }), c = await ask(fresh, s, 'POST', { doc: { ...menu, n: 'Χωρίς' } });
+  for (const x of [a, b]) await ask(office, s, 'PATCH', { paid: x.slug, sum: 59 }, token);
+  await ask(office, s, 'PATCH', { remove: a.slug }, token); await ask(page, s, 'DELETE', { slug: b.slug }, b.key); await ask(page, s, 'DELETE', { slug: c.slug }, c.key);
+  const o = await ask(office, s, 'GET', null, token); assert.equal(o.pages.length, 0); assert.deepEqual(o.income.map(x => [x.n, x.sum, x.t]), [['Ταβέρνα Το Κύμα', 59, 'menu'], ['Άλλη', 59, 'menu']]);
+  assert.equal(await s.get('page/' + a.slug), null);
+});
 test('messages and counts', async () => {
   const s = memory();
   assert.equal((await ask(lead, s, 'POST', { name: 'Άννα', to: '6900000000', text: 'Γεια' })).status, 200);

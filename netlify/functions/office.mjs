@@ -1,7 +1,7 @@
 // The owner's office at /grafeio/. POST {password}: {token} for 30 days. Everything else needs "Authorization: Bearer <token>".
-// GET: {pages, leads, codes, hits, card, mail}. PATCH, one of: {paid: slug, years, sum} for cash, bank transfer or IRIS, {key: slug} for a customer who lost theirs,
+// GET: {pages, leads, codes, income (payments of pages since deleted), hits, card, mail}. PATCH, one of: {paid: slug, years, sum} for cash, bank transfer or IRIS, {key: slug} for a customer who lost theirs,
 // {codes: {t, n, by}} makes a partner's codes, {drop: lead id}, {done: lead id}, {remove: slug}.
-import { PRODUCTS, authed, hash, isSlug, json, open, read, same, today, tokenFor, update, word } from '../lib.mjs';
+import { PRODUCTS, authed, erase, hash, isSlug, json, open, read, same, today, tokenFor, update, word } from '../lib.mjs';
 import { extend } from './page.mjs';
 import { card, settle } from './pay.mjs';
 import { mailOn } from '../mail.mjs';
@@ -23,8 +23,8 @@ export default async (req, context, store = open()) => {
       const slug = key.slice(5), r = await settle(store, slug, await get(key)).catch(() => get(key));
       return r && { slug, n: r.doc.n, t: r.doc.t, p: r.doc.p, made: r.made, until: r.until, paid: !!r.paid, by: r.by, pays: r.pays || [], waiting: !!r.cs };
     }));
-    const [leads, codes, ...hits] = await Promise.all([get('leads'), get('codes'), ...months.map(m => get('hits/' + m))]);
-    return json({ pages: pages.filter(Boolean).sort((a, b) => (a.made < b.made ? 1 : -1)), leads: (leads || []).toReversed(), codes: codes || {}, hits: Object.fromEntries(months.map((m, i) => [m, hits[i] || {}])), card: card(), mail: mailOn() });
+    const [leads, codes, income, ...hits] = await Promise.all([get('leads'), get('codes'), get('income'), ...months.map(m => get('hits/' + m))]);
+    return json({ pages: pages.filter(Boolean).sort((a, b) => (a.made < b.made ? 1 : -1)), leads: (leads || []).toReversed(), codes: codes || {}, income: income || [], hits: Object.fromEntries(months.map((m, i) => [m, hits[i] || {}])), card: card(), mail: mailOn() });
   }
   const b = req.method === 'PATCH' && await read(req, 5000);
   if (!b) return json({ error: 'invalid data' }, 400);
@@ -37,7 +37,7 @@ export default async (req, context, store = open()) => {
     const k = word(20), r = await update(store, 'page/' + b.key, r => r && { ...r, key: hash(k) });
     return r ? json({ key: k, t: r.doc.t }) : json({ error: 'not found' }, 404);
   }
-  if (isSlug(b.remove)) { await Promise.all(['page/', 'ical/', 'views/'].map(p => store.delete(p + b.remove))); return json({ ok: true }); }
+  if (isSlug(b.remove)) { await erase(store, b.remove, await store.get('page/' + b.remove, { type: 'json' })); return json({ ok: true }); }
   if (b.codes) {
     const { t, n, by } = b.codes;
     if (!Object.hasOwn(PRODUCTS, t) || !Number.isInteger(n) || n < 1 || n > 100 || typeof by !== 'string' || !by.trim() || by.length > 60) return json({ error: 'invalid data' }, 400);

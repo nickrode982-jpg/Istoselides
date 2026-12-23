@@ -33,5 +33,5 @@ export const send = ({ to, subject, text, html }) => new Promise((done, fail) =>
   });
 });
 
-// tells the owner; a mail that fails must never fail what the customer was doing
-export const tell = async (subject, text) => { if (mailOn()) await send({ to: process.env.MAIL_USER.trim(), subject: subject.replace(/[\r\n]+/g, ' ').slice(0, 150), text }).catch(e => console.error('mail', e.message)); };
+// tells the owner, and answers whether it went out; a mail that fails must never fail what the customer was doing
+export const tell = async (subject, text) => mailOn() && send({ to: process.env.MAIL_USER.trim(), subject: subject.replace(/[\r\n]+/g, ' ').slice(0, 150), text }).then(() => true, e => { console.error('mail', e.message); return false; });

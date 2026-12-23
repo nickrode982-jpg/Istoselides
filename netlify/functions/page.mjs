@@ -4,7 +4,7 @@
 // GET ?s=slug&k with "Authorization: Bearer <key>", another address than the public one so that no cache mixes them up: also {until, paid, views}, and the whole document.
 // New pages are made in new.mjs. PUT {slug, doc, rev}: rev is the version the change started from; 409 if the page has changed since, from another device or tab. DELETE {slug}, POST {slug, code} (a partner's code) and POST {slug, mail} (where to send a reminder before the time ends; empty for none) need the key.
 import '../../js/doc.js';
-import { DAY, PRODUCTS, bearer, hash, isSlug, json, open, read, same, today, update } from '../lib.mjs';
+import { DAY, PRODUCTS, bearer, erase, hash, isSlug, json, open, read, same, today, update } from '../lib.mjs';
 import { settle } from './pay.mjs';
 import { address } from '../mail.mjs';
 
@@ -78,7 +78,7 @@ export default async (req, context, store = open()) => {
     return rec ? json({ until: rec.until, live: live(rec), rev: rec.rev }) : now === null ? json({ error: 'not found' }, 404) : json({ error: 'changed', rev: now }, 409);
   }
   if (req.method === 'DELETE') {
-    await Promise.all([store.delete(name), store.delete('ical/' + body.slug), store.delete('views/' + body.slug)]);
+    await erase(store, body.slug, was);
     return json({ ok: true });
   }
   if (req.method === 'POST' && typeof body.mail === 'string') {
