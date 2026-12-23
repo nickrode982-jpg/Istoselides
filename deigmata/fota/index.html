@@ -1173,7 +1173,7 @@ function message(){const s=st.sel,n=nights(),a=st.from,b=st.to,nm=$('#name').val
   $('#ext input[value=fire]').closest('label').hidden=!fire;
   $('#sumd').textContent=`${range(a,b)}, ${pp(st.ppl)}`;
   let t=`Καλησπέρα σας,\n\n${one?'θα ήθελα':'θα θέλαμε'} ${what} στα Επτά Φώτα${s==='all'?'':` για ${pp(st.ppl)}`}.\nΆφιξη: ${WD[wd(a)]} ${D(a).getUTCDate()} ${MG[mo(a)]} ${D(a).getUTCFullYear()}\nΑναχώρηση: ${WD[wd(b)]} ${D(b).getUTCDate()} ${MG[mo(b)]} ${D(b).getUTCFullYear()} (${nn(n)})`;
-  if(bad)t+=`\n${all?'Κάποια δωμάτια φαίνονται πιασμένα. Ποιες κοντινές νύχτες είναι ελεύθερο ολόκληρο;':fits(s)?'Το δωμάτιο φαίνεται πιασμένο. Αν ελευθερωθεί ή υπάρχει κάτι αντίστοιχο, παρακαλώ ενημερώστε με.':'Το δωμάτιο είναι μικρό για την παρέα μας. Τι μας προτείνετε;'}`;else if(price)t+=`\nΣύνολο στη σελίδα σας: ${price} €, με πρωινό`;
+  if(bad)t+=`\n${all?'Κάποια δωμάτια φαίνονται πιασμένα. Ποιες κοντινές νύχτες είναι ελεύθερο ολόκληρο;':fits(s)?'Το δωμάτιο φαίνεται πιασμένο. Αν ελευθερωθεί ή υπάρχει κάτι αντίστοιχο, παρακαλώ ενημερώστε '+(one?'με.':'μας.'):'Το δωμάτιο είναι μικρό για την παρέα μας. Τι μας προτείνετε;'}`;else if(price)t+=`\nΣύνολο στη σελίδα σας: ${price} €, με πρωινό`;
   const ex=EXT.filter(e=>st.ext.has(e[0])&&(fire||e[0]!=='fire')).map(e=>e[2]);if(ex.length)t+='\n\n'+ex.join('\n');
   t+=`\n\n${one?'Ευχαριστώ':'Ευχαριστούμε'}${nm?',\n'+nm:'.'}`;$('#mt').value=t;$('#copied').textContent='';const m=$('#mt');m.style.height='auto';m.style.height=m.scrollHeight+4+'px'}
 $('#sel').onchange=e=>{st.sel=e.target.value;message()};$('#name').oninput=message;
@@ -1190,6 +1190,6 @@ if(red.matches)openHouse(true);else{$$('.tag').forEach(t=>t.hidden=true);introT=
 $('#facb').textContent=red.matches?'Κλείστε την πρόσοψη':'Ανοίξτε το σπίτι';
 }
 </script>
-<div style="position:fixed;left:12px;bottom:12px;z-index:999;display:flex;background:#1d1715;font:600 15px/1.2 system-ui,sans-serif;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.35)"><a href="../../index.html" style="padding:11px 16px;color:#fff;text-decoration:none">Δείγμα · Πίσω</a><a href="../../index.html?d=fota#mail" style="padding:11px 16px;color:#fff;text-decoration:none;border-left:1px solid rgba(255,255,255,.35)">Θέλω μια τέτοια</a><script>{const a=document.currentScript.previousElementSibling,f=()=>{a.style.display=innerWidth<760&&scrollY<300?'none':''};f();addEventListener('scroll',f,{passive:true});addEventListener('resize',f)}</script></div>
+<div style="position:fixed;left:12px;bottom:12px;z-index:999;display:flex;background:#1d1715;font:600 15px/1.2 system-ui,sans-serif;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.35)"><a href="../../index.html" style="padding:11px 16px;color:#fff;text-decoration:none">Δείγμα · Πίσω</a><a href="../../index.html?d=fota#mail" style="padding:11px 16px;color:#fff;text-decoration:none;border-left:1px solid rgba(255,255,255,.35)">Θέλω μια τέτοια</a><script>{const a=document.currentScript.previousElementSibling,f=()=>{a.style.display=innerWidth<760&&scrollY<300?'none':'';a.parentNode.style.visibility=scrollY<200?'hidden':''};f();addEventListener('scroll',f,{passive:true});addEventListener('resize',f)}</script></div>
 </body>
 </html>
