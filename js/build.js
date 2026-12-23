@@ -115,8 +115,8 @@ const lost = () => {
 const alone = f => async () => { if (busy) return; busy = true; try { return await f(); } finally { busy = false; const b = $('#b-pub [data-a=publish]'); if (b) b.disabled = false; } };
 // whether the calendars of Booking.com and Airbnb were read, as they are on the published page: the owner hears of a dead link before a double booking
 let fed = {}; // what was read last, for when the box is drawn again
-const feeds = async () => { if (t !== 'cal' || !P || !srv || !D.rooms.some(r => r.ical)) return; const p = P, r = await call(`page?s=${p.slug}&feeds`, { key: p.key }), box = $('#feeds'); if (P !== p || !r.ok || !box) return;
-  fed = { [p.slug]: r.data.feeds.map((f, k) => { if (!f) return ''; const n = esc(D.rooms[k]?.n.el || 'δωμάτιο'); return f.bad ? `<p class="gaps">«${n}»: το ημερολόγιο του Booking.com ή του Airbnb δεν διαβάζεται. ${f.n ? 'Μένουν κλειστές όσες νύχτες είχαν διαβαστεί, αλλά οι καινούργιες κρατήσεις δεν φαίνονται.' : 'Οι κρατήσεις από εκεί δεν φαίνονται.'} Πάρτε ξανά τον σύνδεσμο και βάλτε τον στο δωμάτιο.</p>` : `<p class="hint">«${n}»: συνδεδεμένο. ${f.n === 1 ? 'Μία νύχτα είναι κλειστή' : f.n ? `${f.n} νύχτες είναι κλειστές` : 'Καμία νύχτα δεν είναι κλειστή'} από εκεί.</p>`; }).join('') }; box.innerHTML = fed[p.slug]; };
+const feeds = async () => { if (t !== 'cal' || !P || !srv) return; const p = P, r = await call(`page?s=${p.slug}&feeds`, { key: p.key }), box = $('#feeds'); if (P !== p || !r.ok || !box) return;
+  fed = { [p.slug]: r.data.feeds.map(f => { if (!f) return ''; const n = esc(f.name || 'δωμάτιο'); return f.bad ? `<p class="gaps">«${n}»: το ημερολόγιο του Booking.com ή του Airbnb δεν διαβάζεται. ${f.n ? 'Μένουν κλειστές όσες νύχτες είχαν διαβαστεί, αλλά οι καινούργιες κρατήσεις δεν φαίνονται.' : 'Οι κρατήσεις από εκεί δεν φαίνονται.'} Πάρτε ξανά τον σύνδεσμο και βάλτε τον στο δωμάτιο.</p>` : `<p class="hint">«${n}»: συνδεδεμένο. ${f.n === 1 ? 'Μία νύχτα είναι κλειστή' : f.n ? `${f.n} νύχτες είναι κλειστές` : 'Καμία νύχτα δεν είναι κλειστή'} από εκεί.</p>`; }).join('') }; box.innerHTML = fed[p.slug]; };
 const act = {
   async publish() {
     if (!D.n.trim()) { const i = $('[data-p=n]'); i.setAttribute('aria-invalid', 'true'); i.focus(); return; }
@@ -200,7 +200,7 @@ const openPage = async (slug, key) => {
   if (local()) return back();
   note('Ανοίγει…'); const r = await call(`page?s=${slug}&k`, { key }), doc = r.ok && fill(r.data.doc); if (!doc || doc.t !== t) { mine(); return note(r.ok ? 'Αυτή η σελίδα είναι άλλου είδους.' : why(r)); }
   if (local()) return back(); // typed while it was opening
-  go(slug); D = doc; P = { slug, key, until: r.data.until, rev: r.data.rev }; dirty = false; info = r.data; save(); remember(); redraw();
+  go(slug); D = doc; P = { slug, key, until: r.data.until, rev: r.data.rev }; dirty = false; info = r.data; save(); remember(); redraw(); feeds();
 };
 // the same page in another tab: both show the last thing typed
 addEventListener('storage', e => { if (busy || e.key !== 'kato-' + slot(id)) return; if (e.newValue === null) id = store.get('now-' + t) || id; const i = info; load(); info = i; redraw(); });

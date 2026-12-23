@@ -71,11 +71,11 @@ test('a calendar shows closed nights and never the calendar link', async () => {
   await synced(s, a.slug, rec, async () => new Response(ics));
   const g = await ask(page, s, 'GET', null, null, '?s=' + a.slug);
   assert.equal(g.doc.rooms[0].closed.length, 3); assert.ok(!JSON.stringify(g).includes('secret'));
-  assert.deepEqual((await ask(page, s, 'GET', null, a.key, `?s=${a.slug}&feeds`)).feeds, [{ n: 2, bad: false }]); assert.equal((await ask(page, s, 'GET', null, null, `?s=${a.slug}&feeds`)).status, 401);
+  assert.deepEqual((await ask(page, s, 'GET', null, a.key, `?s=${a.slug}&feeds`)).feeds, [{ name: 'Βίλα', n: 2, bad: false }]); assert.equal((await ask(page, s, 'GET', null, null, `?s=${a.slug}&feeds`)).status, 401);
   const old = await s.get('ical/' + a.slug); await s.setJSON('ical/' + a.slug, { ...old, at: 0 });
   const after = await synced(s, a.slug, rec, async () => { throw new Error('down'); });
   assert.equal(after.nights[hash(cal.rooms[0].ical)].length, 2, 'a calendar that is down keeps its nights');
-  assert.deepEqual((await ask(page, s, 'GET', null, a.key, `?s=${a.slug}&feeds`)).feeds, [{ n: 2, bad: true }]);
+  assert.deepEqual((await ask(page, s, 'GET', null, a.key, `?s=${a.slug}&feeds`)).feeds, [{ name: 'Βίλα', n: 2, bad: true }]);
 });
 test('a calendar that has moved is followed only to another booking site', async () => {
   const s = memory(), a = await ask(fresh, s, 'POST', { doc: cal }), rec = await s.get('page/' + a.slug), h = hash(cal.rooms[0].ical);

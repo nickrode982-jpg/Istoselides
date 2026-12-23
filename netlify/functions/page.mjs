@@ -57,7 +57,7 @@ export default async (req, context, store = open()) => {
     // whoever paid and closed the tab before coming back is noticed here; if Stripe does not answer, the page is shown as it was
     if (rec?.cs) rec = await settle(store, s, rec).catch(() => rec);
     if (!rec) return json({ error: 'not found' }, 404);
-    if (q.has('feeds')) { if (!key(rec, req)) return json({ error: 'wrong key' }, 401); if (rec.doc.t !== 'cal') return json({ feeds: [] }); const x = await synced(store, s, rec); return json({ feeds: rec.doc.rooms.map(r => r.ical ? { n: (x.nights[hash(r.ical)] || []).length, bad: !!x.bad?.includes(hash(r.ical)) } : null) }); }
+    if (q.has('feeds')) { if (!key(rec, req)) return json({ error: 'wrong key' }, 401); if (rec.doc.t !== 'cal') return json({ feeds: [] }); const x = await synced(store, s, rec); return json({ feeds: rec.doc.rooms.map(r => r.ical ? { name: r.n.el || '', n: (x.nights[hash(r.ical)] || []).length, bad: !!x.bad?.includes(hash(r.ical)) } : null) }); }
     if (bearer(req)) return key(rec, req) ? json({ doc: rec.doc, rev: rec.rev || 0, until: rec.until, paid: !!rec.paid, live: live(rec), by: rec.by, views: (await store.get('views/' + s, { type: 'json' })) || {} }) : json({ error: 'wrong key' }, 401);
     if (!live(rec)) return json({ error: 'ended', name: rec.doc.n, t: rec.doc.t }, 410);
     return json({ doc: await shown(store, s, rec), mark: !rec.paid, by: rec.by }, 200, { 'cache-control': 'public, max-age=0, must-revalidate', 'netlify-cdn-cache-control': 'public, max-age=60' });
