@@ -113,6 +113,8 @@ test('a known dish with known things in it is translated', () => {
   assert.deepEqual(of('Έξτρα αυγό'), ['Extra egg', 'Extra Ei', 'Supplément œuf']);
   assert.deepEqual(of('Ποικιλία 1 ατόμου'), ['Mixed platter (for 1)', 'Gemischte Platte (für 1 Person)', 'Assortiment (pour 1)']);
   assert.equal(of('Λουκουμάδες με μέλι και κανέλα')[0], 'Loukoumades with honey and cinnamon');
+  assert.deepEqual(of('Μπιφτέκι με πατάτες').slice(0, 2), ['Bifteki (grilled minced meat patty) with potatoes', 'Bifteki (gegrilltes Hacksteak), Kartoffeln']);
+  assert.equal(of('Γεμιστά με ρύζι')[0], undefined);
   assert.equal(of('Χωριάτικο')[0], 'Country bread', 'the bread, not the salad');
   assert.equal(of('Χωριάτικη')[0].slice(0, 11), 'Greek salad');
   assert.deepEqual(of('Ομελέτα με κάτι άγνωστο'), [undefined, undefined, undefined]);

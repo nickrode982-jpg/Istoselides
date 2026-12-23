@@ -623,10 +623,10 @@ const ALONE = new RegExp(`^(?:€\\s*${N}|${N}\\s*${EUR}|\\d{1,3}[.,]\\d{1,2})\\
 // «Νερό 1,5lt», «Αστακομακαρονάδα (για 2 άτομα)»: the quantity goes along with the translation
 const QTY = /^(.*\S)\s+\(?(\d[\d.,]*)\s?(ml|lt|l|λτ|cl|kg|gr|g|γρ|τεμ(?:άχια)?|τμχ)\.?\)?$/i, FOR = /^(.*?\S)\s+\(?(?:για )?(\d) (?:άτομ[αο]|ατόμ(?:ων|ου))\)?$/i;
 // «Ομελέτα με σπανάκι και φέτα»: a known dish with known things in it. In brackets where «mit» and «avec» would change the words after them
-const along = el => { const w = el.match(/^(.*?\S)\s+με\s+(.+)$/i), x = el.match(/^[εέ]ξτρα\s+(.+)$/i), base = w && find(w[1]), m = base ? made(w[2]) : x && made(x[1]); let n = base; if (!m) return;
+const along = el => { const w = el.match(/^(.*?\S)\s+με\s+(.+)$/i), x = el.match(/^[εέ]ξτρα\s+(.+)$/i), base = w && find(w[1]), m = base ? made(w[2]) : x && made(x[1]); let n = base; if (!m || / with /.test(n?.en.replace(/\(.*\)/, ''))) return; // «stuffed with rice with rice»
   // «Λουκουμάδες με μέλι»: what the name already explains is not said twice
   const twice = n && /\(/.test(n.en) && m.en.split(/, | and /).some(y => n.en.toLowerCase().includes(y.toLowerCase())); if (twice) for (const l of ['en', 'de', 'fr']) n = { ...n, [l]: n[l].replace(/\s*\(.*\)$/, '') };
-  return { el, ...Object.fromEntries(['en', 'de', 'fr'].map(l => [l, x ? `${{ en: 'Extra', de: 'Extra', fr: 'Supplément' }[l]} ${m[l]}` : /\)$/.test(n[l]) ? n[l].replace(/\)$/, `, ${m[l]})`) : l === 'en' ? `${n.en} with ${m.en}` : `${n[l]} (${m[l]})`])) }; };
+  return { el, ...Object.fromEntries(['en', 'de', 'fr'].map(l => [l, x ? `${{ en: 'Extra', de: 'Extra', fr: 'Supplément' }[l]} ${m[l]}` : l === 'en' ? `${n.en} with ${m.en}` : /\)$/.test(n[l]) ? `${n[l]}, ${m[l]}` : `${n[l]} (${m[l]})`])) }; };
 const look = (el, section) => { const d = find(el, section); if (d) return d; const q = el.match(QTY), f = !q && el.match(FOR), b = (q || f) && find((q || f)[1]);
   // «Χωριάτικη (7)», «Φάβα (vegan)», «Τσιπούρα (400-600γρ)», «Καλαμαράκια κτψ», «Ξινόμαυρο 2019»: the mark goes along as it is. The numbers are not ticked as allergens: every menu counts them its own way
   if (!b) { const k = el.match(/^(.*\S)\s+(?:([(\[](?:[\d\s.,\-–]+(?:γρ\.?|gr?|kg|ml|lt)?|v|vg|gf|vegan|vegetarian)[)\]]|(?:19|20)\d\d|\(?\d\d?[:.]\d\d\s*[-–]\s*\d\d?[:.]\d\d\)?)|\(?(κτψ|κατ|κατεψ|κατεψυγμέν(?:ο|α|η|ες|ος|οι))\.?\)?)$/i), n = k && find(k[1], section);
