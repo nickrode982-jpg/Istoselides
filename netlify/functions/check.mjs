@@ -46,10 +46,12 @@ export const visit = async (u, get = once) => {
   throw new Error('too many redirects');
 };
 
+// the page is a stranger's, so it is only cut at fixed marks and read tag by tag: no pattern here can be made to run for long
+const cut = (t, a, z) => t.split(a).map((x, i) => { if (!i) return x; const k = x.indexOf(z); return k < 0 ? '' : x.slice(k + z.length); }).join(' ');
+// a page that is put together in the browser, or in frames, has nothing here to judge: to say that it lacks a phone would be untrue
+const blank = body => { let t = body.slice(0, 1_500_000); for (const [a, z] of [['<!--', '-->'], ['<script', '</script>'], ['<noscript', '</noscript>'], ['<style', '</style>']]) t = cut(t, a, z); return !/<(?:a|h1)[\s>]/i.test(t) && t.split('<').map(x => x.slice(x.indexOf('>') + 1).trim()).join('').length < 200; };
 // what is read from the page itself. w = how much it counts
 export const judge = ({ url, body, bytes, ms, plain }) => {
-  // the page is a stranger's, so it is only cut at fixed marks and read tag by tag: no pattern here can be made to run for long
-  const cut = (t, a, z) => t.split(a).map((x, i) => { if (!i) return x; const k = x.indexOf(z); return k < 0 ? '' : x.slice(k + z.length); }).join(' ');
   const html = cut(body.slice(0, 1_500_000), '<!--', '-->'), tags = html.match(/<[a-z][^<>]{0,3000}>/gi) || [], of = n => tags.filter(t => new RegExp(`^<${n}[\\s/>]`, 'i').test(t));
   const attr = (t, n) => { const m = t.match(new RegExp(`\\s${n}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, 'i')); return (m?.[1] ?? m?.[2] ?? m?.[3] ?? '').trim(); };
   const metas = of('meta'), meta = n => { const t = metas.find(t => [attr(t, 'name'), attr(t, 'property')].some(x => x.toLowerCase() === n)); return t ? attr(t, 'content') : ''; };
@@ -75,9 +77,13 @@ export default async (req, context, get = once) => {
   try {
     let page, t = Date.now();
     try { page = await visit(u, get); } catch (e) { if (u.protocol !== 'https:' || e.code === 'EPRIVATE' || e.code === 'ENOTFOUND') throw e; u.protocol = 'http:'; t = Date.now(); page = await visit(u, get); }
-    const ms = Date.now() - t;
+    let ms = Date.now() - t;
+    // «this page has moved», said by the page and not by the server
+    const on = blank(page.body) && page.body.slice(0, 5000).match(/<meta[^>]{0,99}refresh[^>]{0,99}?url\s*=\s*["']?([^"'>\s]{1,300})/i), next = on && target(new URL(on[1], page.url).href);
+    if (next) { page = await visit(next, get); ms = Date.now() - t; }
     if (page.status >= 400) return json({ error: 'site error', status: page.status }, 422);
     if (!/html/i.test(page.headers['content-type'] || 'text/html')) return json({ error: 'not a page' }, 422);
+    if (!/^(?:identity)?$/i.test(page.headers['content-encoding'] || '') || blank(page.body)) return json({ error: 'not readable' }, 422);
     // someone who types the address without https should still land on the safe one
     const plain = page.url.protocol === 'https:' ? await visit(Object.assign(new URL(page.url), { protocol: 'http:' }), get).then(r => r.url.protocol === 'https:', () => undefined) : false;
     const items = judge({ ...page, ms, plain });

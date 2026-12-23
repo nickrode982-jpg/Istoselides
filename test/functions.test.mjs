@@ -204,6 +204,10 @@ test('the site check never talks to a private address', async () => {
   assert.equal((await run('localtest.me.localhost.gr', undefined)).status, 422);
   const good = await run('a.gr', go(u => u.protocol === 'http:' ? { status: 301, headers: { location: 'https://a.gr/' } } : { status: 200, body: `<html lang="el"><title>Βίλα Μελτέμι, Νάξος</title><meta name="viewport" content="width=device-width"><h1>Βίλα</h1><a href="tel:+30">x</a>` }));
   assert.ok(good.items.find(i => i.id === 'https').ok && good.items.find(i => i.id === 'call').ok && !good.items.find(i => i.id === 'map').ok); assert.ok(good.score > 20 && good.score < 90);
+  const page = (body, h = {}) => go(u => u.protocol === 'http:' ? { status: 301, headers: { location: 'https://a.gr/' } } : u.pathname === '/el' ? { status: 200, body: '<h1>Βίλα</h1><a href="tel:+30">x</a>' } : { status: 200, body, headers: h });
+  for (const [b, h] of [['<title>Βίλα</title><noscript>You need to enable JavaScript to run this app.</noscript><div id="root"></div><script>1</script>'], ['<title>Rooms</title><frameset><frame src="main.htm"></frameset>'], ['<h1>x</h1>', { 'content-encoding': 'gzip' }]]) assert.equal((await run('a.gr', page(b, h))).error, 'not readable');
+  assert.ok((await run('a.gr', page('<meta http-equiv="refresh" content="0; url=/el">'))).items.find(i => i.id === 'call').ok);
+  assert.equal((await run('a.gr', page('<meta http-equiv="refresh" content="0; url=http://127.0.0.1/">'))).error, 'not readable');
 });
 test('a hostile page does not hang the check', () => {
   const t = Date.now();
