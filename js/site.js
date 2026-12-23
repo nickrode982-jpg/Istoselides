@@ -22,30 +22,31 @@ const copy = async s => { try { await navigator.clipboard.writeText(s); return t
 const mail = (subject, text) => `mailto:${ME.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
 
 // the server takes ten messages a day from one caller, and Netlify five calls a minute
-const FULL = 'Δεν στάλθηκε, γιατί έχουν σταλεί πολλά μηνύματα από τη σύνδεσή σας. Στείλτε το με email ή καλέστε με.';
+const EN = document.documentElement.lang === 'en', say = (el, en) => EN ? en : el;
+const FULL = say('Δεν στάλθηκε, γιατί έχουν σταλεί πολλά μηνύματα από τη σύνδεσή σας. Στείλτε το με email ή καλέστε με.', 'Not sent: too many messages came from your connection today. Please email or call me.');
 // a window with the customer's message written for them. With a server it is sent from here; without one, their own email or Viber sends it
 let dlg;
 const order = async ({ title, lead, kind, text }) => {
   const full = text + (ref() ? `\n\n(Από συνεργάτη: ${ref()})` : '');
   dlg?.remove(); dlg = document.createElement('dialog'); dlg.className = 'send'; dlg.setAttribute('aria-labelledby', 'send-h');
-  dlg.innerHTML = `<button type="button" class="x" aria-label="Κλείσιμο">×</button><h2 id="send-h"></h2><p></p><form novalidate hidden><label class="fld">Όνομα<input name="name" autocomplete="name" maxlength="80"></label><label class="fld">Τηλέφωνο ή email<input name="to" autocomplete="email" maxlength="120"></label></form><label class="fld">Το μήνυμα<textarea rows="6" maxlength="5000"></textarea></label><p class="msg" role="status"></p><div class="ways"></div>`;
+  dlg.innerHTML = `<button type="button" class="x" aria-label="${say('Κλείσιμο', 'Close')}">×</button><h2 id="send-h"></h2><p></p><form novalidate hidden><label class="fld">${say('Όνομα', 'Name')}<input name="name" autocomplete="name" maxlength="80"></label><label class="fld">${say('Τηλέφωνο ή email', 'Phone or email')}<input name="to" autocomplete="email" maxlength="120"></label></form><label class="fld">${say('Το μήνυμα', 'Your message')}<textarea rows="6" maxlength="5000"></textarea></label><p class="msg" role="status"></p><div class="ways"></div>`;
   document.body.append(dlg); const $ = s => dlg.querySelector(s), box = $('textarea'), ways = $('.ways'), form = $('form'), msg = $('.msg');
   $('h2').textContent = title; $('p').textContent = lead; box.value = full; $('.x').onclick = () => dlg.close(); dlg.onclick = e => { if (e.target === dlg) dlg.close(); };
   const btn = (label, o, f) => { const b = document.createElement(typeof f === 'string' ? 'a' : 'button'); b.className = 'btn' + (o ? ' o' : ''); b.textContent = label; if (typeof f === 'string') b.href = f; else { b.type = 'button'; b.onclick = () => f(b); } ways.append(b); return b; };
-  const mine = (o) => { if (ME.email) { const a = btn('Με email', o, mail(kind, full)); a.onclick = () => { a.href = mail(kind, box.value); }; }
-    if (ME.viber) btn('Με Viber', true, async b => { await copy(box.value); msg.textContent = 'Το μήνυμα αντιγράφηκε. Στο Viber πατήστε παρατεταμένα και «Επικόλληση».'; location.href = 'viber://chat?number=' + encodeURIComponent(digits(ME.viber)); });
-    if (ME.phone) btn('Κλήση', true, 'tel:' + digits(ME.phone)); btn('Αντιγραφή', true, async b => { if (await copy(box.value)) b.textContent = 'Αντιγράφηκε'; }); };
+  const mine = (o) => { if (ME.email) { const a = btn(say('Με email', 'Email'), o, mail(kind, full)); a.onclick = () => { a.href = mail(kind, box.value); }; }
+    if (ME.viber) btn(say('Με Viber', 'Viber'), true, async b => { await copy(box.value); msg.textContent = say('Το μήνυμα αντιγράφηκε. Στο Viber πατήστε παρατεταμένα και «Επικόλληση».', 'The message is copied. In Viber, press and hold, then paste.'); location.href = 'viber://chat?number=' + encodeURIComponent(digits(ME.viber)); });
+    if (ME.phone) btn(say('Κλήση', 'Call'), true, 'tel:' + digits(ME.phone)); btn(say('Αντιγραφή', 'Copy'), true, async b => { if (await copy(box.value)) b.textContent = say('Αντιγράφηκε', 'Copied'); }); };
   dlg.showModal();
   if (await server()) {
-    form.hidden = false; const send = btn('Στείλτε το', false, async b => {
+    form.hidden = false; const send = btn(say('Στείλτε το', 'Send it'), false, async b => {
       const [n, t] = ['name', 'to'].map(k => form.elements[k]), okT = /^\S+@\S+\.\S+$/.test(t.value.trim()) || t.value.replace(/\D/g, '').length >= 10;
       n.setAttribute('aria-invalid', !n.value.trim()); t.setAttribute('aria-invalid', !okT);
-      if (!n.value.trim() || !okT) { msg.textContent = 'Γράψτε το όνομά σας και ένα σωστό τηλέφωνο ή email.'; return (n.value.trim() ? t : n).focus(); }
-      b.disabled = true; msg.textContent = 'Στέλνεται…';
+      if (!n.value.trim() || !okT) { msg.textContent = say('Γράψτε το όνομά σας και ένα σωστό τηλέφωνο ή email.', 'Please write your name and a phone or email I can answer.'); return (n.value.trim() ? t : n).focus(); }
+      b.disabled = true; msg.textContent = say('Στέλνεται…', 'Sending…');
       const r = await call('lead', { method: 'POST', body: { name: n.value, to: t.value, kind, text: box.value, ref: ref() } });
-      if (r.ok) { hit('lead'); form.remove(); box.parentNode.remove(); ways.remove(); $('h2').textContent = 'Το έλαβα'; $('h2').tabIndex = -1; $('h2').focus(); $('p').textContent = 'Θα σας απαντήσω το συντομότερο. Αν βιάζεστε, καλέστε με.'; msg.textContent = ''; return; }
-      b.disabled = false; msg.textContent = r.status === 429 ? FULL : 'Δεν στάλθηκε. Δοκιμάστε με email ή τηλέφωνο.'; ways.replaceChildren(...(r.status === 429 ? [] : [b])); mine(r.status !== 429);
-    }); form.onsubmit = e => { e.preventDefault(); send.click(); }; if (ME.phone) btn('Κλήση', true, 'tel:' + digits(ME.phone));
+      if (r.ok) { hit('lead'); form.remove(); box.parentNode.remove(); ways.remove(); $('h2').textContent = say('Το έλαβα', 'Got it'); $('h2').tabIndex = -1; $('h2').focus(); $('p').textContent = say('Θα σας απαντήσω το συντομότερο. Αν βιάζεστε, καλέστε με.', 'I will answer as soon as I can. If it is urgent, call me.'); msg.textContent = ''; return; }
+      b.disabled = false; msg.textContent = r.status === 429 ? FULL : say('Δεν στάλθηκε. Δοκιμάστε με email ή τηλέφωνο.', 'Not sent. Please try email or phone.'); ways.replaceChildren(...(r.status === 429 ? [] : [b])); mine(r.status !== 429);
+    }); form.onsubmit = e => { e.preventDefault(); send.click(); }; if (ME.phone) btn(say('Κλήση', 'Call'), true, 'tel:' + digits(ME.phone));
   } else mine(false);
 };
 
