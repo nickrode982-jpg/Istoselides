@@ -37,6 +37,11 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Αποστάγματα|Spirits|Spirituosen|Spiritueux
 Λευκά κρασιά|White wines|Weißweine|Vins blancs
 Κόκκινα κρασιά|Red wines|Rotweine|Vins rouges
+Ερυθρά κρασιά|Red wines|Rotweine|Vins rouges
+Λευκά|White wines|Weißweine|Vins blancs
+Ερυθρά|Red wines|Rotweine|Vins rouges
+Κρασιά σε ποτήρι|Wines by the glass|Offene Weine im Glas|Vins au verre
+Κρασιά σε φιάλη|Wines by the bottle|Flaschenweine|Vins en bouteille
 Ροζέ κρασιά|Rosé wines|Roséweine|Vins rosés
 Καφέδες και ροφήματα|Coffee and hot drinks|Kaffee und heiße Getränke|Cafés et boissons chaudes
 Πίτσες|Pizzas|Pizzen|Pizzas
@@ -422,6 +427,12 @@ Vegan|Vegan|Vegan|Vegan
 Μπράουνι|Brownie|Brownie|Brownie
 Σουφλέ σοκολάτας|Chocolate soufflé|Schokoladensoufflé|Soufflé au chocolat
 Παγωτό μπάλα|Scoop of ice cream|Kugel Eis|Boule de glace
+1 μπάλα|1 scoop|1 Kugel|1 boule
+2 μπάλες|2 scoops|2 Kugeln|2 boules
+3 μπάλες|3 scoops|3 Kugeln|3 boules
+Κοτομπουκιές με πατάτες|Chicken nuggets with chips (French fries)|Hähnchennuggets mit Pommes frites|Nuggets de poulet et frites
+Μακαρόνια με σάλτσα|Spaghetti with tomato sauce|Spaghetti mit Tomatensauce|Spaghetti à la sauce tomate
+Πρωινό για δύο|Breakfast for two|Frühstück für zwei|Petit-déjeuner pour deux
 Γρανίτα|Granita (crushed-ice drink)|Granita (Getränk mit gestoßenem Eis)|Granité
 Γλυκό|Dessert|Nachspeise|Dessert
 Γλυκό ημέρας|Dessert of the day|Nachspeise des Tages|Dessert du jour
@@ -590,7 +601,7 @@ const calm = x => {
 
 // a menu as people already have it, in a message or a Word file: the price ends the line, a line without one is a section or describes the dish above it.
 // A size or a weight before a price («μικρό 3 μεγάλο 5») makes one dish for each
-const SIZE = [[/^μικρ(?:[όήο]ς?|[έε]ς|[άα])$/i, 'small', 'klein', 'petit format'], [/^μεγάλ(?:[οηό]ς?|ες|α)$/i, 'large', 'groß', 'grand format'], [/^μεσαί(?:[οα]ς?|ες)$/i, 'medium', 'mittel', 'format moyen'], [/^(?:(?:το|ένα|1)\s+)?κιλ[όο]$/i, '1 kg', '1 kg', '1 kg'], [/^μισ[όο]\s?κιλ[όο]$/i, '½ kg', '½ kg', '½ kg'], [/^τέταρτο$/i, '¼ kg', '¼ kg', '¼ kg'], [/^(?:μισ[όοήη]|½)$/i, '½', '½', '½'], [/^¼$/, '¼', '¼', '¼'], [/^ολόκληρ[οηα]$/i, 'whole', 'ganz', 'entier'], [/^(?:(?:ένα|1)\s+)?λίτρο$/i, '1 l', '1 l', '1 l'], [/^μισ[όο]\s?λίτρο$/i, '½ l', '½ l', '½ l'], [/^καράφα$/i, 'carafe', 'Karaffe', 'carafe'], [/^καραφάκι$/i, 'small carafe', 'kleine Karaffe', 'petite carafe'], [/^ποτήρι$/i, 'glass', 'Glas', 'verre'], [/^μπουκάλι$/i, 'bottle', 'Flasche', 'bouteille'], [/^μερίδα$/i, 'portion', 'Portion', 'portion'], [/^μον[όήο]ς?$/i, 'single', 'einfach', 'simple'], [/^διπλ[όήο]ς?$/i, 'double', 'doppelt', 'double']];
+const SIZE = [[/^μικρ(?:[όήο]ς?|[έε]ς|[άα])$/i, 'small', 'klein', 'petit format'], [/^μεγάλ(?:[οηό]ς?|ες|α)$/i, 'large', 'groß', 'grand format'], [/^μεσαί(?:[οα]ς?|ες)$/i, 'medium', 'mittel', 'format moyen'], [/^(?:(?:το|ένα|1)\s+)?κιλ[όο]$/i, '1 kg', '1 kg', '1 kg'], [/^μισ[όο]\s?κιλ[όο]$/i, '½ kg', '½ kg', '½ kg'], [/^τέταρτο$/i, '¼ kg', '¼ kg', '¼ kg'], [/^(?:μισ[όοήη]|½)$/i, '½', '½', '½'], [/^¼$/, '¼', '¼', '¼'], [/^ολόκληρ[οηα]$/i, 'whole', 'ganz', 'entier'], [/^(?:(?:ένα|1)\s+)?λίτρο$/i, '1 l', '1 l', '1 l'], [/^μισ[όο]\s?λίτρο$/i, '½ l', '½ l', '½ l'], [/^καράφα$/i, 'carafe', 'Karaffe', 'carafe'], [/^καραφάκι$/i, 'small carafe', 'kleine Karaffe', 'petite carafe'], [/^ποτήρι$/i, 'glass', 'Glas', 'verre'], [/^(?:μπουκάλι|φιάλη)$/i, 'bottle', 'Flasche', 'bouteille'], [/^μερίδα$/i, 'portion', 'Portion', 'portion'], [/^μον[όήο]ς?$/i, 'single', 'einfach', 'simple'], [/^διπλ[όήο]ς?$/i, 'double', 'doppelt', 'double']];
 const N = '\\d{1,3}(?:[.,]\\d{1,2})?', EUR = '(?:€|ευρ[ώω]|eur)', GAP = '[\\s.…·:\\-–—_|]';
 const ROW = new RegExp(`^(.*?[^\\s.…·:\\-–—_|])(${GAP}+)\\(?(?:€\\s*)?(${N})(?:[.,][-–—]+)?\\s*${EUR}?\\)?\\*{0,2}\\s*(\\/?\\s*\\(?\\s*(?:(?:το|ανά|/)\\s*)?(?:κιλ[όο]|kg|κ\\.|άτομο|μερίδα|τεμάχιο|τεμ\\.?)\\)?)?$`, 'i');
 const INNER = new RegExp(`^(.*?)${GAP}*(?:€\\s*(${N})|(${N})\\s*${EUR}|(\\d{1,3}[.,]\\d{2}))(?=[\\s/|,+]|$)[\\s/|,+]*(.*)$`, 'i');
@@ -598,8 +609,8 @@ const ALONE = new RegExp(`^(?:€\\s*${N}|${N}\\s*${EUR}|\\d{1,3}[.,]\\d{1,2})\\
 // «Νερό 1,5lt», «Αστακομακαρονάδα (για 2 άτομα)»: the quantity goes along with the translation
 const QTY = /^(.*\S)\s+\(?(\d[\d.,]*)\s?(ml|lt|l|λτ|cl|kg|gr|g|γρ|τεμ(?:άχια)?)\.?\)?$/i, FOR = /^(.*\S)\s+\(?για (\d) άτομα\)?$/i;
 const look = (el, section) => { const d = find(el, section); if (d) return d; const q = el.match(QTY), f = !q && el.match(FOR), b = (q || f) && find((q || f)[1]);
-  // «Χωριάτικη (7)», «Φάβα (vegan)», «Τσιπούρα (400-600γρ)», «Καλαμαράκια κτψ»: the mark goes along as it is. The numbers are not ticked as allergens: every menu counts them its own way
-  if (!b) { const k = el.match(/^(.*\S)\s+(?:([(\[](?:[\d\s.,\-–]+(?:γρ\.?|gr?|kg|ml|lt)?|v|vg|gf|vegan|vegetarian)[)\]])|\(?(κτψ|κατ|κατεψ|κατεψυγμέν(?:ο|α|η|ες|ος|οι))\.?\)?)$/i), n = k && find(k[1]);
+  // «Χωριάτικη (7)», «Φάβα (vegan)», «Τσιπούρα (400-600γρ)», «Καλαμαράκια κτψ», «Ξινόμαυρο 2019»: the mark goes along as it is. The numbers are not ticked as allergens: every menu counts them its own way
+  if (!b) { const k = el.match(/^(.*\S)\s+(?:([(\[](?:[\d\s.,\-–]+(?:γρ\.?|gr?|kg|ml|lt)?|v|vg|gf|vegan|vegetarian)[)\]]|(?:19|20)\d\d)|\(?(κτψ|κατ|κατεψ|κατεψυγμέν(?:ο|α|η|ες|ος|οι))\.?\)?)$/i), n = k && find(k[1]);
     if (n) return { el, ...Object.fromEntries([['en', 'frozen'], ['de', 'tiefgekühlt'], ['fr', 'surgelé']].map(([l, f]) => [l, `${n[l]} ${k[2]?.replace(/γρ\.?/i, 'g') ?? `(${f})`}`])) }; }
   // «Ούζο καραφάκι»: the dish and its size
   if (!b) { const z = el.match(/^(.*?\S)\s+\(?((?:μισ[όο]|ένα)\s?(?:κιλ[όο]|λίτρο)|[^\s()]+)\)?$/i), of = z && SIZE.find(x => x[0].test(z[2])), n = of && find(z[1]); return n && { el, en: `${n.en} (${of[1]})`, de: `${n.de} (${of[2]})`, fr: `${n.fr} (${of[3]})` }; }
@@ -636,7 +647,7 @@ const priced = line => {
   if (/άτομο|τεμ/.test(unit)) out.at(-1).d.el = /άτομο/.test(unit) ? 'το άτομο' : 'το τεμάχιο';
   return out.every(x => x.n.el) ? out : null;
 };
-const SZ = '(?:μικρ(?:[όήο]ς?|[έε]ς|[άα])|μεγάλ(?:[οηό]ς?|ες|α)|μεσαί(?:[οα]ς?|ες)|μικ\\.?|μεγ\\.?|κιλ[όο]|μισ[όο]\\s?κιλ[όο]|(?:ένα\\s|μισ[όο]\\s?)?λίτρο|καράφα|καραφάκι|τέταρτο|ποτήρι|μπουκάλι|μερίδα|μον[όήο]ς?|διπλ[όήο]ς?)', PRICE = new RegExp(`^(?:€\\s*)?(${N})\\s*${EUR}?$`, 'i');
+const SZ = '(?:μικρ(?:[όήο]ς?|[έε]ς|[άα])|μεγάλ(?:[οηό]ς?|ες|α)|μεσαί(?:[οα]ς?|ες)|μικ\\.?|μεγ\\.?|κιλ[όο]|μισ[όο]\\s?κιλ[όο]|(?:ένα\\s|μισ[όο]\\s?)?λίτρο|καράφα|καραφάκι|τέταρτο|ποτήρι|μπουκάλι|φιάλη|μερίδα|μον[όήο]ς?|διπλ[όήο]ς?)', PRICE = new RegExp(`^(?:€\\s*)?(${N})\\s*${EUR}?$`, 'i');
 const FIRST = new RegExp(`^(€\\s*${N}|${N}\\s*${EUR}|\\d{1,3}[.,]\\d{2})[\\s:.\\-–—]*([Α-ΩΆ-ΏA-Z].*)$`, 'i'), EACH = new RegExp(`(^|\\s)(${SZ})\\s+(${N})(?=\\s*(?:[/|]|,(?!\\d)|$|\\s${SZ}\\s))`, 'gi');
 const ONE = new RegExp(`(\\S\\s+)(${N})(?=\\s*[/,|]\\s*${SZ}\\s+${N})`, 'i');
 // what stands at the foot of a printed menu and is no dish: the network and its password, the phone, the lines the law asks for
@@ -755,6 +766,21 @@ iceberg|iceberg lettuce|Eisbergsalat|laitue iceberg
 λουκάνικο|sausage|Wurst|saucisse
 κοτόπουλο/φιλετο κοτοπουλο|chicken|Hähnchen|poulet
 ψητό κοτόπουλο/κοτοπουλο ψητο|grilled chicken|gegrilltes Hähnchen|poulet grillé
+λευκό ρούμι/ασπρο ρουμι|white rum|weißer Rum|rhum blanc
+μαύρο ρούμι|dark rum|brauner Rum|rhum brun
+ρούμι|rum|Rum|rhum
+τζιν|gin|Gin|gin
+βότκα|vodka|Wodka|vodka
+τεκίλα|tequila|Tequila|tequila
+λάιμ/χυμος λαιμ|lime|Limette|citron vert
+σόδα|soda water|Sodawasser|eau gazeuse
+τόνικ|tonic water|Tonic Water|tonic
+ζάχαρη|sugar|Zucker|sucre
+πορτοκάλι/χυμος πορτοκαλι|orange|Orange|orange
+prosecco/προσεκο|prosecco|Prosecco|prosecco
+aperol|Aperol|Aperol|Aperol
+campari|Campari|Campari|Campari
+κόκκινο βερμούτ|red vermouth|roter Wermut|vermouth rouge
 κιμάς/κιμα|minced meat|Hackfleisch|viande hachée
 μπιφτέκι|minced meat patty|Hacksteak|steak haché
 γαρίδες|prawns|Garnelen|crevettes
