@@ -275,7 +275,7 @@ Vegan|Vegan|Vegan|Vegan
 Κεμπάπ|Kebab|Kebab|Kebab
 Σουτζούκι|Spicy beef sausage|Würzige Rinderwurst|Saucisse de bœuf épicée
 Φιλέτο κοτόπουλο|Chicken fillet|Hähnchenfilet|Filet de poulet
-Κοτομπέικον|Chicken and bacon skewer|Hähnchen-Speck-Spieß|Brochette de poulet au bacon
+Κοτομπέικον|Chicken with bacon|Hähnchen mit Speck|Poulet au bacon
 Κοτομπουκιές|Chicken nuggets|Hähnchennuggets|Nuggets de poulet
 Μισό κοτόπουλο|Half chicken|Halbes Hähnchen|Demi-poulet
 Φιλέτο μοσχαρίσιο|Beef fillet|Rinderfilet|Filet de bœuf
@@ -355,7 +355,7 @@ Vegan|Vegan|Vegan|Vegan
 Πίτσα|Pizza|Pizza|Pizza
 Πίτσα σπέσιαλ|Special pizza|Pizza Spezial|Pizza spéciale
 Πίτσα πεπερόνι|Pepperoni pizza|Pizza mit Peperoni-Salami|Pizza au pepperoni
-Πίτσα χωριάτικη|Pizza with tomato, peppers, onion, olives and feta|Pizza mit Tomate, Paprika, Zwiebel, Oliven und Feta|Pizza à la tomate, poivron, oignon, olives et feta
+Πίτσα χωριάτικη|Country-style pizza|Pizza nach Bauernart|Pizza campagnarde
 Πίτσα τέσσερα τυριά|Four-cheese pizza|Pizza mit vier Käsesorten|Pizza aux quatre fromages
 Πίτσα λαχανικών|Vegetable pizza|Gemüsepizza|Pizza aux légumes
 Πίτσα ζαμπόν|Ham pizza|Pizza mit Schinken|Pizza au jambon
@@ -406,7 +406,7 @@ Vegan|Vegan|Vegan|Vegan
 Σάμαλι|Samali (semolina cake with syrup and mastic)|Samali (Grießkuchen mit Sirup und Mastix)|Samali (gâteau de semoule au sirop et au mastic)
 Βασιλόπιτα|Vasilopita (New Year’s cake)|Vasilopita (Neujahrskuchen)|Vassilopita (gâteau du Nouvel An)
 Τσουρέκι|Tsoureki (sweet plaited bread)|Tsoureki (süßer Hefezopf)|Tsouréki (brioche tressée)
-Κουλουράκια|Greek butter biscuits|Griechische Butterkekse|Petits biscuits au beurre
+Κουλουράκια|Koulourakia (Greek biscuits)|Koulourakia (griechische Kekse)|Koulourakia (biscuits grecs)
 Κουλουράκια πορτοκαλιού|Orange biscuits|Orangenkekse|Biscuits à l’orange
 Τούρτα|Cake|Torte|Gâteau
 Τούρτα σοκολάτας|Chocolate cake|Schokoladentorte|Gâteau au chocolat
@@ -695,7 +695,8 @@ iceberg|iceberg lettuce|Eisbergsalat|laitue iceberg
 ελαιόλαδο|olive oil|Olivenöl|huile d’olive
 λεμόνι/χυμος λεμονι|lemon|Zitrone|citron
 ξίδι βαλσάμικο/βαλσαμικο/μπαλσαμικο/κρεμα βαλσαμικου|balsamic vinegar|Balsamico|vinaigre balsamique
-πατάτες/πατατες τηγανητες/τηγανητες πατατες|chips (French fries)|Pommes frites|frites
+πατάτες|potatoes|Kartoffeln|pommes de terre
+πατάτες τηγανητές/τηγανητες πατατες|chips (French fries)|Pommes frites|frites
 ρύζι|rice|Reis|riz
 πίτα|pita bread|Pitabrot|pain pita
 παξιμάδι|rusk|Zwieback|biscotte
