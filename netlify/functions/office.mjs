@@ -8,7 +8,7 @@ import { mailOn } from '../mail.mjs';
 
 export default async (req, context, store = open()) => {
   const secret = process.env.ADMIN_PASSWORD || '';
-  if (secret.length < 8) return json({ error: 'no password set' }, 503);
+  if (secret.length < 12) return json({ error: 'no password set' }, 503);
   if (req.method === 'POST') {
     const b = await read(req, 1000);
     // a wrong guess costs a second, which makes guessing a decent password hopeless

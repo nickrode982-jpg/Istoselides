@@ -20,7 +20,7 @@ const sign = (exp, key) => createHmac('sha256', key).update(String(exp)).digest(
 export const tokenFor = (key, now = Date.now()) => { const exp = now + 30 * DAY; return `${exp}.${sign(exp, key)}`; };
 export const authed = req => {
   const key = process.env.ADMIN_PASSWORD || '', [exp, mac] = bearer(req).split('.');
-  return key.length >= 8 && +exp > Date.now() && !!mac && same(mac, sign(exp, key));
+  return key.length >= 12 && +exp > Date.now() && !!mac && same(mac, sign(exp, key));
 };
 
 // read, change, write; if someone else wrote in between, start again from what they wrote, so nothing is lost. change() returns the new value, or null to leave it

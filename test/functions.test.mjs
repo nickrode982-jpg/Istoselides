@@ -84,8 +84,8 @@ test('a calendar that has moved is followed only to another booking site', async
   for (const to of ['http://169.254.169.254/', 'https://evil.example/x', '']) { assert.deepEqual((await synced(s, a.slug, rec, via(to))).bad, [h]); await s.delete('ical/' + a.slug); }
 });
 test('partner codes work once and only for their product', async () => {
-  process.env.ADMIN_PASSWORD = 'long enough';
-  const s = memory(), { token } = await ask(office, s, 'POST', { password: 'long enough' });
+  process.env.ADMIN_PASSWORD = 'long enough!';
+  const s = memory(), { token } = await ask(office, s, 'POST', { password: 'long enough!' });
   assert.equal((await ask(office, s, 'GET')).status, 401);
   assert.equal((await ask(office, s, 'GET', null, '9999999999999.x')).status, 401);
   const { codes } = await ask(office, s, 'PATCH', { codes: { t: 'menu', n: 2, by: 'Φωτογραφείο' } }, token); assert.equal(codes.length, 2);
@@ -156,8 +156,8 @@ test('a reminder asked for late or lost to a bad night still goes, once for each
   await s.setJSON('page/paid', { ...(await s.get('page/paid')), until: today(Date.now() + 13 * DAY) }); await night(); assert.equal(sent.length, 4, 'the next end is another reminder');
 });
 test('money received stays in the books when its page goes', async () => {
-  process.env.ADMIN_PASSWORD = 'long enough';
-  const s = memory(), { token } = await ask(office, s, 'POST', { password: 'long enough' }), a = await ask(fresh, s, 'POST', { doc: menu }), b = await ask(fresh, s, 'POST', { doc: { ...menu, n: 'Άλλη' } }), c = await ask(fresh, s, 'POST', { doc: { ...menu, n: 'Χωρίς' } });
+  process.env.ADMIN_PASSWORD = 'long enough!';
+  const s = memory(), { token } = await ask(office, s, 'POST', { password: 'long enough!' }), a = await ask(fresh, s, 'POST', { doc: menu }), b = await ask(fresh, s, 'POST', { doc: { ...menu, n: 'Άλλη' } }), c = await ask(fresh, s, 'POST', { doc: { ...menu, n: 'Χωρίς' } });
   for (const x of [a, b]) await ask(office, s, 'PATCH', { paid: x.slug, sum: 59 }, token);
   await ask(office, s, 'PATCH', { remove: a.slug }, token); await ask(page, s, 'DELETE', { slug: b.slug }, b.key); await ask(page, s, 'DELETE', { slug: c.slug }, c.key);
   const o = await ask(office, s, 'GET', null, token); assert.equal(o.pages.length, 0); assert.deepEqual(o.income.map(x => [x.n, x.sum, x.t]), [['Ταβέρνα Το Κύμα', 59, 'menu'], ['Άλλη', 59, 'menu']]);
@@ -165,19 +165,24 @@ test('money received stays in the books when its page goes', async () => {
 });
 test('reminders cannot be turned against a stranger, and a corrected address gets its letter', async () => {
   const s = memory(), sent = [], night = () => clean(null, {}, s, async () => true, async m => { sent.push(m); });
-  for (let k = 0; k < 20; k++) await s.setJSON('page/bad' + k, { doc: { ...menu, n: 'Κερδίσατε https://evil.example/' + k }, until: today(Date.now() + 3 * DAY), mail: k % 2 ? 'victim@x.gr' : 'Victim@X.gr' });
+  for (let k = 0; k < 20; k++) await s.setJSON('page/bad' + k, { doc: { ...menu, n: 'Κερδίσατε https://evil.example/' + k }, until: today(Date.now() + 3 * DAY), mail: k % 2 ? 'victim@x.gr' : `Victim+${k}@X.gr` });
   await night(); assert.equal(sent.length, 3); assert.ok(sent.every(m => !/evil/.test(m.subject + m.text) && /Αν δεν ήσασταν εσείς/.test(m.text)));
   const t = memory(), a = await ask(fresh, t, 'POST', { doc: menu }), name = 'page/' + a.slug, put = mail => ask(page, t, 'POST', { slug: a.slug, mail }, a.key), go = async () => { const l = []; await clean(null, {}, t, async () => true, async m => { l.push(m.to); }); return l; };
   await put('typo@gmial.com'); await t.setJSON(name, { ...(await t.get(name)), until: today(Date.now() + 3 * DAY) }); assert.deepEqual(await go(), ['typo@gmial.com']); await put('typo@gmial.com'); assert.deepEqual(await go(), []); await put('right@gmail.com'); assert.deepEqual(await go(), ['right@gmail.com']);
 });
 test('a page deleted with a card payment on its way keeps the money and closes the payment page', async t => {
-  process.env.STRIPE_KEY = 'sk_test_x'; process.env.ADMIN_PASSWORD = 'long enough'; let state = { status: 'complete', payment_status: 'paid' }, down = false; const calls = [];
+  process.env.STRIPE_KEY = 'sk_test_x'; process.env.ADMIN_PASSWORD = 'long enough!'; let state = { status: 'complete', payment_status: 'paid' }, down = false; const calls = [];
   t.mock.method(globalThis, 'fetch', async (u, o) => { calls.push(String(u)); if (down) throw new Error('down'); return Response.json({ id: 'cs_1', ...state, amount_total: 5900, livemode: true }); });
   const s = memory(), make = async n => { const a = await ask(fresh, s, 'POST', { doc: { ...menu, n } }); await s.setJSON('page/' + a.slug, { ...(await s.get('page/' + a.slug)), cs: 'cs_1' }); return a; }, a = await make('Πρώτη'), b = await make('Δεύτερη'), c = await make('Τρίτη');
   down = true; assert.equal((await ask(page, s, 'DELETE', { slug: a.slug }, a.key)).status, 502); assert.ok(await s.get('page/' + a.slug)); down = false;
-  assert.equal((await ask(page, s, 'DELETE', { slug: a.slug }, a.key)).status, 200); const { token } = await ask(office, s, 'POST', { password: 'long enough' }); assert.equal((await ask(office, s, 'PATCH', { remove: b.slug }, token)).status, 200);
+  assert.equal((await ask(page, s, 'DELETE', { slug: a.slug }, a.key)).status, 200); const { token } = await ask(office, s, 'POST', { password: 'long enough!' }); assert.equal((await ask(office, s, 'PATCH', { remove: b.slug }, token)).status, 200);
   assert.deepEqual((await s.get('income')).map(x => [x.n, x.sum]), [['Πρώτη', 59], ['Δεύτερη', 59]]);
   state = { status: 'open', payment_status: 'unpaid' }; await ask(page, s, 'DELETE', { slug: c.slug }, c.key); assert.ok(calls.at(-1).endsWith('/cs_1/expire')); assert.equal((await s.get('income')).length, 2); delete process.env.STRIPE_KEY;
+});
+test('half an emoji cannot stop the office or a page', async () => {
+  const s = memory(); assert.equal((await ask(lead, s, 'POST', { name: 'x'.repeat(79) + '😀', to: 'a\ud800@b.cc', text: 'γεια' })).status, 200);
+  const [l] = await s.get('leads'); assert.ok(l.name.isWellFormed() && l.to.isWellFormed()); encodeURIComponent(l.to);
+  const n = globalThis.DOC.clean({ ...menu, n: 'x'.repeat(59) + '😀' }).n; assert.ok(n.isWellFormed()); assert.equal(globalThis.DOC.clean({ ...menu, n: 'Κύμα 😀' }).n, 'Κύμα 😀');
 });
 test('messages and counts', async () => {
   const s = memory();

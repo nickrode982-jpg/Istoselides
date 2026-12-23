@@ -2,7 +2,8 @@
 // the builder, the public page and the functions all pass it through DOC.clean, because a document can also arrive in a link that anyone could have written.
 globalThis.DOC = (() => {
 const LANGS = ['el', 'en', 'de', 'fr'], LOOKS = ['thalassa', 'avli', 'melani', 'touvlo', 'lemoni'];
-const str = (v, max) => typeof v === 'string' ? v.replace(/[\u0000-\u0009\u000b-\u001f\u202a-\u202e\u2066-\u2069]/g, '').slice(0, max) : '';
+// without half an emoji, which the cut can leave behind and no link can carry
+const str = (v, max) => typeof v === 'string' ? v.replace(/[\u0000-\u0009\u000b-\u001f\u202a-\u202e\u2066-\u2069]/g, '').slice(0, max).replace(/[\ud800-\udbff](?![\udc00-\udfff])|([\ud800-\udbff][\udc00-\udfff])|[\udc00-\udfff]/g, '$1') : '';
 const num = (v, lo, hi, or) => typeof v === 'number' && v >= lo && v <= hi ? v : or;
 const list = (v, max) => Array.isArray(v) ? v.slice(0, max) : [];
 const obj = v => v && typeof v === 'object' && !Array.isArray(v) ? v : {};
