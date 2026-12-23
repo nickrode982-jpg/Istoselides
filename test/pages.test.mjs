@@ -44,3 +44,7 @@ test('the list of dishes in /piata/ is the one the menu translates from', () => 
 test('the office and the customers\' pages run only the site\'s own scripts', () => {
   for (const f of ['grafeio', 'p']) { const h = readFileSync(new URL(`../${f}/index.html`, import.meta.url), 'utf8'); assert.match(h, /Content-Security-Policy" content="default-src 'self'/); assert.doesNotMatch(h, /<script>|<script [^>]*src="http|\son[a-z]+=/); }
 });
+
+test('nothing a phone before iOS 16.4 cannot read', () => {
+  for (const f of ['me.js', 'p/view.js', 'imerologio/embed.js', ...readdirSync(new URL('../js/', import.meta.url)).map(f => 'js/' + f)]) assert.doesNotMatch(readFileSync(new URL('../' + f, import.meta.url), 'utf8'), /\(\?<[!=]|\.toWellFormed\(|\.toReversed\(|AbortSignal\.timeout\(/, f);
+});
