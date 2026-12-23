@@ -1,0 +1,46 @@
+/* The wall is a cool grey-blue; the poster is the only strong colour on it. Prussian blue is the ink of a blueprint, gold is only for the moon. */
+:root { --ink: #123258; --wall: #dfe6ed; --paper: #f8fafc; --soft: #52687f; --line: #b3c1cf; --moon: #f3c969; }
+* { box-sizing: border-box; margin: 0; }
+html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+body { background: var(--wall); color: var(--ink); font: 400 1.05rem/1.55 Commissioner, sans-serif; }
+h1, h2 { font: 400 2.9rem/1.1 Didot, serif; text-wrap: balance; letter-spacing: -.01em; }
+h2 { font-size: 2rem; margin-bottom: .8rem; }
+a { color: inherit; text-underline-offset: .2em; }
+.wrap { max-width: 74rem; margin: 0 auto; padding: 0 1.25rem; }
+header { display: flex; justify-content: space-between; align-items: baseline; padding: 1.1rem 0; font: 400 1.25rem Didot, serif; }
+header a { text-decoration: none; } header .lang { font: 500 1rem Commissioner, sans-serif; text-decoration: underline; padding: .4rem 0; }
+.make { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); gap: 1.5rem 4rem; align-items: start; padding-bottom: 4rem; }
+.make h1 { grid-column: 1; }
+.poster { grid-column: 2; grid-row: 1 / span 3; position: sticky; top: 1.25rem; }
+.poster canvas { display: block; width: 100%; aspect-ratio: 3 / 4; box-shadow: 0 1px 2px #12325833, 0 22px 44px -18px #12325899; }
+.poster p { margin-top: .8rem; color: var(--soft); font-size: .95rem; }
+.lead { max-width: 34rem; margin-top: 1rem; }
+form { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.1rem; max-width: 34rem; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.6rem), 1fr)); gap: 1rem; }
+label, legend { font-weight: 600; display: block; margin-bottom: .3rem; padding: 0; }
+input:not([type=checkbox], [type=radio]), textarea, select { width: 100%; font: inherit; color: inherit; background: var(--paper); border: 1px solid var(--soft); border-radius: 3px; padding: .65rem .7rem; min-height: 2.9rem; }
+textarea { resize: vertical; } fieldset { border: 0; padding: 0; min-width: 0; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.where { position: relative; } .where ul { position: absolute; z-index: 2; left: 0; right: 0; top: 100%; list-style: none; padding: 0; background: var(--paper); border: 1px solid var(--soft); border-top: 0; box-shadow: 0 14px 24px -12px #12325888; }
+.where li button { width: 100%; text-align: left; font: inherit; color: inherit; background: none; border: 0; padding: .7rem; cursor: pointer; } .where li button:hover, .where li button:focus { background: var(--wall); }
+.hint, .bad { font-size: .95rem; color: var(--soft); margin-top: .3rem; } .bad { color: #9c1c31; font-weight: 600; } .bad:empty { display: none; }
+details summary { cursor: pointer; padding: .3rem 0; } details .two { margin-top: .5rem; }
+.inks { display: flex; gap: .7rem; flex-wrap: wrap; } .inks label { margin: 0; cursor: pointer; }
+.inks input { position: absolute; opacity: 0; } .inks span { display: block; width: 2.9rem; height: 2.9rem; border-radius: 50%; border: 1px solid var(--soft); box-shadow: inset 0 0 0 .35rem var(--p), inset 0 0 0 .45rem var(--i); background: var(--p); }
+.inks input:checked + span { outline: 3px solid var(--ink); outline-offset: 3px; } .inks input:focus-visible + span { outline-style: double; outline-width: 5px; }
+.tick { display: flex; gap: .6rem; align-items: start; font-weight: 400; margin: 0; } .tick input { width: 1.25rem; height: 1.25rem; margin-top: .15rem; accent-color: var(--ink); flex: none; }
+button.go, a.go { display: block; width: 100%; text-align: center; font: 600 1.15rem Commissioner, sans-serif; color: #fff; background: var(--ink); border: 0; border-radius: 3px; padding: 1rem; cursor: pointer; text-decoration: none; } .go:hover { background: #0b2341; } .go:disabled { opacity: .55; cursor: wait; }
+button.quiet { font: 500 1rem Commissioner, sans-serif; color: inherit; background: none; border: 1px solid var(--soft); border-radius: 3px; padding: .6rem .9rem; cursor: pointer; } button.quiet:hover { background: var(--paper); }
+.chips { display: flex; flex-wrap: wrap; gap: .5rem; }
+.box { background: var(--paper); padding: 1.2rem; border-left: 5px solid var(--moon); display: grid; gap: .9rem; } .box p { overflow-wrap: anywhere; }
+.files { display: grid; gap: .6rem; }
+.more { background: var(--ink); color: #eef4fa; padding: 4rem 0; } .more .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 2.5rem 3.5rem; } .more .hint { color: #b9cbdd; } .more :focus-visible { outline-color: var(--moon); }
+.more p + p { margin-top: .7rem; }
+table { border-collapse: collapse; width: 100%; } td, th { text-align: left; padding: .5rem .6rem .5rem 0; border-bottom: 1px solid #ffffff33; font-weight: 400; } 
+footer { padding: 2rem 0 3rem; font-size: .95rem; display: flex; flex-wrap: wrap; gap: .5rem 1.6rem; }
+[hidden] { display: none !important; }
+@media (max-width: 60rem) {
+  .make { grid-template-columns: minmax(0, 1fr); gap: 1.4rem; } .make h1, .make .lead { max-width: none; } h1 { font-size: 2.15rem; }
+  .poster { grid-column: 1; grid-row: auto; position: static; max-width: 30rem; width: 100%; margin: 0 auto; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
