@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Πρόσκληση</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="/kalesma/icon.svg">
+<link rel="stylesheet" href="/fonts/fonts.css">
+<link rel="stylesheet" href="/kalesma/invite.css">
+<style>html, body { margin: 0; min-height: 100%; } body { display: grid; min-height: 100vh; } .made { text-align: center; font: 400 .95rem Ysabeau, sans-serif; padding: 1rem; background: #fff; color: #333; margin: 0; } .made a { color: inherit; }</style>
+</head>
+<body>
+<main id="inv" class="inv stefana"></main>
+<p class="made">Η πρόσκληση φτιάχτηκε στο <a href="/kalesma/">Κάλεσμα</a></p>
+<script src="/api.js"></script>
+<script src="/kalesma/invite.js"></script>
+<script>
+(async () => {
+  const slug = location.pathname.split('/')[2] || '', box = document.getElementById('inv'), en = !/^el/.test(navigator.language), r = await API.ask('item?k=kalesma&s=' + encodeURIComponent(slug));
+  if (r.doc) { box.classList.add('on'); document.body.style.background = getComputedStyle(box).backgroundColor; return INVITE.draw(box, r.doc, { slug, lang: en ? 'en' : 'el', mark: r.mark, photo: r.doc.photo ? `/api/photo?s=${slug}&v=${r.doc.photo}` : '', url: location.href.split(/[?#]/)[0] }); }
+  const t = INVITE.T[en ? 'en' : 'el'], k = r.status === 410 ? 'ended' : r.status === 404 ? 'none' : 'off'; box.lang = en ? 'en' : 'el';
+  box.innerHTML = `<section class="front"><div class="art">${INVITE.ART.stefana()}</div><h1 style="font-size:2.4rem">${t[k]}</h1><p>${t[k + 'h']}</p></section>`;
+})();
+</script>
+</body>
+</html>

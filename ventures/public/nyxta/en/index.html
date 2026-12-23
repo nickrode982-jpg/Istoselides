@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>That night: a poster of the sky as it was</title>
+<meta name="description" content="Enter when and where. See the real sky at once, with the stars, moon and planets where they were. Print files, 15 €.">
+<meta property="og:title" content="That night: a poster of the sky as it was">
+<meta property="og:description" content="Enter when and where. See the real sky at once, with the stars, moon and planets where they were. Print files, 15 €.">
+<meta property="og:image" content="/nyxta/share-en.png">
+<link rel="alternate" hreflang="el" href="../">
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<main>
+<div class="wrap">
+<header><a href="./">That night</a><a class="lang" href="../" lang="el">Ελληνικά</a></header>
+<div class="make">
+<div><h1>The sky, just as it was that night</h1><p class="lead">The night you met, married, became parents. Enter when and where, and see the stars, the moon and the planets exactly where they stood.</p></div>
+<div class="poster"><canvas id="poster" width="900" height="1200" role="img"></canvas><p id="cap">Preview. Your files come out clean, without the word “sample”.</p></div>
+<form id="f" novalidate>
+<div id="done" class="box" role="status" tabindex="-1" hidden></div>
+<fieldset><legend>Which night?</legend><div class="chips" id="chips"><button type="button" class="quiet">We met</button><button type="button" class="quiet">Wedding</button><button type="button" class="quiet">Birth</button><button type="button" class="quiet">Christening</button></div></fieldset>
+<div class="two"><div><label for="day">Date</label><input id="day" type="date" min="1900-01-01" max="2100-12-31" required></div><div><label for="hour">Time</label><input id="hour" type="time" required aria-describedby="hh"></div></div>
+<p class="hint" id="hh" style="margin-top:-.7rem">If you don’t remember, a rough time will do. The sky turns 15 degrees an hour.</p>
+<div class="where"><label for="place">Place</label><input id="place" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="found" aria-autocomplete="list"><ul id="found" hidden></ul><p class="bad" id="noplace" role="alert"></p></div>
+<details><summary>Can’t find the place?</summary><p class="hint">Enter its position as your phone’s map shows it.</p><div class="two"><div><label for="lat">Latitude</label><input id="lat" inputmode="decimal" placeholder="37.98"></div><div><label for="lng">Longitude</label><input id="lng" inputmode="decimal" placeholder="23.73"></div></div><div style="margin-top:.8rem"><label for="pname">Name to print</label><input id="pname" maxlength="60"></div></details>
+<div><label for="title">Title</label><input id="title" maxlength="60" value="Our first night"></div>
+<div><label for="line">A few words</label><textarea id="line" rows="2" maxlength="160"></textarea></div>
+<fieldset><legend>Colour</legend><div class="inks"><label><input type="radio" name="c" value="0" checked aria-label="Blueprint blue"><span style="--p:#123a6b;--i:#ffffff" title="Blueprint blue"></span></label><label><input type="radio" name="c" value="1" aria-label="Ink on white"><span style="--p:#ffffff;--i:#16233f" title="Ink on white"></span></label><label><input type="radio" name="c" value="2" aria-label="Deep teal"><span style="--p:#0a5157;--i:#f3fffb" title="Deep teal"></span></label><label><input type="radio" name="c" value="3" aria-label="Burgundy"><span style="--p:#5b1a2e;--i:#fff4ef" title="Burgundy"></span></label><label><input type="radio" name="c" value="4" aria-label="Night"><span style="--p:#221a3a;--i:#f6f1ff" title="Night"></span></label><label><input type="radio" name="c" value="5" aria-label="Almond pink"><span style="--p:#f3d8d6;--i:#4a1c3b" title="Almond pink"></span></label></div></fieldset>
+<label class="tick"><input type="checkbox" id="lines" checked> Constellation lines</label>
+<div id="buy" style="display:grid;gap:1rem"><label class="tick"><input type="checkbox" id="agree"> <span>I want the files right away. I know that once I have them I can no longer withdraw from the purchase, as with any digital content. <a href="../../oroi/">Terms (in Greek)</a></span></label><button class="go">Get the files, 15 €</button><p class="bad" id="bad" role="alert"></p></div>
+</form>
+</div>
+</div>
+<section class="more"><div class="wrap cols">
+<div><h2>What you get</h2><p>Four files, one payment:</p><table><tr><th>50 × 70 cm</th><td>PDF for a print shop</td></tr><tr><th>30 × 40 cm</th><td>PDF for a print shop</td></tr><tr><th>A4</th><td>PDF for your own printer</td></tr><tr><th>Phone</th><td>picture for your screen</td></tr></table><p class="hint">The PDFs have 300 dots per inch, as good print shops ask for. Frames of 30 × 40 and 50 × 70 are sold everywhere.</p></div><div><h2>How real is it?</h2><p>We work out where each of the 5,044 stars visible to the naked eye stood, from the Hipparcos catalogue, for the place and hour you enter. We count the summer time of that year too.</p><p>North is up and east is left: that is how the sky looks when you lie on your back. If it was daytime, the stars were there all the same.</p></div><div><h2>If something goes wrong</h2><p>After paying you can change the words and the colour as often as you like, for a year. The night and the place stay.</p><p>Wrong date, or a file that won’t open? Write to us and we’ll fix it or give your money back.</p></div>
+</div></section>
+</main>
+<footer class="wrap"><a href="../../oroi/">Terms and privacy (in Greek)</a><span id="who"></span><span>Stars: d3-celestial, Hipparcos catalogue</span></footer>
+<script src="../../me.js"></script>
+<script src="../../api.js"></script>
+<script src="../astronomy.js"></script>
+<script src="../sky.js"></script>
+<script src="../app.js"></script>
+</body>
+</html>

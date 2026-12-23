@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Η πρόσκλησή σας, Κάλεσμα</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<link rel="stylesheet" href="../site.css">
+<link rel="stylesheet" href="../invite.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a href="../">Κάλεσμα</a></header>
+<div class="maker">
+<main>
+<nav class="tabs" id="tabs" hidden aria-label="Μέρη της σελίδας"><button type="button" class="quiet" data-t="send">Στείλτε την</button><button type="button" class="quiet" data-t="list">Απαντήσεις</button><button type="button" class="quiet" data-t="edit">Αλλαγές</button></nav>
+<p class="bad" id="top" role="alert"></p>
+<section id="send" hidden></section>
+<section id="list" hidden></section>
+<section id="edit">
+<h1 style="font-size:2.6rem;margin-bottom:1.5rem" id="h">Φτιάξτε την πρόσκληση</h1>
+<form class="edit" id="f" novalidate>
+<fieldset><legend>Ποιοι και πότε</legend>
+<label>Τι γιορτάζετε;<select name="t"><option value="wedding">Γάμο</option><option value="baptism">Βάπτιση</option><option value="both">Γάμο και βάπτιση μαζί</option><option value="party">Γιορτή ή γενέθλια</option></select></label>
+<label data-for="baptism both">Όνομα του παιδιού<input name="kid" maxlength="60"></label>
+<p class="hint" data-for="baptism">Αν το όνομα είναι ακόμη μυστικό, γράψτε «το αγόρι μας» ή «η κόρη μας».</p>
+<div class="two"><label><span id="la">Όνομα</span><input name="a" maxlength="60"></label><label data-for="wedding baptism both"><span>Και</span><input name="b" maxlength="60"></label></div>
+<div class="two"><label>Ημερομηνία<input name="date" type="date"></label><label>Ώρα<input name="time" type="time"></label></div>
+</fieldset>
+<fieldset><legend>Σχέδιο</legend><div class="pick" id="pick"></div>
+<div><label for="photo">Φωτογραφία, αν θέλετε</label><input type="file" id="photo" accept="image/*" style="margin-top:.4rem;max-width:100%"><button type="button" class="x" id="nophoto" hidden>Χωρίς φωτογραφία</button><p class="hint">Μία. Φαίνεται και στο Viber, κάτω από τον σύνδεσμο.</p></div></fieldset>
+<fieldset><legend>Τα λόγια σας</legend>
+<label>Μήνυμα<textarea name="msg" rows="3" maxlength="600"></textarea></label>
+<label>Οι οικογένειες<textarea name="fam" rows="2" maxlength="300" placeholder="Οι γονείς: Μαρία και Κώστας Αγγέλου, Ελένη και Παύλος Ρήγας"></textarea></label>
+<label><span id="lsp">Κουμπάροι</span><input name="sp" maxlength="200"></label></fieldset>
+<fieldset><legend>Το πρόγραμμα της μέρας</legend><div id="evs" style="display:grid;gap:1rem"></div><div><button type="button" class="quiet" id="more">Προσθήκη μέρους</button></div></fieldset>
+<fieldset><legend>Οι απαντήσεις</legend>
+<label>Τελευταία μέρα για απάντηση<input name="rs" type="date"></label><p class="hint">Το κτήμα ζητάει συνήθως τον αριθμό δύο με τρεις εβδομάδες πριν.</p>
+<label class="tick"><input type="checkbox" name="kids" checked> Να ρωτάει και για παιδιά</label>
+<label>Τηλέφωνο για τους καλεσμένους, αν θέλετε<input name="tel" type="tel" maxlength="30"></label></fieldset>
+<fieldset><legend>Το δώρο, αν θέλετε</legend>
+<label>Λίγα λόγια<textarea name="gift" rows="2" maxlength="300" placeholder="Η παρουσία σας είναι το δώρο. Αν θέλετε κάτι παραπάνω, μαζεύουμε για το ταξίδι."></textarea></label>
+<label>IBAN<input name="iban" maxlength="42" autocomplete="off"></label><p class="bad" id="badiban" role="alert"></p>
+<label>Όνομα δικαιούχου και τράπεζα<input name="bank" maxlength="80"></label></fieldset>
+<fieldset><legend>Και στα αγγλικά</legend><label class="tick"><input type="checkbox" name="en"> Έχουμε καλεσμένους που δεν μιλούν ελληνικά</label>
+<div id="en" hidden style="display:grid;gap:1rem"><p class="hint">Όλα τα έτοιμα κείμενα μεταφράζονται μόνα τους. Γράψτε μόνο αυτά:</p><div class="two"><label><span>Όνομα</span><input name="a2" maxlength="60" lang="en"></label><label data-for="wedding baptism both"><span>Και</span><input name="b2" maxlength="60" lang="en"></label></div><label data-for="baptism both">Όνομα του παιδιού<input name="kid2" maxlength="60" lang="en"></label><label>Μήνυμα<textarea name="msg2" rows="3" maxlength="600" lang="en"></textarea></label></div></fieldset>
+<div style="display:grid;gap:.8rem;justify-items:start"><button class="go" id="save">Έτοιμη, δώστε μου τον σύνδεσμο</button><p class="bad" id="bad" role="alert"></p><p class="hint" id="note">Δωρεάν για 14 μέρες. Φτιάχνοντάς την συμφωνείτε με τους <a href="../../oroi/">όρους</a>.</p></div>
+</form>
+</section>
+</main>
+<aside class="side" id="side" aria-label="Προεπισκόπηση"><div class="phone"><div id="view" tabindex="0" role="region" aria-label="Η πρόσκληση όπως θα φαίνεται"></div></div></aside>
+<button type="button" class="go peek" id="peek">Δείτε την πρόσκληση</button>
+</div>
+</div>
+<script src="../../me.js"></script>
+<script src="../../products.js"></script>
+<script src="../../qr.js"></script>
+<script src="../../api.js"></script>
+<script src="../invite.js"></script>
+<script src="make.js"></script>
+</body>
+</html>

@@ -31,3 +31,9 @@
   to = "/404.html"
   status = 404
   force = true
+# another set of businesses, with a site of its own
+[[redirects]]
+  from = "/ventures/*"
+  to = "/404.html"
+  status = 404
+  force = true

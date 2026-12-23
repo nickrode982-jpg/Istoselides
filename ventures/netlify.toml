@@ -1,0 +1,25 @@
+# In Netlify: new site from this repository with "Base directory" set to ventures. Nothing else to fill in.
+# The command writes the site's own address in front of the pictures Viber and Facebook show under a link; they do not accept a short one.
+[build]
+  publish = "public"
+  command = "find public -name index.html -exec sed -i \"s#og:image\\\" content=\\\"/#og:image\\\" content=\\\"$URL/#\" {} +"
+
+[functions]
+  directory = "functions"
+  node_bundler = "esbuild"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    # the owner's key sits after the # of a link, which browsers never send on
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    Strict-Transport-Security = "max-age=31536000"
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    X-Frame-Options = "SAMEORIGIN"
+
+[[headers]]
+  for = "/grafeio/*"
+  [headers.values]
+    X-Frame-Options = "DENY"
+    X-Robots-Tag = "noindex"

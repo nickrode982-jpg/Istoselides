@@ -1,0 +1,12 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Three small businesses on one Netlify site: Κάλεσμα (invitations), Εκείνη τη νύχτα (star posters), Δέκατος (stamp cards)",
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "dev": "node dev.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.15"
+  }
+}

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Η κάρτα του μαγαζιού, Δέκατος</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="../icon.svg">
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<div class="wrap">
+<header class="top"><a class="logo" href="../">Δέκατος</a></header>
+<div class="maker"><main><p class="bad" id="top" role="alert"></p><section id="run" hidden style="margin-bottom:3rem"></section>
+<h1 id="h" style="font-size:2.3rem;margin-bottom:1.5rem">Φτιάξτε την κάρτα σας</h1>
+<form class="edit" id="f" novalidate>
+<label>Όνομα του μαγαζιού<input name="n" maxlength="50"></label>
+<div class="two"><label>Σφραγίδα για κάθε<input name="what" maxlength="30" placeholder="καφέ"></label><label>Σφραγίδες για δώρο<select name="need"><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option selected>9</option><option>10</option><option>11</option><option>12</option></select></label></div>
+<label>Το δώρο<input name="gift" maxlength="50" placeholder="έναν καφέ"></label>
+<label>Δώρο γνωριμίας<select name="hello"><option value="0">Ξεκινά άδεια</option><option value="1">Ξεκινά με 1 σφραγίδα</option><option value="2">Ξεκινά με 2 σφραγίδες</option></select></label>
+<fieldset><legend>Σφραγίδα</legend><div class="opts" id="icons"></div></fieldset><fieldset><legend>Χρώμα</legend><div class="opts" id="cols"></div></fieldset>
+<div style="display:grid;gap:.8rem;justify-items:start"><button class="go" id="save">Έτοιμη, δώστε μου το QR</button><p class="bad" id="bad" role="alert"></p><p class="hint" id="note">Δωρεάν για 30 μέρες. Φτιάχνοντάς την συμφωνείτε με τους <a href="../../oroi/">όρους</a>.</p></div>
+</form></main>
+<aside class="look" aria-label="Προεπισκόπηση"><div id="view"></div></aside></div></div>
+<div class="sheet" id="sheet"></div>
+<script src="../../me.js"></script><script src="../../products.js"></script><script src="../../qr.js"></script><script src="../../api.js"></script><script src="../card.js"></script><script src="make.js"></script>
+</body>
+</html>

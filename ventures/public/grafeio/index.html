@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Γραφείο</title>
+<meta name="robots" content="noindex">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+* { box-sizing: border-box; margin: 0; } body { font: 400 1.05rem/1.5 Commissioner, sans-serif; color: #1d2430; background: #fff; max-width: 74rem; margin: 0 auto; padding: 1.5rem 1.25rem 4rem; } main { display: grid; gap: 1.6rem; }
+h1 { font-size: 1.7rem; } h2 { font-size: 1.25rem; margin-bottom: .5rem; } input, select, button { font: inherit; padding: .6rem .8rem; border: 1px solid #6b7480; border-radius: 6px; background: #fff; color: inherit; } button { cursor: pointer; } button:hover { background: #eef1f5; } :focus-visible { outline: 3px solid #2456c9; outline-offset: 2px; }
+.row { display: flex; flex-wrap: wrap; gap: .6rem; align-items: end; } table { border-collapse: collapse; width: 100%; } td, th { text-align: left; padding: .6rem .8rem .6rem 0; border-bottom: 1px solid #d5dae1; vertical-align: top; } .scroll { overflow-x: auto; } .msg { font-weight: 600; min-height: 1.6em; overflow-wrap: anywhere; } td button { padding: .35rem .6rem; margin: 0 .3rem .3rem 0; } .warn { background: #fff3cf; padding: .8rem 1rem; border-radius: 6px; } [hidden] { display: none !important; }
+</style>
+</head>
+<body><main>
+<h1>Γραφείο</h1>
+<form id="in" class="row"><label>Κωδικός<br><input type="password" id="pw" autocomplete="current-password"></label><button>Είσοδος</button></form>
+<p class="msg" id="msg" role="status"></p>
+<div id="all" hidden style="display:grid;gap:2rem"><div id="warn"></div><section><h2>Έσοδα</h2><div class="scroll" id="money"></div></section><section><h2>Πελάτες</h2><div class="row" style="margin-bottom:.8rem"><label>Επιχείρηση<br><select id="kind"><option value="">Όλες</option></select></label><label>Αναζήτηση<br><input id="q" type="search"></label></div><div class="scroll" id="list"></div></section>
+<p class="row"><a href="../nyxta/">Εργαστήριο αφισών (αρχεία χωρίς πληρωμή)</a><button id="out">Έξοδος</button></p></div>
+</main>
+<script src="../products.js"></script><script src="../api.js"></script><script src="office.js"></script>
+</body>
+</html>
