@@ -82,7 +82,7 @@ details li,details p{padding:0 0 14px;max-width:60ch;white-space:pre-line}
 h1,h2,summary,.tiles b,.sumup b{font-variation-settings:'FLAR' 100}
 /* tiles and days touch each other: the ring stays inside a tile, and on a day it has a clear edge on both sides */
 .tiles>:focus-visible{outline-offset:-6px}.cg button:focus-visible{position:relative;z-index:1;outline-offset:2px;box-shadow:0 0 0 7px var(--bg)}
-.embed #page{min-height:0}.embed header{background:none;color:var(--ink);padding:0 20px}.embed header h1{display:none}.embed footer{border:0;padding-top:0}
+.embed #page{min-height:0}.embed header{background:none;color:var(--ink);padding:6px 20px 0}.embed header h1{display:none}.embed footer{border:0;padding-top:0}
 @media print{.lang,.cats,.bar,.add,.mark{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
 section:focus{outline:0}

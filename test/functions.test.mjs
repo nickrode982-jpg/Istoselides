@@ -175,6 +175,12 @@ test('the night job keeps what /oroi/ promises', async () => {
   assert.match(mail, /^Λήγουν σύντομα: 1Ταβέρνα Το Κύμα[^]*22850 1[^]*\?ends$/);
   assert.deepEqual([...s.m.keys()].filter(k => k.startsWith('page/')).sort(), ['page/ends', 'page/new-trial', 'page/paid']); assert.deepEqual((await s.get('leads')).map(x => x.id), ['b']);
 });
+test('a page paid while the night job deletes others survives it', async () => {
+  const s = memory(), old = { doc: menu, until: today(Date.now() - 91 * DAY) }, del = s.delete;
+  for (const k of ['a', 'paid', 'paying']) await s.setJSON('page/' + k, old);
+  s.delete = async k => { if (k === 'page/a') { await s.setJSON('page/paid', { ...old, paid: true, until: today(Date.now() + 365 * DAY) }); await s.setJSON('page/paying', { ...old, cs: 'cs_1' }); } return del(k); };
+  await clean(null, {}, s, async () => true); assert.deepEqual([...s.m.keys()].filter(k => k.startsWith('page/')).sort(), ['page/paid', 'page/paying']);
+});
 test('a reminder goes to whoever asked, once, and their address stays private', async () => {
   const s = memory(), a = await ask(fresh, s, 'POST', { doc: menu }), name = 'page/' + a.slug, put = (mail, k = a.key) => ask(page, s, 'POST', { slug: a.slug, mail }, k);
   assert.equal((await put('x@y.gr', 'wrong')).status, 401); for (const bad of ['x', 'a@b.gr\r\nBcc: c@d.gr', 'a@b.gr,c@d.gr', 'a'.repeat(120) + '@b.gr']) assert.equal((await put(bad)).status, 400);

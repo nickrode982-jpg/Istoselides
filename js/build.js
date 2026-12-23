@@ -102,7 +102,7 @@ const gaps = () => {
   if (t !== 'menu' || !others().length) return '';
   const n = D.g.flatMap(g => [g.n, ...g.i.map(i => i.n)]).filter(lacks).length, k = D.g.flatMap(g => g.i).filter(i => lacks(i.d)).length, only = k ? ` ${k === 1 ? 'Μία περιγραφή είναι' : `${k} περιγραφές είναι`} μόνο στα ελληνικά.` : '', note = lacks(D.note) ? ' Η σημείωση είναι μόνο στα ελληνικά.' : ''; return (n ? `${n === 1 ? 'Λείπει μετάφραση σε ένα όνομα' : `Λείπουν μεταφράσεις σε ${n} ονόματα`}. Οι ξένοι θα ${n === 1 ? 'το' : 'τα'} δουν στα ελληνικά, ώσπου να συμπληρώσετε την κάθε γλώσσα πιο πάνω.` : '') + only + note;
 };
-const warn = () => { const g = $('#gaps'), s = gaps(); if (g && g.textContent !== s) g.textContent = s; const b = $('.bbar a'); b.textContent = !P && !(srv === null && $('#long')?.firstChild) ? 'Δημοσίευση' : dirty || clash ? 'Ανεβάστε τις αλλαγές' : 'Ο σύνδεσμός σας'; $('#dimosieysi h2').textContent = P ? 'Η σελίδα σας' : 'Δημοσίευση'; };
+const warn = () => { const g = $('#gaps'), s = gaps(); if (g && g.textContent !== s) g.textContent = s; const b = $('.bbar a'); b.textContent = !P && !(srv === null && $('#long')?.firstChild) ? 'Δημοσίευση' : srv === null ? 'Ο σύνδεσμος' : dirty || clash ? 'Ανεβάστε τις αλλαγές' : 'Ο σύνδεσμός σας'; $('#dimosieysi h2').textContent = P ? 'Η σελίδα σας' : 'Δημοσίευση'; };
 function pub() {
   const msg = '<p class="gaps" id="gaps"></p><p class="msg" id="b-msg" role="status"></p>', long = `<button type="button" class="lnk" data-a="long">Προτιμάτε δωρεάν για πάντα; Πάρτε έναν μεγάλο σύνδεσμο με όλη τη σελίδα μέσα.</button>`;
   if (srv === undefined) return `<p class="hint">Μια στιγμή…</p>${msg}`;
