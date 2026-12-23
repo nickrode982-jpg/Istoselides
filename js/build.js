@@ -78,7 +78,7 @@ const frame = $('iframe'), part = k => { const box = $('#b-' + k); anew(box, k =
 let ready = false, timer; const show = () => { if (ready) frame.contentWindow.postMessage({ doc: D }, location.origin); };
 addEventListener('message', e => { if (e.source === frame.contentWindow && e.origin === location.origin && e.data?.katofli === 'ready') { ready = true; show(); } });
 // after every change: remember it on this device, show it, and say if it is not published yet
-const keep = () => { const was = dirty; dirty = !!P; if (!save()) note('Ο browser δεν αποθηκεύει εδώ. Μην κλείσετε τη σελίδα πριν δημοσιεύσετε.'); if (dirty !== was) part('pub'); else warn(); clearTimeout(timer); timer = setTimeout(show, 90); };
+const keep = () => { const was = dirty; dirty = !!P; if (!save()) note('Ο browser δεν αποθηκεύει εδώ. Μην κλείσετε τη σελίδα πριν δημοσιεύσετε.'); if (dirty !== was) part('pub'); else later(warn); clearTimeout(timer); timer = setTimeout(show, 90); };
 // what is wrong is said in words next to its field, and heard with it
 const right = x => { if (x.dataset.pr || x.dataset.n) { const [o, k] = spot(x); delete bad.get(o)?.[k]; } x.removeAttribute('aria-invalid'); if (x.getAttribute('aria-describedby') === 'err') { x.removeAttribute('aria-describedby'); $('#err')?.remove(); } };
 const wrong = (x, text, go = true) => { $('[aria-describedby=err]')?.removeAttribute('aria-describedby'); $('#err')?.remove(); x.closest('details')?.setAttribute('open', ''); x.setAttribute('aria-invalid', 'true'); x.setAttribute('aria-describedby', 'err');
@@ -220,9 +220,10 @@ root.addEventListener('input', e => { const x = e.target, d = x.dataset; right(x
   else if (d.sx) (sec(d.sx).x ??= {})[d.g] = x.value;
   else return;
   keep(); });
-// leaving a field by pressing a button: the button must still be there when the finger or the mouse lets go
+// leaving a field by pressing a button: the button must still be there, and in the same place, when the finger or the mouse lets go. So whatever leaving a field changes on the page goes through later().
+// A finger has let go before the field hears of it, so the wait is the same without a press: the click, and the opening of a fold, come first
 let held = false; addEventListener('pointerdown', () => { held = true; }, true); for (const e of ['pointerup', 'pointercancel']) addEventListener(e, () => { held = false; }, true);
-const later = f => { if (!held) return setTimeout(f, 0); const go = () => { for (const e of ['pointerup', 'pointercancel']) removeEventListener(e, go); setTimeout(f, 40); }; for (const e of ['pointerup', 'pointercancel']) addEventListener(e, go); };
+const later = f => { if (!held) return setTimeout(f, 40); const go = () => { for (const e of ['pointerup', 'pointercancel']) removeEventListener(e, go); setTimeout(f, 40); }; for (const e of ['pointerup', 'pointercancel']) addEventListener(e, go); };
 const sec = k => { let s = D.sec.find(x => x.k === k); if (!s) { D.sec.push(s = { k, ph: [], x: {} }); D.sec.sort((a, b) => Object.keys(PHRASES.S).indexOf(a.k) - Object.keys(PHRASES.S).indexOf(b.k)); } return s; };
 root.addEventListener('change', e => { if (drawing) return; const x = e.target, d = x.dataset;
   if (d.b) { at(d.b, x.checked); if (d.b === 'order') part('extra'); }
@@ -232,11 +233,10 @@ root.addEventListener('change', e => { if (drawing) return; const x = e.target, 
   else if (d.ph) { const s = sec(d.k); s.ph = x.checked ? [...s.ph, [d.ph, '']] : s.ph.filter(p => p[0] !== d.ph); const order = Object.keys(PHRASES.P); s.ph.sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0])); part('body'); ($(`[data-px=${d.ph}]`) || $(`[data-ph=${d.ph}]`)).focus(); }
   else if (x.id === 'which') { const p = store.get('pages', []).find(p => p.slug === x.value); if (busy || !x.value) mine(); else if (p) openPage(p.slug, p.key); else { go(x.value); redraw(); } return; }
   else if (/\.[nd]\.el$/.test(d.p) && (t === 'menu' || t === 'cal')) {
-    const pill = t === 'cal' && $(`[data-a=room-pick][data-i="${d.p.split('.')[1]}"]`); if (pill) pill.textContent = x.value || 'Δωμάτιο';
     // a known name brings its translations; what the owner wrote by hand stays
     const n = at(d.p.slice(0, -3)), look = t === 'menu' && d.p.endsWith('.d.el') ? DISHES.beside : known, was = look(x.was || ''), now = look(x.value); for (const l of ['en', 'de', 'fr']) if (!n[l] || n[l] === was?.[l]) n[l] = now?.[l] || '';
     // the focus is already on its way to the next field, so the list is drawn again around it
-    later(() => part('body'));
+    later(() => { part('body'); root.querySelectorAll('[data-a=room-pick]').forEach((b, k) => { b.textContent = D.rooms[k].n.el || 'Δωμάτιο'; }); });
   }
   else if (d.p === 'n') return later(mine);
   else return;
