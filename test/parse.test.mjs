@@ -28,6 +28,7 @@ const CASES = [
   ['a section by the kilo', 'Ψάρια (τιμή κιλού)\nΛαβράκι 50\nΤσιπούρα 48\nΣαλάτες\nΧωριάτικη 8', ['Ψάρια: Λαβράκι 50kg | Τσιπούρα 48kg', 'Σαλάτες: Χωριάτικη 8']],
   ['the foot of the menu is left out', 'Ποτά\nΟύζο 3\nWi-Fi: kafe1234\nΤηλ. 2101234567\nΤιμές με ΦΠΑ 24%\nΟ καταναλωτής δεν έχει υποχρέωση να πληρώσει', ['Ποτά: Ούζο 3']],
   ['numbered rows and what is in a dish', 'Ζυμαρικά\n1  Καρμπονάρα (κρέμα, μπέικον)  10,00\n2\tΜακαρόνια\t8,00\nEspresso 2 / διπλό 2,50', ['Ζυμαρικά: Καρμπονάρα 10 (κρέμα, μπέικον) | Μακαρόνια 8 | Espresso 2 | Espresso (διπλό) 2.5']],
+  ['the bottle first, and half a kilo is not a kilo', 'Μπίρες\n0,33 Άλφα 3,50\nΧύμα κρασί (μισό κιλό)\nΛευκό 5', ['Μπίρες: Άλφα 0,33lt 3.5', 'Χύμα κρασί (μισό κιλό): Λευκό 5']],
   ['a brand beside a Greek word stays', 'Μπύρα - Heineken 4\nΛευκό - Moschofilero 18\nΚόκκινο / Merlot 20\nΤζατζίκι - Tzatziki 4', ['Κατάλογος: Μπύρα - Heineken 4 | Λευκό - Moschofilero 18 | Κόκκινο / Merlot 20 | Τζατζίκι - Tzatziki 4']],
 ];
 for (const [name, text, want] of CASES) test('paste: ' + name, () => assert.deepEqual(flat(text), want));
@@ -40,6 +41,7 @@ test('paste: quantities and ready words are translated, the owner’s own Englis
 test('a long line of anything is read quickly', () => { const t = Date.now(); for (const c of ['.', ' ', 'α ', '1 ', '1€ ', '- ', '\t1', 'μεγ. 1 ', 'a / ', '   4']) parse(c.repeat(4000) + '!'); assert.ok(Date.now() - t < 2000, `${Date.now() - t} ms`); });
 test('a dish is never taken for another', () => {
   const en = s => find(s)?.en ?? null;
+  for (const s of ['', ' ', 'σπιτικό', 'μας', '-']) assert.equal(en(s), null, `«${s}» is nothing`);
   assert.equal(en('Καλαμάρι'), 'Grilled squid'); assert.equal(en('Καλαμάκι'), 'Souvlaki skewer'); assert.equal(en('Τσίπουρο').startsWith('Tsipouro'), true); assert.equal(en('Τσιπούρα'), 'Sea bream'); assert.equal(en('Σαλάτα με μουσακά'), null);
   for (const d of ['Κοτόπουλο σχάρας', 'Μπριζόλα', 'Μπιφτέκια', 'Λουκάνικο', 'Σνίτσελ', 'Αστακός', 'Γαρίδες', 'Σαρδέλες', 'Μαρίδες', 'Μακαρόνια', 'Μπύρα', 'Κουβέρ', 'Ντολμάδες', 'Σουτζουκάκια σμυρναίικα', 'Φάβα Σαντορίνης', 'Μουσακάς σπιτικός']) assert.ok(en(d), d);
 });

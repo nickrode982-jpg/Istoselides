@@ -175,6 +175,7 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Κεμπάπ|Kebab|Kebab|Kebab
 Σουτζούκι|Spicy beef sausage|Würzige Rinderwurst|Saucisse de bœuf épicée
 Φιλέτο κοτόπουλο|Chicken fillet|Hähnchenfilet|Filet de poulet
+Φτερούγες κοτόπουλου|Chicken wings|Hähnchenflügel|Ailes de poulet
 Κοτόπουλο σχάρας|Grilled chicken|Gegrilltes Hähnchen|Poulet grillé
 Σνίτσελ|Schnitzel (breaded cutlet)|Schnitzel|Escalope panée
 Σνίτσελ κοτόπουλο|Chicken schnitzel|Hähnchenschnitzel|Escalope de poulet panée
@@ -316,7 +317,7 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Σπιτική λεμονάδα|Home-made lemonade|Hausgemachte Limonade|Citronnade maison`;
 const groups = []; for (const l of LIST.split('\n')) { const [el, en, de, fr] = l.replace(/^#/, '').split('|'); l[0] === '#' ? groups.push({ el, en, de, fr, i: [] }) : groups.at(-1).i.push({ el, en, de, fr }); }
 // other names for the same thing
-const ALSO = { 'χωριατικη σαλατα': 'Χωριάτικη', 'ελληνικη σαλατα': 'Χωριάτικη', 'μαρουλοσαλατα': 'Μαρούλι', 'λαχανοσαλατα': 'Λάχανο καρότο', 'αγγουροντοματα': 'Ντομάτα αγγούρι', 'πατατες': 'Πατάτες τηγανητές', 'κολοκυθακια': 'Κολοκυθάκια τηγανητά', 'καλαμαρακια': 'Καλαμαράκια τηγανητά', 'καλαμαρι': 'Καλαμάρι ψητό', 'κοτοπουλο σχαρα': 'Κοτόπουλο σχάρας', 'κοτοπουλο στη σχαρα': 'Κοτόπουλο σχάρας', 'κεφτεδακια τηγανητα': 'Κεφτεδάκια', 'γαυρος': 'Γαύρος τηγανητός', 'χταποδι': 'Χταπόδι ψητό', 'κεφτεδες': 'Κεφτεδάκια', 'σουβλακι': 'Καλαμάκι', 'φρεντο': 'Φρέντο εσπρέσο', 'μυδια': 'Μύδια αχνιστά', 'μακαροναδα γαριδες': 'Γαριδομακαρονάδα', 'τσιπουρο χωρις γλυκανισο': 'Τσίπουρο', 'πορτοκαλι χυμος': 'Χυμός πορτοκάλι', 'κυριως': 'Κυρίως πιάτα', 'επιδορπιο': 'Επιδόρπια', 'κρεατα': 'Κρεατικά', 'σιζαρ': 'Σαλάτα του Καίσαρα', 'σαλατα σιζαρ': 'Σαλάτα του Καίσαρα', 'ψαρικα': 'Ψάρια', 'καφεδες ροφηματα': 'Καφέδες και ροφήματα', 'πρωινα': 'Πρωινό', 'ελληνικος': 'Ελληνικός καφές', 'φραπες': 'Φραπέ', 'φιλτρου': 'Καφές φίλτρου', 'νες': 'Νες καφέ', 'ιμαμ': 'Ιμάμ μπαϊλντί', 'πιτα γυρος': 'Πίτα γύρο', 'πιτα γυρος χοιρινος': 'Πίτα γύρο χοιρινό', 'πιτα γυρος κοτοπουλο': 'Πίτα γύρο κοτόπουλο', 'πιτα σουβλακι': 'Πίτα με σουβλάκι', 'γυρος πιτα': 'Πίτα γύρο', 'γυρος σε πιτα': 'Πίτα γύρο', 'ρεβυθια': 'Ρεβίθια', 'αρνι στο φουρνο': 'Αρνάκι φούρνου', 'αρνι φουρνου': 'Αρνάκι φούρνου', 'ναπολιτανα': 'Μακαρόνια ναπολιτέν', 'αυγα τηγανητα': 'Αυγά μάτια', 'coca cola': 'Κόκα Κόλα', 'ψωμι κουβερ': 'Κουβέρ', 'κουβερ ψωμι': 'Κουβέρ', 'μπιρα βαρελι': 'Μπίρα βαρελίσια', 'κοτοπουλο στον φουρνο με πατατες': 'Κοτόπουλο φούρνου με πατάτες' };
+const ALSO = { 'χωριατικη σαλατα': 'Χωριάτικη', 'ελληνικη σαλατα': 'Χωριάτικη', 'μαρουλοσαλατα': 'Μαρούλι', 'λαχανοσαλατα': 'Λάχανο καρότο', 'αγγουροντοματα': 'Ντομάτα αγγούρι', 'πατατες': 'Πατάτες τηγανητές', 'κολοκυθακια': 'Κολοκυθάκια τηγανητά', 'καλαμαρακια': 'Καλαμαράκια τηγανητά', 'καλαμαρι': 'Καλαμάρι ψητό', 'κοτοπουλο σχαρα': 'Κοτόπουλο σχάρας', 'κοτοπουλο στη σχαρα': 'Κοτόπουλο σχάρας', 'κεφτεδακια τηγανητα': 'Κεφτεδάκια', 'γαυρος': 'Γαύρος τηγανητός', 'χταποδι': 'Χταπόδι ψητό', 'κεφτεδες': 'Κεφτεδάκια', 'σουβλακι': 'Καλαμάκι', 'φρεντο': 'Φρέντο εσπρέσο', 'μυδια': 'Μύδια αχνιστά', 'μακαροναδα γαριδες': 'Γαριδομακαρονάδα', 'τσιπουρο χωρις γλυκανισο': 'Τσίπουρο', 'πορτοκαλι χυμος': 'Χυμός πορτοκάλι', 'κυριως': 'Κυρίως πιάτα', 'επιδορπιο': 'Επιδόρπια', 'κρεατα': 'Κρεατικά', 'φτερουγες': 'Φτερούγες κοτόπουλου', 'σιζαρ': 'Σαλάτα του Καίσαρα', 'σαλατα σιζαρ': 'Σαλάτα του Καίσαρα', 'ψαρικα': 'Ψάρια', 'καφεδες ροφηματα': 'Καφέδες και ροφήματα', 'πρωινα': 'Πρωινό', 'ελληνικος': 'Ελληνικός καφές', 'φραπες': 'Φραπέ', 'φιλτρου': 'Καφές φίλτρου', 'νες': 'Νες καφέ', 'ιμαμ': 'Ιμάμ μπαϊλντί', 'πιτα γυρος': 'Πίτα γύρο', 'πιτα γυρος χοιρινος': 'Πίτα γύρο χοιρινό', 'πιτα γυρος κοτοπουλο': 'Πίτα γύρο κοτόπουλο', 'πιτα σουβλακι': 'Πίτα με σουβλάκι', 'γυρος πιτα': 'Πίτα γύρο', 'γυρος σε πιτα': 'Πίτα γύρο', 'ρεβυθια': 'Ρεβίθια', 'αρνι στο φουρνο': 'Αρνάκι φούρνου', 'αρνι φουρνου': 'Αρνάκι φούρνου', 'ναπολιτανα': 'Μακαρόνια ναπολιτέν', 'αυγα τηγανητα': 'Αυγά μάτια', 'coca cola': 'Κόκα Κόλα', 'ψωμι κουβερ': 'Κουβέρ', 'κουβερ ψωμι': 'Κουβέρ', 'μπιρα βαρελι': 'Μπίρα βαρελίσια', 'κοτοπουλο στον φουρνο με πατατες': 'Κοτόπουλο φούρνου με πατάτες' };
 const norm = s => DOC.plain(s).replace(/[^α-ωa-z0-9 ]/g, ' ').replace(/μπυρ/g, 'μπιρ').replace(/τηγανιτ/g, 'τηγανητ').replace(/\s+/g, ' ').trim();
 // only the ending goes, so that καλαμάρι (squid) and καλαμάκι (a skewer of meat) stay apart
 const stem = s => norm(s).split(' ').filter(x => x && !/^(σπιτικ|φρεσκ|παραδοσιακ|μεριδ|ντοπι|μας$|το$|του$|της$|τα$|η$|ο$|με$|και$|στο$|στη$|στα$|ψιλοκομμεν)/.test(x)).map(x => x.length > 5 ? x.replace(/(?:ι?[αε][σς]?|ι?ου[σς]?|ιων|ων|[ηοι][σς]?)$/, '') : x).sort().join(' ');
@@ -324,8 +325,8 @@ let exact, near;
 // the line for a Greek name, or undefined. Never a guess from only part of the name, so «Σαλάτα με μουσακά» is not moussaka; and endings are ignored only
 // where that leaves one dish, because τσιπούρα is a fish and τσίπουρο is not
 const find = s => {
-  if (!exact) { exact = new Map(); near = new Map(); for (const d of groups.flatMap(g => g.i)) { const a = norm(d.el), b = stem(d.el); if (!exact.has(a)) exact.set(a, d); near.set(b, near.has(b) && near.get(b)?.en !== d.en ? null : d); } }
-  const n = norm(s); return exact.get(n) ?? (Object.hasOwn(ALSO, n) ? exact.get(norm(ALSO[n])) : undefined) ?? near.get(stem(s)) ?? undefined;
+  if (!exact) { exact = new Map(); near = new Map(); for (const d of groups.flatMap(g => g.i)) { const a = norm(d.el), b = stem(d.el); if (!exact.has(a)) exact.set(a, d); if (b) near.set(b, near.has(b) && near.get(b)?.en !== d.en ? null : d); } }
+  const n = norm(s); return exact.get(n) ?? (Object.hasOwn(ALSO, n) ? exact.get(norm(ALSO[n])) : undefined) ?? (near.get(stem(s)) || undefined);
 };
 
 // a name typed all in capitals, in small letters; the accents come from the list, for the words it has
@@ -345,9 +346,9 @@ const ROW = new RegExp(`^(.*?[^\\s.…·:\\-–—_|])(${GAP}+)\\(?(?:€\\s*)?(
 const INNER = new RegExp(`^(.*?)${GAP}*(?:€\\s*(${N})|(${N})\\s*${EUR}|(\\d{1,3}[.,]\\d{2}))(?=[\\s/|,+]|$)[\\s/|,+]*(.*)$`, 'i');
 const ALONE = new RegExp(`^(?:€\\s*${N}|${N}\\s*${EUR}|\\d{1,3}[.,]\\d{1,2})\\*?$`, 'i'), num = v => +v.replace(',', '.');
 // «Νερό 1,5lt», «Αστακομακαρονάδα (για 2 άτομα)»: the quantity goes along with the translation
-const QTY = /^(.*\S)\s+\(?(\d[\d.,]*)\s?(ml|lt|l|λτ|cl|kg|gr|g|γρ|τεμ)\.?\)?$/i, FOR = /^(.*\S)\s+\(?για (\d) άτομα\)?$/i;
+const QTY = /^(.*\S)\s+\(?(\d[\d.,]*)\s?(ml|lt|l|λτ|cl|kg|gr|g|γρ|τεμ(?:άχια)?)\.?\)?$/i, FOR = /^(.*\S)\s+\(?για (\d) άτομα\)?$/i;
 const look = el => { const d = find(el); if (d) return d; const q = el.match(QTY), f = !q && el.match(FOR), b = (q || f) && find((q || f)[1]); if (!b) return;
-  const u = q && ({ lt: 'l', λτ: 'l', gr: 'g', γρ: 'g' }[q[3].toLowerCase()] ?? q[3]), t = l => (f ? ` (${{ en: 'for', de: 'für', fr: 'pour' }[l]} ${f[2]})` : u === 'τεμ' ? ` (${q[2]} ${{ en: 'pieces', de: 'Stück', fr: 'pièces' }[l]})` : ` ${l === 'en' ? q[2].replace(',', '.') : q[2].replace('.', ',')} ${u}`);
+  const u = q && ({ lt: 'l', λτ: 'l', gr: 'g', γρ: 'g' }[q[3].toLowerCase()] ?? q[3]), t = l => (f ? ` (${{ en: 'for', de: 'für', fr: 'pour' }[l]} ${f[2]})` : /^τεμ/i.test(u) ? ` (${q[2]} ${{ en: 'pieces', de: 'Stück', fr: 'pièces' }[l]})` : ` ${l === 'en' ? q[2].replace(',', '.') : q[2].replace('.', ',')} ${u}`);
   return { el, en: b.en + t('en'), de: b.de + t('de'), fr: b.fr + t('fr') }; };
 const named = (el, size) => { const base = look(el), z = size && SIZE.find(x => x[0].test(size)), o = size ? `${el} (${size})` : el; return base ? { ...base, el: o, ...(z && Object.fromEntries(['en', 'de', 'fr'].map((l, i) => [l, `${base[l]} (${z[i + 1]})`]))) } : { el: o }; };
 // words after the price describe the dish: «Καλαμάρι 12€ (κατεψυγμένο)»
@@ -388,6 +389,8 @@ const tidy = s => { let cols = []; return s.split('\n').map(raw => {
   let l = raw.trim().replace(/^[•*·\-–]\s*|^\d{1,3}(?:\t|\s{2,})(?=\D)/, ''); const plainRow = l; const f = l.match(FIRST);
   if (f && /^[Α-ΩΆ-ΏA-Z]/.test(f[2]) && !/€|\d[.,]\d\d|\d$/.test(f[2])) return `${f[2]} ${f[1].replace(/[€\s]|ευρ[ώω]|eur/gi, '')}€`;
   if ((l.match(EACH) || []).length > 1) return l.replace(EACH, (_, a, z, p) => `${a}${z.replace(/^μικ\.?$/i, 'μικρό').replace(/^μεγ\.?$/i, 'μεγάλο')} ${p}€`);
+  // «0,33 Άλφα 3,50»: the size of the bottle goes after the name
+  const lt = l.match(/^(0[.,]\d{1,3})\s*(?:lt?|λτ)?\.?\s+([^\d\s€].*?)[\s.\-–]+(\d{1,3}(?:[.,]\d{1,2})?\s*€?)$/i); if (lt) return `${lt[2]} ${lt[1]}lt ${lt[3]}`;
   if (ONE.test(l)) return l.replace(ONE, '$1$2€');
   return plainRow; }).join('\n'); };
 // «Τιμή» in words: the dish stays, without a price
@@ -411,7 +414,7 @@ const twoNames = g => { const all = [...g, ...g.flatMap(x => x.i)].map(o => [o, 
 const parse = s => {
   s = tidy(s);
   let gap = false; const L = [];
-  for (const raw of s.split('\n')) { const l = raw.replace(/[\t\u00a0]+/g, ' ').trim(); if (l && !FOOT.test(l)) L.push({ l, gap }); gap = !l; }
+  for (const raw of s.split('\n')) { const l = raw.replace(/\s+/g, ' ').trim(); if (l && !FOOT.test(l)) L.push({ l, gap }); gap = !l; }
   const low = l => /^[(a-zα-ωά-ώ]/.test(l);
   // a price alone on its line belongs to the name above it
   for (let i = L.length - 1; i > 0; i--) if (ALONE.test(L[i].l)) { const k = i > 1 && low(L[i - 1].l) && !priced(L[i - 2].l) ? i - 2 : i - 1; if (!priced(L[k].l)) { L[k].l += ' ' + L[i].l; L.splice(i, 1); } }
@@ -422,7 +425,7 @@ const parse = s => {
   L.forEach(({ l, gap }, i) => { const last = g.at(-1);
     if (rows[i]) { if (!last) g.push({ n: named('Κατάλογος'), i: [] }); g.at(-1).i.push(...rows[i]); return; }
     const caps = l === l.toUpperCase() && /[Α-ΩA-Z]{3}/.test(DOC.plain(l).toUpperCase()), title = !last?.i.length || known(l) || (!low(l) && (caps || /:$/.test(l) || (spaced ? gap : rows[i + 1] && !/,|^(Με|Σε|Από|Και) /.test(l) && l.split(' ').length < 5)));
-    const kilo = /\s*\([^)]*κιλ[οό][^)]*\)\s*:?$/i; // «Ψάρια (τιμή κιλού)»: every price under it is for a kilo
+    const kilo = /\s*\((?![^)]*μισ)[^)]*κιλ[οό][^)]*\)\s*:?$/i; // «Ψάρια (τιμή κιλού)»: every price under it is for a kilo
     if (title) g.push({ kg: kilo.test(l), n: named(l.replace(kilo, '').replace(/^[•*·\-–]\s*|:$/g, '').replace(/^[^(]+/, calm)), i: [] });
     else { const d = last.i.at(-1).d; d.el = ((d.el ? d.el + ' ' : '') + l.replace(/^\((.*)\)$/, '$1')).slice(0, 220); } });
   for (const x of g) { if (x.kg) for (const i of x.i) i.kg = true; delete x.kg; }
