@@ -501,7 +501,7 @@ const PICS = /\s*(?:\d\ufe0f?\u20e3|[\p{Extended_Pictographic}\u{1f1e6}-\u{1f1ff
 const oneScript = w => { if (!/[α-ωά-ώ]/i.test(w) || !/[a-z]/i.test(w)) return w; const x = w.replace(/[a-z]/gi, c => GREEK[LATIN.indexOf(c)] ?? c); return /[a-z]/i.test(x) ? w : x; };
 const tidy = s => { let cols = []; return s.split('\n').map(was => {
   // *bold* as messages write it, «Φέτα -> 5€», «Φέτα5€», 4'50, and the «από 4,50 €» of the delivery apps
-  const line = was.replace(PICS, ' ').replace(/^\s*#+\s+|\*{2,}|__/g, '').replace(/^(\s*(?:[-•]\s*)?)\*([^*]+)\*/, '$1$2').replace(/\s*(?:[=\-–—]*>|=+)\s*(?=€?\s*\d)/, ' ').replace(/([α-ωά-ώa-z)])(\d{1,3}(?:[.,]\d{1,2})?\s*€\s*)$/i, '$1 $2').replace(/(\d)['’](\d\d)(?=\s*(?:€|$))/g, '$1,$2').replace(/(^|\s)από\s+(?=€?\s*\d{1,3}(?:[.,]\d{1,2})?\s*€?\s*$)/i, '$1').replace(/[\p{L}\u0301]+/gu, oneScript).replace(/(μισ[όο])?\s(?:το |ανά )?κιλ[όο]\s+(\d{1,3}(?:[.,]\d{1,2})?)\s*€?\s*$/i, (m, half, p) => (half ? m : ` ${p}€ το κιλό`));
+  const line = was.replace(PICS, ' ').replace(/^\s*#+\s+|\*{2,}|__/g, '').replace(/^(\s*(?:[-•]\s*)?)\*([^*]+)\*/, '$1$2').replace(/\s*(?:[=\-–—]*>|=+)\s*(?=€?\s*\d)/, ' ').replace(/([α-ωά-ώa-z)]{2})(\d{1,3}(?:[.,]\d{1,2})?\s*€\s*)$/i, '$1 $2').replace(/(\d)['’](\d\d)(?=\s*(?:€|$))/g, '$1,$2').replace(/(^|\s)από\s+(?=€?\s*\d{1,3}(?:[.,]\d{1,2})?\s*€?\s*$)/i, '$1').replace(/[\p{L}\u0301]+/gu, oneScript).replace(/(μισ[όο])?\s(?:το |ανά )?κιλ[όο]\s+(\d{1,3}(?:[.,]\d{1,2})?)\s*€?\s*$/i, (m, half, p) => (half ? m : ` ${p}€ το κιλό`));
   // «10, 00€», as a photo turned to text often has it. Only with the cents prices end in: «6, 12€» is six pieces for twelve
   let raw = line.replace(/(^|\D)(\d{1,2})\s*([.,])\s*(00|20|50|80|90)(?=\s*(?:€|ευρ|$))/gi, '$1$2$3$4')
     // «2,00/2,80» is two prices, and in a photo's text a zero is often the letter O
@@ -546,6 +546,7 @@ const twoNames = g => { const all = [...g.map(o => [o, pair(o.n.el), true]), ...
   // where the list does not know the dish, the Greek name keeps both halves: the other may be a brand
   if (all.filter(x => x[4]).length > 1) for (const [o, el, en, sec, sure] of all) o.n = sure ? { ...named(calm(el), '', sec), en } : { ...o.n, en }; return g; };
 const ALL = new RegExp(`^(.*\\S)\\s*[(\\-–:]\\s*(?:όλα|όλες|όλοι)\\s+(?:από\\s+|στα\\s+)?(${N})\\s*${EUR}?\\)?$`, 'i');
+const MANY = /^(?:\d{1,3}[.,]\d{1,2}\s*€?\s+)+\d{1,3}[.,]\d{1,2}\s*€?$/;
 const parse = s => {
   s = tidy(s);
   const known = l => { const k = norm(l.replace(/\s*\([^)]*\)$|:$/g, '')); return groups.some((x, i) => norm(x.el) === k || (!i && x.i.some(d => norm(d.el) === k))); };
@@ -554,13 +555,18 @@ const parse = s => {
   const low = l => /^[(a-zα-ωά-ώ]/.test(l);
   // «Μεζέδες (όλα 5€)»: the same price for every name under it
   L.forEach((x, i) => { const m = x.l.match(ALL); if (!m) return; let k = i + 1; for (; L[k] && !L[k].gap && !low(L[k].l) && !known(L[k].l) && !priced(L[k].l); k++) L[k].l += ` ${m[2]}€`; if (k > i + 1) x.l = m[1] + ':'; });
+  // the names over line i that still wait for a price, up to the section they are in
+  const wait = i => { const a = []; for (let k = i - 1; k >= 0 && !priced(L[k].l) && !ALONE.test(L[k].l); k--) { if (known(L[k].l)) return a; if (!low(L[k].l) && !/,|^(?:Με|Σε|Από|Και) /.test(L[k].l)) a.unshift(L[k]); } return Object.assign(a, { loose: true }); };
+  for (let i = L.length - 1; i > 0; i--) { const p = L[i].l.match(MANY) && L[i].l.match(/\d{1,3}[.,]\d{1,2}/g); if (p && wait(i).length === p.length) L.splice(i, 1, ...p.map(l => ({ l, gap: false }))); }
+  // fewer prices than names under a section: one was not read, and nobody can tell which. All stay empty rather than wrong
+  for (let i = 0; i < L.length; i++) { let n = 0; while (L[i + n] && ALONE.test(L[i + n].l)) n++; const w = n > 1 ? wait(i) : []; if (!w.loose && w.length > n) { for (const x of w) x.open = true; L.splice(i, n); } else i += n; }
   // three names and then their three prices, as a photo of two columns comes out; the name of a section among them has no price
   for (let i = 0; i < L.length; i++) { let n = 0; while (L[i + n] && ALONE.test(L[i + n].l)) n++; const near = L.slice(Math.max(0, i - n), i), far = n > 2 ? L.slice(0, i).filter(x => !known(x.l)).slice(-n) : near, to = far.length === n ? far : near; if (n > 2 && to.length === n && to.every(x => !priced(x.l))) { to.forEach((x, k) => { x.l += ' ' + L[i + k].l; }); L.splice(i, n); } else i += n; }
   // a price alone on its line belongs to the name above it, over what describes that name
   const about = k => low(L[k].l) || ((/,/.test(L[k].l) || /^(?:Με|Σε|Από|Και) /.test(L[k].l)) && !known(L[k - 1].l) && (L[k - 1].l !== L[k - 1].l.toUpperCase() || L[k].l === L[k].l.toUpperCase()));
   for (let i = L.length - 1; i > 0; i--) if (ALONE.test(L[i].l)) { const k = i > 1 && about(i - 1) && !priced(L[i - 2].l) ? i - 2 : i - 1; if (!priced(L[k].l)) { L[k].l += ' ' + L[i].l; L.splice(i, 1); } }
   // empty lines mean something only where they are not between all the lines
-  const blanks = L.filter(x => x.gap).length, spaced = blanks > 0 && blanks < L.length * .6, rows = L.map(x => priced(x.l) || (ASK.test(x.l) && !low(x.l) ? (([, a, b]) => [{ n: named(calm(a)), d: { el: b.trim() }, p: null, al: [] }])(x.l.match(ASK)) : null) || (/\d\s*€|€\s*\d/.test(x.l) && !low(x.l) ? [{ n: named(x.l.slice(0, 100)), d: {}, p: null, al: [] }] : null)), g = [];
+  const blanks = L.filter(x => x.gap).length, spaced = blanks > 0 && blanks < L.length * .6, rows = L.map(x => (x.open ? [{ n: named(x.l.slice(0, 100)), d: {}, p: null, al: [] }] : priced(x.l)) || (ASK.test(x.l) && !low(x.l) ? (([, a, b]) => [{ n: named(calm(a)), d: { el: b.trim() }, p: null, al: [] }])(x.l.match(ASK)) : null) || (/\d\s*€|€\s*\d/.test(x.l) && !low(x.l) ? [{ n: named(x.l.slice(0, 100)), d: {}, p: null, al: [] }] : null)), g = [];
   // a line with a price that could not be read stays a dish without one, for the owner to see and fix
   L.forEach(({ l, gap }, i) => { const last = g.at(-1);
     if (rows[i]) { if (!last) g.push({ n: named('Κατάλογος'), i: [] }); g.at(-1).i.push(...rows[i]); return; }

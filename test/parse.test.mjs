@@ -8,6 +8,8 @@ const { parse, find } = globalThis.DISHES;
 const flat = s => parse(s).map(g => `${g.n.el}: ${g.i.map(i => `${i.n.el} ${i.p}${i.kg ? 'kg' : ''}${i.d.el ? ` (${i.d.el})` : ''}`).join(' | ')}`);
 
 const CASES = [
+  ['from a photo: the letter O for a zero', 'ΟΡΕΚΤΙΚΑ\nΤζατζίκι 4,OO\nΦέτα 5,O0€', ['Ορεκτικά: Τζατζίκι 4 | Φέτα 5']],
+  ['from a photo: the prices of a column on one line', 'ΟΡΕΚΤΙΚΑ\nΤζατζίκι\nΦέτα\nΣαγανάκι\n4,00 5,00 6,50', ['Ορεκτικά: Τζατζίκι 4 | Φέτα 5 | Σαγανάκι 6.5']],
   ['from a delivery app: the contents, then «από» and the price', 'Κρέπες\nΚρέπα Nutella\nαπό 4,50 €\nΚρέπα ζαμπόν τυρί\nαπό 5,00 €', ['Κρέπες: Κρέπα Nutella 4.5 | Κρέπα ζαμπόν τυρί 5']],
   ['bold as messages write it, arrows, no space before the price', "*Ορεκτικά*\n- **Τζατζίκι** 4€\nΦέτα5,50€\nΧωριάτικη -> 8€\nΡόκα = 7€\nΕλιές 2'50\nΚαλή όρεξη!", ['Ορεκτικά: Τζατζίκι 4 | Φέτα 5.5 | Χωριάτικη 8 | Ρόκα 7 | Ελιές 2.5']],
   ['a section and its dishes on one line', 'Ορεκτικά: Τζατζίκι 4€, Φέτα 5€\nΨητά: Μπιφτέκι 9€, Παϊδάκια 12€', ['Ορεκτικά: Τζατζίκι 4 | Φέτα 5', 'Ψητά: Μπιφτέκι 9 | Παϊδάκια 12']],
@@ -73,4 +75,8 @@ test('words after the price stay with their dish', () => {
 
 test('margherita is a pizza among the pizzas only', () => {
   const [a, b] = parse('Πίτσες\nΜαργαρίτα 8€\nΣπέσιαλ 9€\n\nΚοκτέιλ\nΜαργαρίτα 9€\nΜοχίτο 9€'); assert.equal(a.i[0].n.en, 'Pizza Margherita'); assert.equal(a.i[0].n.el, 'Μαργαρίτα'); assert.equal(b.i[0].n.en, undefined);
+});
+
+test('a price missing from a column leaves all of them open, not moved to the next dish', () => {
+  const [g, h] = parse('ΟΡΕΚΤΙΚΑ\nΤζατζίκι\nΦέτα\nΣαγανάκι\n4,00\n5,00\nΨΗΤΑ\nΜπιφτέκι 9,00'); assert.equal(g.n.el, 'Ορεκτικά'); assert.deepEqual(g.i.map(i => [i.n.el, i.p]), [['Τζατζίκι', null], ['Φέτα', null], ['Σαγανάκι', null]]); assert.equal(h.i[0].p, 9);
 });
