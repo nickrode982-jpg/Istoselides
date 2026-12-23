@@ -105,7 +105,7 @@ main>.sec.sec:first-child{padding-top:clamp(32px,4vw,52px)}
 @media(max-width:860px){#one .pc{--u:.92vw}}
 #sheet{display:none}
 @media print{@page{size:A4;margin:0}body.prints>*:not(#sheet){display:none!important}body.prints{background:#fff}body.prints #sheet{display:grid;grid-template-columns:95mm 95mm;gap:0;width:190mm;margin:12mm auto 0;outline:.2mm dashed #999}#sheet .pc{outline:.1mm dashed #999}}
-.dt{table-layout:fixed;min-width:760px;margin-top:10px}#dishes section{padding-top:40px}#dishes h2{font-size:clamp(1.5rem,2.2vw,1.75rem)}.find{position:sticky;top:var(--nav);z-index:4;background:#fff;padding:12px 0;border-bottom:1px solid var(--line)}.find .in{margin:0;max-width:560px}.find p{color:var(--soft);min-height:1.5em;margin-top:4px}
+.dt{table-layout:fixed;min-width:760px;margin-top:10px}#dishes section{padding-top:40px}#dishes h2{font-size:clamp(1.5rem,2.2vw,1.75rem)}.find{position:sticky;top:var(--bar);transition:top .3s var(--ease);z-index:4;background:#fff;padding:12px 0;border-bottom:1px solid var(--line)}.find .in{margin:0;max-width:560px}.find p{color:var(--soft);min-height:1.5em;margin-top:4px}
 .dt tbody tr{scroll-margin-top:170px}
 @media(max-width:860px){.dt{min-width:0;display:block}.dt thead{display:none}.dt tbody,.dt tr,.dt th,.dt td{display:block;border:0;padding:0}.dt tr{padding:13px 0;border-bottom:1px solid var(--line)}.dt tr[hidden]{display:none}.dt th{font-size:1.125rem}.dt td{color:var(--soft)}.dt td::before{content:attr(lang) " ";text-transform:uppercase;font-size:.8125rem;font-weight:600;display:inline-block;width:2.4em}}
 

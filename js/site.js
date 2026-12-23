@@ -53,16 +53,22 @@ const svg = text => { const q = qrcode(0, text.length > 300 ? 'L' : 'M'); q.addD
 const save = (name, blob) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
 const png = async (mark, size = 1600) => { const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(mark.replace('<svg ', `<svg width="${size}" height="${size}" `)); await i.decode(); const c = document.createElement('canvas'); c.width = c.height = size; c.getContext('2d').drawImage(i, 0, 0, size, size); return new Promise(r => c.toBlob(r)); };
 
-const burger = document.querySelector('.burger'), links = document.getElementById('links');
+const burger = document.querySelector('.burger'), links = document.getElementById('links'), drops = [...document.querySelectorAll('.drop')];
 if (burger) {
-  const nav = burger.closest('.nav'), isOpen = () => links.classList.contains('open'), set = o => { links.classList.toggle('open', o); burger.setAttribute('aria-expanded', o); };
+  const nav = burger.closest('.nav'), isOpen = () => links.classList.contains('open'), set = o => { if (!o) drops.forEach(d => { d.open = false; }); links.classList.toggle('open', o); burger.setAttribute('aria-expanded', o); };
   // detail 0: opened from the keyboard. The links come before the button in the page, so the focus goes to them
   burger.onclick = e => { set(!isOpen()); if (!isOpen()) burger.focus(); else if (!e.detail) links.querySelector('a').focus(); };
   nav.addEventListener('click', e => { if (e.target.closest('a')) set(false); });
   addEventListener('pointerdown', e => { if (!nav.contains(e.target)) set(false); });
   addEventListener('blur', () => set(false)); // a tap in an iframe reaches this page only as a blur
   nav.addEventListener('focusout', e => { if (e.relatedTarget && !nav.contains(e.relatedTarget)) set(false); });
-  addEventListener('keydown', e => { if (e.key === 'Escape' && isOpen()) { set(false); burger.focus(); } });
+  addEventListener('keydown', e => { const d = e.key === 'Escape' && drops.find(d => d.open); if (d) { d.open = false; if (nav.contains(document.activeElement)) d.firstChild.focus(); } else if (e.key === 'Escape' && isOpen()) { set(false); burger.focus(); } });
+  // the lists: one open at a time. A mouse opens them by passing over; its first click then keeps the list open instead of closing it
+  const wide = () => getComputedStyle(burger).display === 'none';
+  drops.forEach(d => { let t, held; d.addEventListener('toggle', () => { if (d.open) drops.forEach(o => { if (o !== d) o.open = false; }); else held = false; });
+    d.addEventListener('pointerenter', e => { clearTimeout(t); if (e.pointerType === 'mouse' && wide() && !d.open) t = setTimeout(() => { d.open = held = true; }, 90); });
+    d.addEventListener('pointerleave', e => { clearTimeout(t); if (e.pointerType === 'mouse' && wide() && held) t = setTimeout(() => { d.open = false; }, 260); });
+    d.firstChild.addEventListener('click', e => { clearTimeout(t); if (held) { e.preventDefault(); held = false; } }); });
 }
 document.querySelectorAll('[data-order]').forEach(b => { b.onclick = () => order({ title: b.dataset.title || 'Το μήνυμά σας', lead: b.dataset.lead || 'Συμπληρώστε ό,τι θέλετε και στείλτε το.', kind: b.dataset.order, text: b.dataset.text || '' }); });
 document.querySelectorAll('[data-me]').forEach(a => { const k = a.dataset.me; if (!ME[k]) return a.remove(); a.textContent ||= ME[k]; a.href = k === 'email' ? 'mailto:' + ME.email + (ref() ? `?body=${encodeURIComponent(`\n\n(${document.documentElement.lang === 'el' ? 'Από συνεργάτη' : 'Referred by'}: ${ref()})`)}` : '') : (k === 'viber' ? 'viber://chat?number=' : 'tel:') + (k === 'viber' ? encodeURIComponent(digits(ME[k])) : digits(ME[k])); });

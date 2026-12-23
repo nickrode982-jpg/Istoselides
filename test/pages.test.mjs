@@ -22,6 +22,9 @@ test('the menu and the footer are the same everywhere', () => {
   const cut = (s, re) => s.match(re)?.[0], N = /<nav class="nav".*?<\/nav>/s, F = /<footer.*?<\/footer>/s, home = same(pages[0][1], '');
   for (const [f, s] of pages.slice(1)) { if (f.startsWith('en/')) continue; const t = same(s, '../'); assert.equal(cut(t, N), cut(home, N), f); assert.equal(cut(t, F), cut(home, F), f); }
 });
+test('the effects load after the menu they move, and never in the office', () => {
+  for (const [f, s] of [...pages, ['404.html', text('404.html')]]) assert.equal(/js\/site\.js"><\/script>[^]*js\/motion\.js"><\/script>\s*<\/body>/.test(s), !f.startsWith('grafeio'), f);
+});
 test('every page has its own title and description, valid structured data and labels', () => {
   const seen = new Set();
   for (const [f, s] of pages) {
