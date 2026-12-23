@@ -34,7 +34,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .brand img{flex:none;width:32px;height:32px;border-radius:6px;box-shadow:0 0 0 1px #ffffff40}
 .nav .nav-cta{flex:none;min-height:44px;padding:6px 18px}
 .burger{flex:none;min-height:44px;padding:0 14px;border:1px solid #ffffff8c;border-radius:10px;background:none;color:inherit;cursor:pointer;font-weight:600}
-.links{display:none;position:absolute;top:100%;left:0;right:0;max-height:calc(100vh - var(--bar));overflow:auto;overscroll-behavior:contain;background:var(--night);border-top:1px solid #ffffff2e;box-shadow:0 24px 32px -16px #0008}
+.links{display:none;position:absolute;top:100%;left:0;right:0;max-height:calc(100vh - var(--bar));max-height:calc(100dvh - var(--bar));overflow:auto;overscroll-behavior:contain;background:var(--night);border-top:1px solid #ffffff2e;box-shadow:0 24px 32px -16px #0008}
 /* make.css has an .open of its own */.links.open{display:grid;gap:0;max-width:none;margin:0;padding:4px var(--gut) 20px}
 .links a{display:flex;align-items:center;min-height:54px;border-bottom:1px solid #ffffff2e;font-size:1.125rem;font-weight:600}
 @media(max-width:400px){.nav{gap:6px;padding-inline:14px}.brand{gap:7px;font-size:1.2em}.brand img{width:26px;height:26px}.nav .nav-cta{padding-inline:10px}.burger{padding-inline:9px}}
@@ -46,7 +46,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .links .sub a{display:grid;align-content:center;padding:8px 0 8px 16px;white-space:normal;font-size:1.0625rem}.links .sub small{font-size:.9375rem;font-weight:400;color:#c9d3de}
 @container(min-width:60em){.drop{position:relative}.drop summary{min-height:44px;border:0;font-size:1em;font-weight:400}.drop summary::after{margin:-4px 0 0}
  .links .sub{position:absolute;top:calc(100% + 6px);left:-20px;width:23em;padding:8px;border-radius:var(--r);background:#fff;color:var(--ink);--focus:var(--night);box-shadow:0 0 0 1px #13263d24,0 24px 48px -16px #0c1a2c80;transform-origin:20px 0;animation:drop .28s var(--ease)}
- .drop:last-child .in{left:auto;right:-20px;transform-origin:calc(100% - 20px) 0}
+ .links .drop:last-child .sub{left:auto;right:-20px;transform-origin:calc(100% - 20px) 0}
  .links .sub::before{content:"";position:absolute;inset:-10px 0 auto;height:10px}
  .links .sub a{min-height:60px;padding:8px 12px;border-radius:var(--r-s);font-weight:600}.links .sub small{color:var(--soft)}}
 @keyframes drop{from{opacity:0;transform:translateY(-8px) scale(.97)}}

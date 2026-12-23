@@ -885,10 +885,10 @@ const parse = raw => {
   // empty lines mean something only where they are not between all the lines
   const blanks = L.filter(x => x.gap).length, spaced = blanks > 0 && blanks < L.length * .6, rows = L.map(x => (x.open ? [{ n: named(x.l.slice(0, 100)), d: {}, p: null, al: [] }] : priced(x.l)) || (ASK.test(x.l) && !low(x.l) && !known(x.l) ? (([, a, b]) => [{ n: named(calm(a)), d: { el: b.trim() }, p: null, al: [] }])(x.l.match(ASK)) : null) || (/\d\s*€|€\s*\d/.test(x.l) && !low(x.l) ? [{ n: named(x.l.slice(0, 100)), d: {}, p: null, al: [] }] : null)), g = [];
   // so does a dish of our list under another dish, with its price forgotten: it is not a new section, nor what the dish above has in it.
-  // One word that heads its own kinds («Βότκα», «Πίτσα») stays a section, and so does a name over dishes we do not know
+  // One word that heads its own kinds («Βότκα», «Γύρος» over «Γύρος χοιρινός») stays a section, and so does a name over dishes we do not know
   const KIND = /^(?:πιτσ|κρεπ|βαφλ|ομελετ|μακαρον|ποικιλι|σαλατ|σουπ|πιτα|κρασι|μπιρ|μπυρ|ουζο|τσιπουρ|τσικουδ|ρακι|ρακη|ουισκ|βοτκ|τζιν|ρουμι|τεκιλ|λικερ|μαστιχ|σοκολατ|τσαι|καφε|χυμ|παγωτ|τουρτ|γρανιτ|σαγκρ)[α-ω]*$/;
   const dish = l => { const k = norm(l); return /[α-ω]/.test(DOC.plain(l)) && !KIND.test(DOC.plain(l)) && !known(l) && groups.some((x, i) => i && x.i.some(d => norm(d.el) === k)); };
-  for (let i = L.length - 1; i > 0; i--) { const { l, gap } = L[i], next = L[i + 1] && !L[i + 1].gap && rows[i + 1]; if (!rows[i] && !gap && !/:$/.test(l) && dish(l) && (!next || find(next[0].n.el)) && (l !== l.toUpperCase() || L[i - 1].l === L[i - 1].l.toUpperCase())) { let k = i - 1; while (k > 0 && !rows[k] && !L[k].gap && dish(L[k].l)) k--; if (rows[k]) rows[i] = [{ n: named(l), d: {}, p: null, al: [] }]; } }
+  for (let i = L.length - 1; i > 0; i--) { const { l, gap } = L[i], next = L[i + 1] && !L[i + 1].gap && rows[i + 1]; if (!rows[i] && !gap && !/:$/.test(l) && l[0] !== l[0].toLowerCase() && dish(l) && (!next || (find(next[0].n.el) && !DOC.plain(next[0].n.el).startsWith(DOC.plain(l).slice(0, 4)))) && (l !== l.toUpperCase() || L[i - 1].l === L[i - 1].l.toUpperCase())) { let k = i - 1; while (k > 0 && !rows[k] && !L[k].gap && dish(L[k].l)) k--; if (rows[k]) rows[i] = [{ n: named(l), d: {}, p: null, al: [] }]; } }
   // a line with a price that could not be read stays a dish without one, for the owner to see and fix
   L.forEach(({ l, gap, en }, i) => { const last = g.at(-1);
     // «(όλα με πατάτες και τζατζίκι)» is said of all, not of the dish above it

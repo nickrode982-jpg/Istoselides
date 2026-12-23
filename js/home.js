@@ -44,7 +44,7 @@ if(calm)$('nights').classList.add('off');else new IntersectionObserver(([e],o)=>
 const K={vila:['alismari/img/hero.jpg','Η βίλα  Παροχές  Κρατήσεις','Όλο το σπίτι δικό σας, με πισίνα','Δείτε ημερομηνίες',/βιλ|vil/],
  domatia:['elati/img/summer.jpg','Δωμάτια  Τιμές  Χάρτης','Ένα δωμάτιο με το ηλιοβασίλεμα μέσα','Βρείτε δωμάτιο',/δωματ|ενοικ|room|studio|στουντ/],
  xenonas:['elati/img/chalet.jpg','Ο ξενώνας  Δωμάτια  Γύρω μας','Ξύλο, τζάκι και η λίμνη μπροστά σας','Κλείστε διαμονή',/ξενων|πανσιον|hotel|ξενοδ|σαλε|chalet/],
- taverna:['../img/p/taverna.jpg','Κατάλογος  Το μαγαζί  Ώρες','Ψάρι και μαγειρευτά, κάθε μέρα','Δείτε τον κατάλογο',/ταβερν|εστιατ|ψησταρ|μεζεδ|ουζερ|taver|restaurant/],
+ taverna:['../img/p/taverna.webp','Κατάλογος  Το μαγαζί  Ώρες','Ψάρι και μαγειρευτά, κάθε μέρα','Δείτε τον κατάλογο',/ταβερν|εστιατ|ψησταρ|μεζεδ|ουζερ|taver|restaurant/],
  kafe:['dentro/img/pagkos.jpg','Κατάλογος  Το μαγαζί  Ώρες','Καφές από τις 7 το πρωί','Παραγγείλτε',/καφε|cafe|coffee|μπαρ/],
  fournos:['dentro/img/krouasan.jpg','Ψωμιά  Γλυκά  Ώρες','Το πρώτο ταψί βγαίνει στις 7','Δείτε τι έχει σήμερα',/φουρν|αρτο|ψωμ|bak|ζαχαρ/]};
 const biz=$('biz'),site=$('site'),hero=$('top'),big=$('big'),pen=document.createElement('canvas').getContext('2d');let kind='vila',yours=false,chose=false;

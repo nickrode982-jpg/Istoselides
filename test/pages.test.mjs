@@ -59,5 +59,6 @@ test('nothing a phone before iOS 16.4 cannot read', () => {
 test('messages for guests: every one in four languages, no field left open, and a line without its word is left out', async () => {
   await import('../js/minymata.js'); const { M, L, say, used } = globalThis.GUEST, v = { n: 'Anna', s: 'Βίλα', a: '2027-07-02', d: '2027-07-09', i: '15:00', o: '09:30', m: 'https://m', t: '+30 1', l: 'https://l', r: 'https://r', w: 'https://w' }, seen = new Set();
   for (const k of Object.keys(M)) for (const l of L) { const all = say(k, l, v), none = say(k, l, {}); for (const s of [all, none]) assert.doesNotMatch(s, /[{}]|undefined|Invalid|\n{3}/, k + l); assert.ok(!seen.has(all) && none.split('\n').length >= 3, k + l); seen.add(all); for (const x of used(k)) if (!'adio'.includes(x)) assert.ok(all.includes(v[x]), k + l + x); }
+  for (const k of Object.keys(M)) assert.doesNotMatch(say(k, 'en', { ...v, platform: true }), /https:|\+30/, k);
   assert.match(say('yes', 'de', v), /Anreise: Freitag, 2\. Juli, ab 15:00 Uhr/); assert.match(say('leave', 'fr', v), /vendredi 9 juillet, avant 9 h 30/); assert.doesNotMatch(say('yes', 'en', { a: '' }), /Arrival/);
 });

@@ -64,6 +64,7 @@ const CASES = [
   ['numbered rows and what is in a dish', 'Ζυμαρικά\n1  Καρμπονάρα (κρέμα, μπέικον)  10,00\n2\tΜακαρόνια\t8,00\nEspresso 2 / διπλό 2,50', ['Ζυμαρικά: Καρμπονάρα 10 (κρέμα, μπέικον) | Μακαρόνια 8 | Espresso 2 | Espresso (διπλό) 2.5']],
   ['the bottle first, and half a kilo is not a kilo', 'Μπίρες\n0,33 Άλφα 3,50\nΧύμα κρασί (μισό κιλό)\nΛευκό 5', ['Μπίρες: Άλφα 0,33lt 3.5', 'Χύμα κρασί (μισό κιλό): Λευκό 5']],
   ['a known dish without its price is neither a section nor a description', 'ΣΑΛΑΤΕΣ\nΧωριάτικη 8\nΝτάκος\nΚαίσαρα 9\nΨΗΤΑ\nΜπιφτέκι 9\nΠαϊδάκια', ['Σαλάτες: Χωριάτικη 8 | Ντάκος null | Καίσαρα 9', 'Ψητά: Μπιφτέκι 9 | Παϊδάκια null']],
+  ['a dish that heads its own kinds stays a section, and a side in small letters a description', 'Ορεκτικά\nΤζατζίκι 4\nΓύρος\nΓύρος χοιρινός 9\nΓύρος κοτόπουλο 9\nΤης ώρας\nΜπιφτέκι 8,50\nπατάτες τηγανητές\nΣουτζουκάκια 9,00', ['Ορεκτικά: Τζατζίκι 4', 'Γύρος: Γύρος χοιρινός 9 | Γύρος κοτόπουλο 9', 'Της ώρας: Μπιφτέκι 8.5 (πατάτες τηγανητές) | Σουτζουκάκια 9']],
   ['a word that heads its own kinds stays a section', 'ΠΟΤΑ\nΟύζο 3\nΒότκα\nAbsolut 8\nStolichnaya 8\nΠίτσα\nΜαργαρίτα 9\nΣουβλάκι\nΣπέσιαλ του Κώστα 4', ['Ποτά: Ούζο 3', 'Βότκα: Absolut 8 | Stolichnaya 8', 'Πίτσα: Μαργαρίτα 9', 'Σουβλάκι: Σπέσιαλ του Κώστα 4']],
   ['a brand beside a Greek word stays', 'Μπύρα - Heineken 4\nΛευκό - Moschofilero 18\nΚόκκινο / Merlot 20\nΤζατζίκι - Tzatziki 4', ['Κατάλογος: Μπύρα - Heineken 4 | Λευκό - Moschofilero 18 | Κόκκινο / Merlot 20 | Τζατζίκι - Tzatziki 4']],
 ];
