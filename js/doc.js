@@ -80,5 +80,5 @@ const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, 
 const LAT = { α: 'a', β: 'v', γ: 'g', δ: 'd', ε: 'e', ζ: 'z', η: 'i', θ: 'th', ι: 'i', κ: 'k', λ: 'l', μ: 'm', ν: 'n', ξ: 'x', ο: 'o', π: 'p', ρ: 'r', σ: 's', ς: 's', τ: 't', υ: 'y', φ: 'f', χ: 'ch', ψ: 'ps', ω: 'o' };
 const web = s => plain(s).replace(/ου/g, 'ou').replace(/([αε])υ(?=[θκξπσςτφχψ]|$)/g, '$1φ').replace(/([αε])υ/g, '$1β').replace(/μπ/g, 'b').replace(/[α-ως]/g, c => LAT[c] || '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 
-return { LANGS, LOOKS, clean, pack, unpack, inflate, plain, web };
+return { feed, LANGS, LOOKS, clean, pack, unpack, inflate, plain, web };
 })();

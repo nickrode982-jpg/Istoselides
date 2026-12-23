@@ -1,12 +1,13 @@
 // The pages customers make: QR menu, guest guide, booking calendar. No accounts: whoever makes a page gets a key, and the key opens it again for changes.
 // GET ?s=slug, public: {doc, live, mark}. A calendar comes with its nights closed (the owner's own and those from Booking.com or Airbnb) and never with the calendar links themselves.
+// GET ?s=slug&feeds with the key: for each room, how many nights its Booking.com or Airbnb calendar closed and whether it could be read.
 // GET ?s=slug&k with "Authorization: Bearer <key>", another address than the public one so that no cache mixes them up: also {until, paid, views}, and the whole document.
 // New pages are made in new.mjs. PUT {slug, doc, rev}: rev is the version the change started from; 409 if the page has changed since, from another device or tab. DELETE {slug} and POST {slug, code} (a partner's code) need the key.
 import '../../js/doc.js';
 import { DAY, PRODUCTS, bearer, hash, isSlug, json, open, read, same, today, update } from '../lib.mjs';
 import { settle } from './pay.mjs';
 
-const { clean } = globalThis.DOC;
+const { clean, feed } = globalThis.DOC;
 export const key = (rec, req) => !!rec && !!bearer(req) && same(hash(bearer(req)), rec.key);
 export const live = rec => rec.until >= today();
 // a payment starts where the paid time ends, so paying early loses nothing
@@ -37,8 +38,8 @@ export const synced = async (store, slug, rec, get = fetch) => {
   const next = { at: Date.now(), nights: {}, bad: [] };
   await Promise.all(urls.map(async u => {
     const h = hash(u);
-    // redirect: error, because only the booking sites' own addresses were checked
-    try { const r = await get(u, { redirect: 'error', signal: AbortSignal.timeout(7000) }); if (!r.ok) throw new Error(r.status); next.nights[h] = parseIcal((await r.text()).slice(0, 2_000_000)); }
+    // one step to another address of the booking sites is followed, anywhere else is refused
+    try { const signal = AbortSignal.timeout(7000); let r = await get(u, { redirect: 'manual', signal }); if (r.status >= 300 && r.status < 400) { const to = feed(new URL(r.headers.get('location') || '', u).href); if (!to) throw new Error('redirect'); r = await get(to, { redirect: 'error', signal }); } if (!r.ok) throw new Error(r.status); next.nights[h] = parseIcal((await r.text()).slice(0, 2_000_000)); }
     catch (e) { console.error('ical', slug, e.message); next.bad.push(h); if (was.nights[h]) next.nights[h] = was.nights[h]; }
   }));
   await store.setJSON(name, next);
@@ -52,10 +53,11 @@ const shown = async (store, slug, rec) => {
 
 export default async (req, context, store = open()) => {
   if (req.method === 'GET') {
-    const s = new URL(req.url).searchParams.get('s'); let rec = isSlug(s) && await store.get('page/' + s, { type: 'json' });
+    const q = new URL(req.url).searchParams, s = q.get('s'); let rec = isSlug(s) && await store.get('page/' + s, { type: 'json' });
     // whoever paid and closed the tab before coming back is noticed here; if Stripe does not answer, the page is shown as it was
     if (rec?.cs) rec = await settle(store, s, rec).catch(() => rec);
     if (!rec) return json({ error: 'not found' }, 404);
+    if (q.has('feeds')) { if (!key(rec, req)) return json({ error: 'wrong key' }, 401); if (rec.doc.t !== 'cal') return json({ feeds: [] }); const x = await synced(store, s, rec); return json({ feeds: rec.doc.rooms.map(r => r.ical ? { n: (x.nights[hash(r.ical)] || []).length, bad: !!x.bad?.includes(hash(r.ical)) } : null) }); }
     if (bearer(req)) return key(rec, req) ? json({ doc: rec.doc, rev: rec.rev || 0, until: rec.until, paid: !!rec.paid, live: live(rec), by: rec.by, views: (await store.get('views/' + s, { type: 'json' })) || {} }) : json({ error: 'wrong key' }, 401);
     if (!live(rec)) return json({ error: 'ended', name: rec.doc.n, t: rec.doc.t }, 410);
     return json({ doc: await shown(store, s, rec), mark: !rec.paid, by: rec.by }, 200, { 'cache-control': 'public, max-age=0, must-revalidate', 'netlify-cdn-cache-control': 'public, max-age=60' });
