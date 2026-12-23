@@ -45,6 +45,9 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Συνοδευτικά|Side dishes|Beilagen|Accompagnements
 Σνακ|Snacks|Snacks|En-cas
 Κρέπες|Crêpes|Crêpes|Crêpes
+Σάντουιτς|Sandwiches|Sandwiches|Sandwichs
+Τοστ|Toasted sandwiches|Toasts|Croques
+Μπέργκερ|Burgers|Burger|Burgers
 Βάφλες|Waffles|Waffeln|Gaufres
 Κρύα ροφήματα|Cold drinks|Kalte Getränke|Boissons fraîches
 Ζεστά ροφήματα|Hot drinks|Heiße Getränke|Boissons chaudes
@@ -522,7 +525,7 @@ Vegan|Vegan|Vegan|Vegan
 Τεκίλα|Tequila|Tequila|Tequila
 Λικέρ|Liqueur|Likör|Liqueur
 Κονιάκ|Brandy|Weinbrand|Brandy
-Μπύρα χωρίς αλκοόλ|Alcohol-free beer|Alkoholfreies Bier|Bière sans alcool
+Μπίρα χωρίς αλκοόλ|Alcohol-free beer|Alkoholfreies Bier|Bière sans alcool
 Μεταλλικό νερό|Mineral water|Mineralwasser|Eau minérale
 Τσίπουρο με γλυκάνισο|Tsipouro with anise|Tsipouro mit Anis|Tsipouro à l’anis
 Ρούμι|Rum|Rum|Rhum
@@ -545,13 +548,13 @@ const ALSO = { 'σπετζοφαι': 'Σπετσοφάι', 'καγιανας': '
 const norm = s => DOC.plain(s).replace(/[^α-ωa-z0-9 ]/g, ' ').replace(/μπυρ/g, 'μπιρ').replace(/τηγανιτ/g, 'τηγανητ').replace(/\s+/g, ' ').trim();
 // only the ending goes, so that καλαμάρι (squid) and καλαμάκι (a skewer of meat) stay apart
 const stem = s => norm(s).split(' ').filter(x => x && !/^(σπιτικ|φρεσκ|παραδοσιακ|μεριδ|ντοπι|μας$|το$|του$|της$|τα$|η$|ο$|με$|και$|στο$|στη$|στα$|ψιλοκομμεν)/.test(x)).map(x => x.length > 5 ? x.replace(/(?:ι?[αε][σς]?|ι?ου[σς]?|ιων|ων|[ηοι][σς]?)$/, '') : x).sort().join(' ');
-let exact, near, sect;
+let exact, near, sect, heads;
 // the line for a Greek name, or undefined. Never a guess from only part of the name, so «Σαλάτα με μουσακά» is not moussaka; and endings are ignored only
 // where that leaves one dish, because τσιπούρα is a fish and τσίπουρο is not
 const find = (s, section) => {
   if (!exact) { const ends = l => { const m = new Map(); for (const d of l) { const b = stem(d.el); if (b) m.set(b, m.has(b) && m.get(b)?.en !== d.en ? null : d); } return m; };
-    exact = new Map(); for (const d of groups.flatMap(g => g.i)) { const a = norm(d.el); if (!exact.has(a)) exact.set(a, d); } near = ends(groups.slice(1).flatMap(g => g.i)); sect = ends(groups[0].i); }
-  const n = norm(s), b = stem(s); return exact.get(n) ?? (Object.hasOwn(ALSO, n) ? exact.get(norm(ALSO[n])) : undefined) ?? ((section && sect.get(b)) || near.get(b) || undefined);
+    heads = new Map(groups[0].i.map(d => [norm(d.el), d])); exact = new Map(); for (const d of [...groups.slice(1), groups[0]].flatMap(g => g.i)) { const a = norm(d.el); if (!exact.has(a)) exact.set(a, d); } near = ends(groups.slice(1).flatMap(g => g.i)); sect = ends(groups[0].i); }
+  const n = norm(s), b = stem(s); return (section && heads.get(n)) || exact.get(n) || (Object.hasOwn(ALSO, n) ? exact.get(norm(ALSO[n])) : undefined) || ((section && sect.get(b)) || near.get(b) || undefined);
 };
 
 // a name typed all in capitals, in small letters; the accents come from the list, for the words it has
@@ -656,10 +659,107 @@ const BESIDE = Object.fromEntries(`το άτομο|per person|pro Person|par per
 ρωτήστε|please ask|bitte fragen|demandez-nous
 τιμή ημέρας|market price|Tagespreis|prix du jour
 ανάλογα με το βάρος|priced by weight|Preis nach Gewicht|prix au poids`.split('\n').map(l => { const [k, en, de, fr] = l.split('|'); return [k, { en, de, fr }]; }));
+// what a dish is made of: only a list where every single word is known is translated, because a guest with an allergy reads it
+const MADE = Object.fromEntries(`ντομάτα/ντοματα φρεσκια/φρεσκια ντοματα|tomato|Tomate|tomate
+ντοματίνια|cherry tomatoes|Kirschtomaten|tomates cerises
+λιαστή ντομάτα|sun-dried tomato|getrocknete Tomate|tomate séchée
+σάλτσα ντομάτας/σαλτσα ντοματα|tomato sauce|Tomatensauce|sauce tomate
+αγγούρι|cucumber|Gurke|concombre
+κρεμμύδι|onion|Zwiebel|oignon
+κόκκινο κρεμμύδι|red onion|rote Zwiebel|oignon rouge
+φρέσκο κρεμμύδι/φρεσκο κρεμμυδακι/κρεμμυδακι|spring onion|Frühlingszwiebel|oignon nouveau
+καραμελωμένα κρεμμύδια/καραμελωμενο κρεμμυδι|caramelised onions|karamellisierte Zwiebeln|oignons caramélisés
+πιπεριά/πιπεριες/πρασινη πιπερια|pepper|Paprika|poivron
+πιπεριά Φλωρίνης/πιπεριες φλωρινης|roasted red pepper|geröstete rote Paprika|poivron rouge grillé
+καυτερή πιπεριά/πιπερια καυτερη|hot pepper|scharfe Peperoni|piment
+ελιές/ελια|olives|Oliven|olives
+ελιές Καλαμών|Kalamata olives|Kalamata-Oliven|olives de Kalamata
+κάπαρη|capers|Kapern|câpres
+μαρούλι|lettuce|Kopfsalat|laitue
+iceberg|iceberg lettuce|Eisbergsalat|laitue iceberg
+ρόκα|rocket|Rucola|roquette
+σπανάκι|spinach|Spinat|épinards
+λάχανο|cabbage|Weißkohl|chou
+καρότο|carrot|Karotte|carotte
+καλαμπόκι|sweetcorn|Mais|maïs
+μανιτάρια/φρεσκα μανιταρια|mushrooms|Champignons|champignons
+μελιτζάνα/μελιτζανες|aubergine|Aubergine|aubergine
+κολοκύθι/κολοκυθακι/κολοκυθακια|courgette|Zucchini|courgette
+αβοκάντο|avocado|Avocado|avocat
+σκόρδο|garlic|Knoblauch|ail
+άνηθος/ανηθο|dill|Dill|aneth
+μαϊντανός/μαιντανο|parsley|Petersilie|persil
+δυόσμος/δυοσμο|mint|Minze|menthe
+βασιλικός/βασιλικο/φρεσκος βασιλικος|basil|Basilikum|basilic
+ρίγανη|oregano|Oregano|origan
+ελαιόλαδο|olive oil|Olivenöl|huile d’olive
+λεμόνι/χυμος λεμονι|lemon|Zitrone|citron
+ξίδι βαλσάμικο/βαλσαμικο/μπαλσαμικο/κρεμα βαλσαμικου|balsamic vinegar|Balsamico|vinaigre balsamique
+πατάτες/πατατες τηγανητες/τηγανητες πατατες|chips (French fries)|Pommes frites|frites
+ρύζι|rice|Reis|riz
+πίτα|pita bread|Pitabrot|pain pita
+παξιμάδι|rusk|Zwieback|biscotte
+κριθαρένιο παξιμάδι/παξιμαδι κριθαρενιο|barley rusk|Gerstenzwieback|biscotte d’orge
+κρουτόν|croutons|Croûtons|croûtons
+φέτα/τριμμενη φετα|feta|Feta|feta
+τυρί|cheese|Käse|fromage
+γκούντα|gouda|Gouda|gouda
+τσένταρ/cheddar|cheddar|Cheddar|cheddar
+μοτσαρέλα|mozzarella|Mozzarella|mozzarella
+παρμεζάνα/φλεικς παρμεζανας|parmesan|Parmesan|parmesan
+γραβιέρα|graviera cheese|Graviera-Käse|fromage graviera
+κεφαλοτύρι|kefalotyri cheese|Kefalotyri-Käse|fromage kefalotyri
+μυζήθρα|mizithra cheese|Mizithra-Käse|fromage mizithra
+ανθότυρο|anthotyro cheese|Anthotyro-Käse|fromage anthotyro
+κατσικίσιο τυρί/τυρι κατσικισιο|goat’s cheese|Ziegenkäse|fromage de chèvre
+κρέμα τυριού/τυρι κρεμα|cream cheese|Frischkäse|fromage frais
+κρέμα γάλακτος|cream|Sahne|crème
+βούτυρο|butter|Butter|beurre
+γιαούρτι|yoghurt|Joghurt|yaourt
+αυγό/αυγα|egg|Ei|œuf
+αυγό τηγανητό/τηγανητο αυγο|fried egg|Spiegelei|œuf au plat
+ζαμπόν|ham|Schinken|jambon
+γαλοπούλα|turkey|Putenfleisch|dinde
+καπνιστή γαλοπούλα/γαλοπουλα καπνιστη|smoked turkey|geräuchertes Putenfleisch|dinde fumée
+μπέικον|bacon|Speck|bacon
+λουκάνικο|sausage|Wurst|saucisse
+κοτόπουλο/φιλετο κοτοπουλο|chicken|Hähnchen|poulet
+ψητό κοτόπουλο/κοτοπουλο ψητο|grilled chicken|gegrilltes Hähnchen|poulet grillé
+κιμάς/κιμα|minced meat|Hackfleisch|viande hachée
+μπιφτέκι|minced meat patty|Hacksteak|steak haché
+γαρίδες|prawns|Garnelen|crevettes
+μύδια|mussels|Miesmuscheln|moules
+τόνος/τονο|tuna|Thunfisch|thon
+αντζούγιες|anchovies|Sardellen|anchois
+καπνιστός σολομός/σολομος καπνιστος|smoked salmon|Räucherlachs|saumon fumé
+σολομός/σολομο|salmon|Lachs|saumon
+τζατζίκι|tzatziki|Tzatziki|tzatziki
+μαγιονέζα|mayonnaise|Mayonnaise|mayonnaise
+μουστάρδα|mustard|Senf|moutarde
+κέτσαπ|ketchup|Ketchup|ketchup
+σως|sauce|Sauce|sauce
+σως γιαουρτιού|yoghurt sauce|Joghurtsauce|sauce au yaourt
+σως μπάρμπεκιου/bbq/σως bbq|barbecue sauce|Barbecuesauce|sauce barbecue
+μέλι|honey|Honig|miel
+καρύδια/καρυδι|walnuts|Walnüsse|noix
+αμύγδαλα/αμυγδαλο|almonds|Mandeln|amandes
+κουκουνάρι|pine nuts|Pinienkerne|pignons de pin
+φιστίκι Αιγίνης|pistachios|Pistazien|pistaches
+σουσάμι|sesame|Sesam|sésame
+κανέλα|cinnamon|Zimt|cannelle
+σοκολάτα|chocolate|Schokolade|chocolat
+μπανάνα|banana|Banane|banane
+φράουλα/φραουλες|strawberries|Erdbeeren|fraises
+μπισκότο|biscuit|Keks|biscuit
+σαντιγί|whipped cream|Schlagsahne|chantilly
+παγωτό|ice cream|Eis|glace
+παγωτό βανίλια|vanilla ice cream|Vanilleeis|glace à la vanille`.split('\n').flatMap(l => { const [k, en, de, fr] = l.split('|'); return k.split('/').map(x => [DOC.plain(x), { en, de, fr }]); }));
+const made = s => { const w = DOC.plain(s).replace(/^με\s+|\.$/g, '').split(/\s*(,|\sκαι\s|\s&\s)\s*/); if (w.some((x, i) => (i % 2 ? false : !Object.hasOwn(MADE, x.trim())))) return;
+  const and = { en: ' and ', de: ' und ', fr: ' et ' }, big = /^[Α-ΩΆ-Ώ]/.test(s); return Object.fromEntries(Object.keys(and).map(l => { const t = w.map((x, i) => (i % 2 ? (x === ',' ? ', ' : and[l]) : MADE[x.trim()][l])).join(''); return [l, big ? t[0].toUpperCase() + t.slice(1) : t]; })); };
 const beside = s => { const k = s.trim().toLowerCase(), or = k.match(/^ή (\d+)(?:,(\d\d?))? €( το κιλό)?$/), of = k.match(/^(για )?(\d+) ?(τεμ|τμχ|άτομ|κιλ)[α-ωά-ώ]*\.?$/);
   if (or) { const p = `${or[1]}${or[2] ? ',' + or[2] : ''} €`; return { en: `or €${or[1]}${or[2] ? '.' + or[2].padEnd(2, '0') : ''}${or[3] ? ' per kilo' : ''}`, de: `oder ${p}${or[3] ? ' pro Kilo' : ''}`, fr: `ou ${p}${or[3] ? ' le kilo' : ''}` }; }
   if (of) { const n = of[2]; return of[3] === 'άτομ' ? { en: `for ${n}`, de: `für ${n} ${n === '1' ? 'Person' : 'Personen'}`, fr: `pour ${n}` } : of[3] === 'κιλ' ? { en: `${n} kg`, de: `${n} kg`, fr: `${n} kg` } : { en: `${n} ${n === '1' ? 'piece' : 'pieces'}`, de: `${n} Stück`, fr: `${n} ${n === '1' ? 'pièce' : 'pièces'}` }; }
-  return Object.hasOwn(BESIDE, k) ? BESIDE[k] : undefined; };
+  return Object.hasOwn(BESIDE, k) ? BESIDE[k] : made(s.trim()); };
 const same = (el, en, section) => { const d = find(el, section)?.en.toLowerCase(); return !!d && en.toLowerCase().split(/[^a-z]+/).some(w => w.length > 3 && d.includes(w)); };
 const twoNames = g => { const all = [...g.map(o => [o, pair(o.n.el), true]), ...g.flatMap(x => x.i).map(o => [o, pair(o.n.el), false])].filter(x => x[1]).map(([o, [el, en], sec]) => [o, el, en, sec, same(el, en, sec)]);
   // where the list does not know the dish, the Greek name keeps both halves: the other may be a brand

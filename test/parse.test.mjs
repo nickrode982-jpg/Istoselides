@@ -73,6 +73,14 @@ test('words after the price stay with their dish', () => {
   assert.equal(g.length, 1); assert.deepEqual(g[0].i.map(i => [i.n.el, i.p, i.d.el]), [['Παϊδάκια', 14, 'η μερίδα'], ['Καλαμάρι', 12, 'κατεψυγμένο'], ['Γαύρος', 8.5, 'φρέσκος, 300γρ'], ['Μπύρα (μικρή)', 4, undefined], ['Μπύρα (μεγάλη)', 6, undefined], ['Φέτα', 5, 'με λάδι']]);
 });
 
+test('what is in a dish is translated only when every word of it is known', () => {
+  const d = s => parse('Σάντουιτς\nΚλαμπ σάντουιτς 7€\n' + s)[0].i[0].d;
+  assert.deepEqual(d('Με ζαμπόν, τυρί και μπέικον'), { el: 'Με ζαμπόν, τυρί και μπέικον', en: 'Ham, cheese and bacon', de: 'Schinken, Käse und Speck', fr: 'Jambon, fromage et bacon' });
+  assert.deepEqual(d('με ζαμπόν, τυρί και κάτι ακόμα'), { el: 'με ζαμπόν, τυρί και κάτι ακόμα' });
+});
+test('a section and a dish of the same name', () => {
+  const [g] = parse('Σάντουιτς\nΣάντουιτς 4€'); assert.equal(g.n.en, 'Sandwiches'); assert.equal(g.i[0].n.en, 'Sandwich');
+});
 test('margherita is a pizza among the pizzas only', () => {
   const [a, b] = parse('Πίτσες\nΜαργαρίτα 8€\nΣπέσιαλ 9€\n\nΚοκτέιλ\nΜαργαρίτα 9€\nΜοχίτο 9€'); assert.equal(a.i[0].n.en, 'Pizza Margherita'); assert.equal(a.i[0].n.el, 'Μαργαρίτα'); assert.equal(b.i[0].n.en, undefined);
 });
