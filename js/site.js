@@ -35,6 +35,7 @@ const order = async ({ title, lead, kind, text }) => {
   const btn = (label, o, f) => { const b = document.createElement(typeof f === 'string' ? 'a' : 'button'); b.className = 'btn' + (o ? ' o' : ''); b.textContent = label; if (typeof f === 'string') b.href = f; else { b.type = 'button'; b.onclick = () => f(b); } ways.append(b); return b; };
   const mine = (o) => { if (ME.email) { const a = btn(say('Με email', 'Email'), o, mail(kind, full)); a.onclick = () => { a.href = mail(kind, box.value); }; }
     if (ME.viber) btn(say('Με Viber', 'Viber'), true, async b => { await copy(box.value); msg.textContent = say('Το μήνυμα αντιγράφηκε. Στο Viber πατήστε παρατεταμένα και «Επικόλληση».', 'The message is copied. In Viber, press and hold, then paste.'); location.href = 'viber://chat?number=' + encodeURIComponent(digits(ME.viber)); });
+    if (ME.phone && matchMedia('(pointer:coarse)').matches) { const a = btn(say('Με SMS', 'SMS'), true, 'sms:'); a.onclick = () => { a.href = `sms:${digits(ME.phone)}?&body=${encodeURIComponent(box.value)}`; }; }
     if (ME.phone) btn(say('Κλήση', 'Call'), true, 'tel:' + digits(ME.phone)); btn(say('Αντιγραφή', 'Copy'), true, async b => { if (await copy(box.value)) b.textContent = say('Αντιγράφηκε', 'Copied'); }); };
   dlg.showModal();
   if (await server()) {
@@ -52,7 +53,9 @@ const order = async ({ title, lead, kind, text }) => {
 
 const svg = text => { const q = qrcode(0, text.length > 300 ? 'L' : 'M'); q.addData(text, 'Byte'); q.make(); const n = q.getModuleCount(); let d = ''; for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) { let e = c; while (e < n && q.isDark(r, e)) e++; d += `M${c + 4} ${r + 4}h${e - c}v1h-${e - c}z`; c = e; } return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${n + 8} ${n + 8}" shape-rendering="crispEdges"><path fill="#fff" d="M0 0h${n + 8}v${n + 8}H0z"/><path d="${d}"/></svg>`; };
 // a phone number without its spaces would pass for the address of some machine
-const link = s => { const t = s.trim(); if (!t) return ''; try { const u = new URL(/^[a-z]+:/i.test(t) ? t : 'https://' + t); return /^https?:$/.test(u.protocol) && !u.username && !/[\s%]/.test(decodeURIComponent(u.hostname)) && (/\..*[a-z]/i.test(u.hostname) || u.hostname === 'localhost') ? u.href : ''; } catch { return ''; } };
+const link = s => { const t = s.trim(); if (!t || secret(t)) return ''; try { const u = new URL(/^[a-z]+:/i.test(t) ? t : 'https://' + t), h = u.hostname; return /^https?:$/.test(u.protocol) && !u.username && ((/^(?:[a-z\d_-]+\.)+(?:xn--[a-z\d-]+|[a-z]{2,24})$/i.test(h) && !/^www\.[^.]+$/i.test(h)) || h === location.hostname) ? u.href : ''; } catch { return ''; } };
+// the link with which a page is changed must never end up on a table
+const secret = s => /#e=[a-z\d-]+\./i.test(s) ? 'Αυτός είναι ο σύνδεσμος για αλλαγές και είναι μόνο δικός σας. Βάλτε αυτόν που βλέπουν οι πελάτες.' : '';
 const save = (name, blob) => { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); };
 const png = async (mark, size = 1600) => { const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(mark.replace('<svg ', `<svg width="${size}" height="${size}" `)); await i.decode(); const c = document.createElement('canvas'); c.width = c.height = size; c.getContext('2d').drawImage(i, 0, 0, size, size); return new Promise(r => c.toBlob(r)); };
 
@@ -79,6 +82,8 @@ document.querySelectorAll('[data-order]').forEach(b => { b.onclick = () => order
 document.querySelectorAll('[data-me]').forEach(a => { const k = a.dataset.me; if (!ME[k]) return a.remove(); a.textContent ||= ME[k]; a.href = k === 'email' ? 'mailto:' + ME.email + (ref() ? `?body=${encodeURIComponent(`\n\n(${document.documentElement.lang === 'el' ? 'Από συνεργάτη' : 'Referred by'}: ${ref()})`)}` : '') : (k === 'viber' ? 'viber://chat?number=' : 'tel:') + (k === 'viber' ? encodeURIComponent(digits(ME[k])) : digits(ME[k])); });
 // what is true only with the server says something else without it
 const off = document.querySelectorAll('[data-off]'); if (off.length) server().then(s => { if (s === null) off.forEach(x => { if (x.dataset.off) x.textContent = x.dataset.off; else x.remove(); }); });
+// a word at the end of every free tool
+document.querySelectorAll('[data-say]').forEach(b => { b.onclick = () => order({ title: 'Γράψτε μου', lead: 'Πείτε μου τι χρειάζεστε και σας απαντώ.', kind: b.dataset.say, text: `Καλησπέρα σας. Σας βρήκα από το «${b.dataset.say}».\n\nΤο μέρος μου λέγεται: \nΒρίσκεται: \nΧρειάζομαι: ` }); });
 if (document.body.dataset.page) hit(document.body.dataset.page);
-return { FULL, base, api, eur, store, call, server, hit, ref, copy, mail, order, svg, save, png, digits, link };
+return { FULL, base, api, eur, store, call, server, hit, ref, copy, mail, order, svg, save, png, digits, link, secret };
 })();

@@ -1,6 +1,6 @@
 // Cards and stands with a QR, drawn as a real A4 sheet. The browser prints it; for a printed set the same design goes along in the order as a link.
 {
-const { svg, order, hit, eur, store, link } = SITE, $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), F = $('pf');
+const { svg, order, hit, eur, store, link, secret } = SITE, $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`), F = $('pf');
 const TXT = {
   menu: { t: 'Σταντ καταλόγου', h: ['Ο κατάλογος', 'Menu'], b: ['Σκανάρετε με το κινητό σας', 'Scan with your phone · Mit dem Handy scannen · Scannez avec votre téléphone'], per: 4, n: 10, price: 35, unit: 'σταντ' },
   wifi: { t: 'Κάρτα Wi-Fi', h: ['Wi-Fi', ''], b: ['Σκανάρετε και συνδέεστε', 'Scan to connect · Scannen und verbinden · Scannez pour vous connecter'], per: 8, n: 50, price: 29, unit: 'κάρτες' },
@@ -12,8 +12,8 @@ const SIGN = {
   closed: { t: 'Πινακίδα «Κλειστά»', h: ['Κλειστά', 'Closed'], per: 1 },
 }, KINDS = { ...TXT, ...SIGN };
 // «Δευτέρα - Παρασκευή» to Monday – Friday, word by word; a line with a word that is not here has no English under it
-const EN = { δευτερα: 'Monday', τριτη: 'Tuesday', τεταρτη: 'Wednesday', πεμπτη: 'Thursday', παρασκευη: 'Friday', σαββατο: 'Saturday', κυριακη: 'Sunday', καθημερινες: 'Weekdays', αργιες: 'Public holidays', κλειστα: 'closed', κλειστο: 'closed', κλειστη: 'closed', ανοιχτα: 'open', ανοιχτο: 'open', ανοιχτη: 'open', σαββατοκυριακο: 'Weekend', καθε: 'Every', μερα: 'day', μονο: 'only', με: 'by', ραντεβου: 'appointment', και: 'and', εως: 'to', ως: 'to' };
-const english = s => { let ok = true; const t = s.replace(/[Α-Ωα-ωΆ-Ώά-ώϊΐϋΰ]+/g, w => (plain(w) === 'καθημερινα' ? (/σαββατ/.test(plain(val('h'))) ? 'Weekdays' : 'Every day') : EN[plain(w)]) || (ok = false, '')); return ok && t !== s ? t : ''; };
+const EN = { δευτερα: 'Monday', τριτη: 'Tuesday', τεταρτη: 'Wednesday', πεμπτη: 'Thursday', παρασκευη: 'Friday', σαββατο: 'Saturday', κυριακη: 'Sunday', καθημερινες: 'Weekdays', αργιες: 'Public holidays', κλειστα: 'closed', κλειστο: 'closed', κλειστη: 'closed', ανοιχτα: 'open', ανοιχτο: 'open', ανοιχτη: 'open', σαββατοκυριακο: 'Weekend', καθε: 'Every', μερα: 'day', μονο: 'only', ραντεβου: 'appointment', και: 'and', εως: 'to', ως: 'to' };
+const english = s => { let ok = true; const t = s.replace(/[Α-Ωα-ωΆ-Ώά-ώϊΐϋΰ]+/g, w => (plain(w) === 'με' ? (/ραντεβ/.test(plain(s)) ? 'by' : 'to') : plain(w) === 'καθημερινα' ? (/σαββατ/.test(plain(val('h'))) ? 'Weekdays' : 'Every day') : EN[plain(w)]) || (ok = false, '')); return ok && t !== s ? t : ''; };
 const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const date = (v, l) => v ? new Date(v + 'T12:00').toLocaleDateString(l, { weekday: 'long', day: 'numeric', month: 'long' }) : '';
 const LOOK = { thalassa: ['#143f63', '#fff'], avli: ['#2c4a34', '#fff'], melani: ['#15171b', '#f4c871'], touvlo: ['#a8361d', '#fff'], lemoni: ['#ffd23f', '#15130a'] };
@@ -41,7 +41,7 @@ function draw() {
   $('u-l').firstChild.textContent = { menu: 'Σύνδεσμος του καταλόγου', direct: 'Η σελίδα σας, ή ο σύνδεσμος του WhatsApp σας', review: 'Σύνδεσμος για κριτική στη Google', hours: 'Σύνδεσμος για QR, αν θέλετε', closed: 'Σύνδεσμος για QR, αν θέλετε' }[k] || ''; $('u-h').textContent = { menu: 'Από το «Κατάλογος με QR», ή όποιον έχετε ήδη.', direct: 'π.χ. www.vila-meltemi.gr ή wa.me/306900000000', review: 'Στο Google Business: «Ζητήστε κριτικές» και αντιγραφή συνδέσμου.', hours: 'π.χ. ο κατάλογος ή η σελίδα σας', closed: 'π.χ. η σελίδα σας' }[k] || '';
   $('one').innerHTML = card(); if (big) fit($('one').firstChild); $('sheet').className = big ? 'full' : k === 'menu' ? 'four' : 'eight'; $('sheet').innerHTML = big ? $('one').innerHTML : card().repeat(T.per);
   const back = k === 'closed' && val('from') && val('to') && val('to') <= val('from'), ok = big ? !!(k === 'hours' ? val('h') : val('to')) && !back && (!val('u') || (!!data() && data().length < 1000)) : !!data() && data().length < 1000; $('pr').disabled = !ok; $('po').disabled = !ok; $('po').hidden = big; $('per').textContent = big ? 'Ένα φύλλο A4' : `${T.per} σε κάθε φύλλο A4${kind() === 'menu' ? ', να τα κόψετε και να τα βάλετε σε διάφανη θήκη' : ''}`; if (!big) $('po').textContent = `Παραγγείλτε ${T.n} ${T.unit}, ${eur(T.price)}`;
-  $('pm').textContent = back ? 'Η μέρα που ανοίγετε πρέπει να είναι μετά τη μέρα που κλείνετε.' : k === 'closed' && !val('to') ? 'Διαλέξτε τη μέρα που ανοίγετε ξανά.' : k === 'hours' && lines().length > LINES ? `Χωράνε ${LINES} γραμμές. Οι υπόλοιπες δεν τυπώνονται.` : val('u') && (!data() || data().length >= 1000) && k !== 'wifi' ? (data() ? 'Ο σύνδεσμος είναι πολύ μεγάλος για QR. Πάρτε σύντομη διεύθυνση.' : 'Αυτός ο σύνδεσμος δεν είναι σωστός.') : '';
+  $('pm').textContent = back ? 'Η μέρα που ανοίγετε πρέπει να είναι μετά τη μέρα που κλείνετε.' : k === 'closed' && !val('to') ? 'Διαλέξτε τη μέρα που ανοίγετε ξανά.' : k === 'hours' && lines().length > LINES ? `Χωράνε ${LINES} γραμμές. Οι υπόλοιπες δεν τυπώνονται.` : val('u') && (!data() || data().length >= 1000) && k !== 'wifi' ? (data() ? 'Ο σύνδεσμος είναι πολύ μεγάλος για QR. Πάρτε σύντομη διεύθυνση.' : secret(val('u')) || 'Αυτός ο σύνδεσμος δεν είναι σωστός.') : '';
   if (own) store.set('print', state().toString());
 }
 // a design that came with a link does not take the place of the visitor's own until they change something

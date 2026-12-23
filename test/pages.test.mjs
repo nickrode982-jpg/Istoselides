@@ -55,14 +55,14 @@ test('the prices of a whole website are the same on every page that names them',
   const [, shop, stay] = text('js/home.js').match(/'\.shopb'\)\?(\d+):(\d+)/), { menu, cal } = globalThis.PRODUCTS;
   for (const [f, some, month, own] of [['domatia', nums.slice(0, 3), stay, cal], ['magazi', nums.slice(3), shop, menu]]) { const s = text(`${f}/index.html`), all = x => [...s.matchAll(x)].map(m => +m[1]);
     assert.ok(s.includes(`"lowPrice": "${Math.min(...some)}", "highPrice": "${Math.max(...some)}"`), f); assert.deepEqual([...new Set(all(/(\d+) € τον μήνα/g))], [+month], f); assert.deepEqual([...new Set(all(/(\d+) € τον χρόνο/g))], [own.price], f);
-    for (const x of all(/name="description" content="[^"]*?(\d+) €/g)) assert.ok(some.includes(x), f); }
+    for (const [, c] of s.matchAll(/(?:name|property)="(?:og:)?description" content="([^"]*)"/g)) for (const [, x] of c.matchAll(/(\d+) €/g)) assert.ok(some.includes(+x), `${f}: ${x}`); }
   assert.ok(text('index.html').includes(`${stay} € τον μήνα για κ`)); assert.deepEqual([...new Set([...text('en/index.html').matchAll(/€(\d+) a month/g)].map(m => m[1]))], [stay]); assert.ok(text('climate-fee/index.html').includes(`from €${home['Με πίνακα']}<`));
   assert.equal(Object.keys(home).length, 6); for (const f of ['domatia/index.html', 'magazi/index.html']) { assert.equal(rows(f).length, 3, f); for (const [n, x] of rows(f)) assert.equal(x, home[n], `${f}: ${n}`); }
   for (const [n, x] of [['Everything', 'Με όλα'], ['With a panel', 'Με πίνακα'], ['Simple page', 'Απλή σελίδα']]) assert.match(text('en/index.html'), new RegExp(`<b>${n}</b><span>[^<]*</span><em>€${home[x]}</em>`));
 });
 test('the QR page completes a phone number, and the allergens are the same fourteen everywhere', () => {
   const number = Function('return ' + text('js/makeqr.js').match(/const number = (.*?);\n/)[1].replace(/^s => /, 's=>'))();
-  for (const [a, b] of [['22810 12345', '302281012345'], ['690 000 0000', '306900000000'], ['+30 690 0000000', '306900000000'], ['0030 6900000000', '306900000000'], ['+49 170 1234567', '491701234567'], ['+2012345678', '2012345678'], ['801 100 1000', '308011001000'], ['123', ''], ['', '']]) assert.equal(number(a), b, a);
+  for (const [a, b] of [['22810 12345', '302281012345'], ['690 000 0000', '306900000000'], ['+30 690 0000000', '306900000000'], ['0030 6900000000', '306900000000'], ['+49 170 1234567', '491701234567'], ['+2012345678', '2012345678'], ['2012345678', '302012345678'], ['801 100 1000', ''], ['123', ''], ['22810 1234', ''], ['690 000 00000', ''], ['+30 (0) 210 1234567', '302101234567'], ['30 210 1234567', '302101234567'], ['210 1234567 εσωτ. 12', ''], ['', '']]) assert.equal(number(a), b, a);
   const a = [...text('js/allergens.js').match(/const AL = (\[\[.*?\]\]);/)[1].matchAll(/\['([^']+)', '/g)].map(m => m[1].toLowerCase()), b = [...text('js/build.js').match(/const AL = \[(.*?)\];/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]); assert.equal(a.length, 14); assert.deepEqual(a, b);
 });
 test('no line of a pasted menu disappears from the table of allergens', async () => {
