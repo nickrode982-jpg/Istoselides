@@ -20,7 +20,7 @@ test('every link and file opens, and every #place exists', () => {
 });
 test('the menu and the footer are the same everywhere', () => {
   const cut = (s, re) => s.match(re)?.[0], N = /<nav class="nav".*?<\/nav>/s, F = /<footer.*?<\/footer>/s, home = same(pages[0][1], '');
-  for (const [f, s] of pages.slice(1)) { if (f.startsWith('en/')) continue; const t = same(s, '../'); assert.equal(cut(t, N), cut(home, N), f); assert.equal(cut(t, F), cut(home, F), f); }
+  for (const [f, s] of pages.slice(1)) { if (s.includes('<html lang="en">')) continue; const t = same(s, '../'); assert.equal(cut(t, N), cut(home, N), f); assert.equal(cut(t, F), cut(home, F), f); }
 });
 test('the effects load after the menu they move, and never in the office', () => {
   for (const [f, s] of [...pages, ['404.html', text('404.html')]]) assert.equal(/js\/site\.js"><\/script>[^]*js\/motion\.js"><\/script>\s*<\/body>/.test(s), !f.startsWith('grafeio'), f);
@@ -34,6 +34,11 @@ test('every page has its own title and description, valid structured data and la
     if (!f.startsWith('grafeio')) assert.ok(text('sitemap.xml').includes(`Istoselides/${f.replace('index.html', '')}</loc>`), f);
   }
 });
+test('the climate fee is the same in the calculator and in both tables', () => {
+  const FEE = Function('return ' + text('js/tools.js').match(/const FEE = (\{.*?\});/)[1])(), n = x => Number(x.replace(/[^\d.,]/g, '').replace(',', '.')), sums = f => [...text(f).matchAll(/<td class="n">([^<]+)<\/td><td class="n">([^<]+)<\/td>/g)].map(m => [n(m[1]), n(m[2])]);
+  const ids = [...text('climate-fee/index.html').matchAll(/<option value="(\w+)"/g)].map(m => m[1]); assert.deepEqual(sums('climate-fee/index.html'), ids.map(k => FEE[k])); assert.deepEqual(sums('telos/index.html'), ['rooms', 'str', 'house', 'villa', 'h2', 'h3', 'h4', 'h5'].map(k => FEE[k]));
+});
+test('every page has a picture for when it is shared', () => { for (const [f, s] of pages) { const u = s.match(/og:image" content="[^"]*Istoselides\/([^"]+)"/)?.[1]; if (!f.startsWith('grafeio')) assert.ok(u && existsSync(join(root, u)), f); } });
 test('prices in the pages are the ones charged', () => {
   const { menu, guide, cal } = globalThis.PRODUCTS, old = [], want = (f, x) => { const s = text(f + 'index.html'); if (!(x instanceof RegExp ? x.test(s) : s.includes(x))) old.push(`${f}index.html: ${x}`); };
   for (const [name, p, how] of [['Κατάλογος με QR', menu, 'τον χρόνο'], ['Οδηγός επισκέπτη', guide, 'μία φορά'], ['Ημερολόγιο κρατήσεων', cal, 'τον χρόνο']]) {

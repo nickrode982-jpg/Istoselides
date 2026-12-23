@@ -169,7 +169,7 @@ test('the night job goes on when one page fails, and writes in order', async () 
 });
 test('every page of ours has the same one policy, and the pages customers embed have none', () => {
   const rules = [...readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8').matchAll(/for = "(.*)"\n((?: .*\n)+)/g)].map(([, f, v]) => [f, v.match(/Content-Security-Policy = "(.*)"/)?.[1]]).filter(r => r[1]);
-  assert.deepEqual(rules.map(r => r[0]).sort(), ['/', '/index.html', '/404.html', ...['en', 'katalogos', 'odigos', 'imerologio', 'elegxos', 'ektyposi', 'promitheia', 'telos', 'minymata', 'kostos', 'piata', 'synergates', 'oroi', 'grafeio'].map(d => `/${d}/*`)].sort());
+  assert.deepEqual(rules.map(r => r[0]).sort(), ['/', '/index.html', '/404.html', ...['en', 'katalogos', 'odigos', 'imerologio', 'elegxos', 'ektyposi', 'promitheia', 'telos', 'climate-fee', 'minymata', 'kostos', 'piata', 'synergates', 'oroi', 'grafeio'].map(d => `/${d}/*`)].sort());
   assert.equal(new Set(rules.filter(r => r[0] !== '/grafeio/*').map(r => r[1])).size, 1);
 });
 test('the night job keeps what /oroi/ promises', async () => {

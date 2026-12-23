@@ -3,7 +3,7 @@
 const $ = i => document.getElementById(i), { eur, copy } = SITE, round = n => eur(Math.round(n)), q = new URLSearchParams(location.search);
 // amounts are written the Greek way: 30.000 is thirty thousand
 const num = (i, lo, hi) => { const t = $(i).value.replace(/[^\d.,]/g, ''), v = Number((i === 'v' ? t.replace(/[.,](?=\d{3}(?!\d))/g, '') : t).replace(',', '.')); return Math.min(hi, Math.max(lo, Number.isFinite(v) ? v : lo)); };
-const copier = (id, text) => { $(id).onclick = async e => { const was = e.target.dataset.was ??= e.target.textContent; if (await copy(text())) { e.target.textContent = 'Αντιγράφηκε'; setTimeout(() => { e.target.textContent = was; }, 1600); } }; };
+const EN = document.documentElement.lang === 'en', copier = (id, text) => { $(id).onclick = async e => { const was = e.target.dataset.was ??= e.target.textContent; if (await copy(text())) { e.target.textContent = EN ? 'Copied' : 'Αντιγράφηκε'; setTimeout(() => { e.target.textContent = was; }, 1600); } }; };
 
 if ($('com-f')) {
   const ids = ['v', 'c', 'n', 'd']; ids.forEach(i => { const x = q.get(i); if (x !== null && Number.isFinite(+x)) $(i).value = x; });
@@ -29,8 +29,8 @@ if ($('fee-f')) {
   const run = () => {
     const f = FEE[$('ft').value], i = $('fi').value, o = $('fo').value, r = Math.round(num('fr', 1, 200)), w = ['str', 'house', 'villa'].includes($('ft').value) ? 2 : 0, u = UNIT[lang]; let hi = 0, lo = 0;
     const bad = !i || !o || o <= i || (day(o) - day(i)) / 864e5 > 366; if (!bad) for (const d = day(i); iso(d) < o; d.setDate(d.getDate() + 1)) d.getMonth() >= 3 && d.getMonth() <= 9 ? hi++ : lo++;
-    const n = hi + lo, sum = (hi * f[0] + lo * f[1]) * r, e = x => lang === 'en' ? '€' + x.toLocaleString('en-GB', { minimumFractionDigits: x % 1 ? 2 : 0 }) : eur(x);
-    $('fs').textContent = bad ? '–' : eur(sum); $('fx').textContent = bad ? 'Η αναχώρηση πρέπει να είναι μετά την άφιξη.' : [hi && `${hi} ${hi === 1 ? 'βράδυ' : 'βράδια'} × ${eur(f[0])}`, lo && `${lo} ${lo === 1 ? 'βράδυ' : 'βράδια'} × ${eur(f[1])}`].filter(Boolean).join(' + ') + (r > 1 ? `, για ${r} ${UNIT.el[w + 1]}` : '');
+    const n = hi + lo, sum = (hi * f[0] + lo * f[1]) * r, euro = x => '€' + x.toLocaleString('en-GB', { minimumFractionDigits: x % 1 ? 2 : 0 }), e = x => lang === 'en' ? euro(x) : eur(x), show = EN ? euro : eur, nights = n => EN ? (n === 1 ? 'night' : 'nights') : n === 1 ? 'βράδυ' : 'βράδια';
+    $('fs').textContent = bad ? '–' : show(sum); $('fx').textContent = bad ? EN ? 'The departure must be after the arrival.' : 'Η αναχώρηση πρέπει να είναι μετά την άφιξη.' : [hi && `${hi} ${nights(hi)} × ${show(f[0])}`, lo && `${lo} ${nights(lo)} × ${show(f[1])}`].filter(Boolean).join(' + ') + (r > 1 ? `, ${EN ? 'for' : 'για'} ${r} ${UNIT[EN ? 'en' : 'el'][w + 1]}` : '');
     text = bad ? '' : MSG[lang](hi && lo ? `${e(f[1])}–${e(f[0])}` : e(hi ? f[0] : f[1]), n, e(sum), u[w], r > 1 ? `${r} ${u[w + 1]}, ` : ''); $('fm').value = text; document.querySelectorAll('[data-fl]').forEach(b => b.setAttribute('aria-pressed', b.dataset.fl === lang));
   };
   $('fee-f').onchange = () => { if ($('fr').value) $('fr').value = Math.round(num('fr', 1, 200)); run(); }; $('fee-f').oninput = run; $('fee-f').onsubmit = e => e.preventDefault(); document.querySelectorAll('[data-fl]').forEach(b => { b.onclick = () => { lang = b.dataset.fl; run(); }; }); copier('fc', () => $('fm').value); run();
