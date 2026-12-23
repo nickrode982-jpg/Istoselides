@@ -25,9 +25,10 @@ export const authed = req => {
   return key.length >= 12 && +exp > Date.now() && !!mac && same(mac, sign(exp, key));
 };
 
-// read, change, write; if someone else wrote in between, start again from what they wrote, so nothing is lost. change() returns the new value, or null to leave it
+// read, change, write; if someone else wrote in between, start again from what they wrote, so nothing is lost. A random wait that grows, under six seconds in all, lets a crowd that came in the same instant through. change() returns the new value, or null to leave it
 export const update = async (store, name, change) => {
-  for (let n = 0; n < 6; n++) {
+  for (let n = 0; n < 10; n++) {
+    if (n) await new Promise(r => setTimeout(r, Math.random() * Math.min(1000, 25 * 2 ** n)));
     const was = await store.getWithMetadata(name, { type: 'json' }), next = await change(was?.data ?? null);
     if (!next) return null;
     const { modified } = await store.setJSON(name, next, !was ? { onlyIfNew: true } : was.etag ? { onlyIfMatch: was.etag } : {});
@@ -36,11 +37,11 @@ export const update = async (store, name, change) => {
   throw new Error('store busy');
 };
 
-// where a caller comes from: the whole address, or for IPv6 its first half, because one connection has all the rest to itself
+// where a caller comes from: the whole address, or for IPv6 its first 48 bits, because one server or line can have all the rest to itself
 const net = ip => {
   const v4 = ip.match(/\d+\.\d+\.\d+\.\d+$/); if (v4) return v4[0];
   const [a, b] = ip.split('::').map(x => x.split(':').filter(Boolean));
-  return (b ? [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill(0), ...b] : a).slice(0, 4).map(x => parseInt(x, 16)).join(':');
+  return (b ? [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill(0), ...b] : a).slice(0, 3).map(x => parseInt(x, 16)).join(':');
 };
 // counts today's calls: at most `each` from one caller and ALL together. Gives the day's record, or null for a caller who is refused and then counts for nothing, so that one address cannot close the door for everyone.
 // The record is {d: day, n: calls, salt, by: {caller: calls}}. The caller is scrambled with a salt made new each day, and clean.mjs empties the record after midnight: nothing about who came survives the day

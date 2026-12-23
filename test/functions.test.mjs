@@ -134,8 +134,8 @@ test('a robot cannot fill the store, push out messages or slow the site down', a
 test('one caller cannot close the door for everyone, and nothing about them survives the day', async () => {
   const s = memory(), from = (fn, body, ip) => fn(new Request('https://katofli.test/api/x', { method: 'POST', body: JSON.stringify(body) }), { ip }, s).then(r => r.status), make = ip => from(fresh, { doc: menu }, ip), write = ip => from(lead, { name: 'Α', to: 'a@b.gr' }, ip);
   for (let k = 0; k < 20; k++) assert.equal(await make('2a02:587:1:2::' + k), 201);
-  assert.equal(await make('2a02:587:1:2:ffff::1'), 429, 'the same connection'); assert.equal((await s.get('made')).n, 20, 'a refused caller counts for nothing');
-  assert.equal(await make('2a02:587:1:3::1'), 201); assert.equal(await make('2a02:587::1:2:0:1'), 201); assert.equal(await make('10.0.0.1'), 201); assert.equal(await make(), 201);
+  for (const ip of ['2a02:587:1:2:ffff::1', '2a02:587:1:3::1', '2a02:587:1::1']) assert.equal(await make(ip), 429, 'the same line'); assert.equal((await s.get('made')).n, 20, 'a refused caller counts for nothing');
+  assert.equal(await make('2a02:587:2:2::1'), 201); assert.equal(await make('2a02:587::1:2:0:1'), 201); assert.equal(await make('10.0.0.1'), 201); assert.equal(await make(), 201);
   for (let k = 0; k < 10; k++) assert.equal(await write('10.0.0.1'), 200);
   assert.equal(await write('::ffff:10.0.0.1'), 429); assert.equal((await s.get('leads')).length, 10); assert.equal(await write('10.0.0.2'), 200);
   const { salt } = await s.get('made'); assert.notEqual(salt, (await s.get('sent')).salt); assert.doesNotMatch(JSON.stringify([await s.get('made'), await s.get('sent')]), /10\.0\.0|2a02/);
@@ -143,6 +143,16 @@ test('one caller cannot close the door for everyone, and nothing about them surv
   for (const k of ['made', 'sent']) await s.setJSON(k, { ...(await s.get(k)), d: today(Date.now() - DAY) });
   await clean(null, {}, s, async () => true); for (const k of ['made', 'sent']) assert.deepEqual(await s.get(k), { d: today(), n: 0 });
   assert.equal(await make('2a02:587:1:2::1'), 201); assert.notEqual((await s.get('made')).salt, salt);
+});
+test('twenty in the same instant all get through, and twenty paid pages go in one night', async () => {
+  // a store as far away as the real one, so that everyone reads before anyone has written
+  const s = memory(), far = Object.fromEntries(Object.entries(s).map(([k, f]) => [k, typeof f === 'function' ? async (...a) => { await new Promise(r => setTimeout(r, 5)); return f(...a); } : f]));
+  const all = f => Promise.all(Array.from({ length: 20 }, (_, k) => f(k))), from = (fn, body, k) => fn(new Request('https://katofli.test/api/x', { method: 'POST', body: JSON.stringify(body) }), { ip: '10.0.0.' + k }, far).then(r => r.status);
+  assert.deepEqual(new Set(await all(k => from(fresh, { doc: { ...menu, n: 'Σελίδα ' + k } }, k))), new Set([201])); assert.deepEqual(new Set(await all(k => from(lead, { name: 'Α', to: 'a@b.gr' }, k))), new Set([200]));
+  assert.equal((await s.get('made')).n, 20); assert.equal((await s.get('leads')).length, 20);
+  await all(k => s.setJSON('page/old' + k, { doc: menu, paid: true, until: today(Date.now() - 366 * DAY), pays: [{ at: String(k), sum: 59 }] }));
+  let writes = 0; const set = far.setJSON; far.setJSON = (k, ...a) => { writes += k === 'income'; return set(k, ...a); };
+  await clean(null, {}, far, async () => true); assert.equal((await s.get('income')).length, 20); assert.equal(writes, 20, 'one after another'); assert.ok(![...s.m.keys()].some(k => k.startsWith('page/old')));
 });
 test('a stolen office token does not let anyone try passwords fast', () => {
   const pass = process.env.ADMIN_PASSWORD = 'long enough!', ok = t => authed(new Request('https://katofli.test/', { headers: { authorization: 'Bearer ' + t } })), t = tokenFor(pass), [exp] = t.split('.');
