@@ -20,6 +20,7 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Ζυμαρικά|Pasta|Nudelgerichte|Pâtes
 Λαδερά|Vegetables cooked in olive oil|Gemüse in Olivenöl geschmort|Légumes mijotés à l’huile d’olive
 Πίτες|Pies|Teigpasteten|Feuilletés
+Πιάτο ημέρας|Dish of the day|Tagesgericht|Plat du jour
 Πιάτα ημέρας|Dishes of the day|Tagesgerichte|Plats du jour
 Παιδικό μενού|Children’s menu|Kinderkarte|Menu enfant
 Επιδόρπια|Desserts|Nachspeisen|Desserts
@@ -51,6 +52,13 @@ Smoothies|Smoothies|Smoothies|Smoothies
 Τυριά|Cheeses|Käse|Fromages
 Αυγά|Eggs|Eier|Œufs
 Νηστίσιμα|Lenten dishes (no meat, eggs or dairy)|Fastengerichte (ohne Fleisch, Eier und Milch)|Plats de carême (sans viande, œufs ni laitages)
+Μακαρονάδες|Pasta dishes|Nudelgerichte|Plats de pâtes
+Ψητά στα κάρβουνα|From the charcoal grill|Vom Holzkohlegrill|Grillades au charbon de bois
+Τσίπουρα ούζα|Tsipouro and ouzo|Tsipouro und Ouzo|Tsipouro et ouzo
+Νερά|Water|Wasser|Eaux
+Σάλτσες|Sauces|Soßen|Sauces
+Όσπρια|Pulses|Hülsenfrüchte|Légumineuses
+Αφρώδη|Sparkling wines|Schaumweine|Vins pétillants
 Χορτοφαγικά|Vegetarian|Vegetarisch|Végétarien
 Vegan|Vegan|Vegan|Vegan
 Χωρίς γλουτένη|Gluten-free|Glutenfrei|Sans gluten
@@ -126,6 +134,7 @@ Vegan|Vegan|Vegan|Vegan
 Πατατοσαλάτα|Potato salad|Kartoffelsalat|Salade de pommes de terre
 Μαυρομάτικα|Black-eyed bean salad|Salat aus Augenbohnen|Salade de haricots à œil noir
 Σαλάτα του Καίσαρα|Caesar salad|Caesar-Salat|Salade César
+Ρόκα|Rocket|Rucola|Roquette
 Φασολάδα|Bean soup|Bohnensuppe|Soupe de haricots blancs
 Φακές|Lentil soup|Linsensuppe|Soupe de lentilles
 Ρεβίθια|Chickpea stew|Kichererbseneintopf|Ragoût de pois chiches
@@ -170,6 +179,10 @@ Vegan|Vegan|Vegan|Vegan
 Αρνάκι λεμονάτο|Lamb in lemon sauce|Lamm in Zitronensauce|Agneau au citron
 Κλέφτικο|Kleftiko (meat baked in paper)|Kleftiko (im Papier geschmortes Fleisch)|Kleftiko (viande en papillote)
 Αρνί|Lamb|Lamm|Agneau
+Αρνάκι|Lamb|Lamm|Agneau
+Κουνέλι|Rabbit|Kaninchen|Lapin
+Κόκορας|Rooster|Hahn|Coq
+Σαλιγκάρια|Snails|Schnecken|Escargots
 Κατσίκι|Kid goat|Zicklein|Chevreau
 Μοσχάρι|Beef|Rindfleisch|Bœuf
 Χοιρινό|Pork|Schweinefleisch|Porc
@@ -186,6 +199,9 @@ Vegan|Vegan|Vegan|Vegan
 Σπληνάντερο|Splinantero (stuffed intestines on the spit)|Splinantero (gefüllter Darm vom Spieß)|Splinantero (boyaux farcis à la broche)
 #Της ώρας|From the grill|Vom Grill|Grillades
 Μπιφτέκι|Bifteki (grilled minced meat patty)|Bifteki (gegrilltes Hacksteak)|Bifteki (viande hachée grillée)
+Μπιφτέκι μοσχαρίσιο|Bifteki (grilled minced beef patty)|Bifteki (gegrilltes Hacksteak vom Rind)|Bifteki (bœuf haché grillé)
+Λαχανικά σχάρας|Grilled vegetables|Gegrilltes Gemüse|Légumes grillés
+Χοτ ντογκ|Hot dog|Hotdog|Hot-dog
 Μπιφτέκι γεμιστό|Bifteki stuffed with cheese (minced meat patty)|Bifteki, mit Käse gefüllt (Hacksteak)|Bifteki farci au fromage (viande hachée)
 Κεφτεδάκια|Fried meatballs|Gebratene Fleischbällchen|Boulettes de viande frites
 Παϊδάκια|Lamb chops|Lammkoteletts|Côtelettes d’agneau
@@ -283,6 +299,9 @@ Vegan|Vegan|Vegan|Vegan
 Πίτσα μαργαρίτα|Pizza Margherita|Pizza Margherita|Pizza margherita
 Πίτσα|Pizza|Pizza|Pizza
 Πίτσα σπέσιαλ|Special pizza|Pizza Spezial|Pizza spéciale
+Πίτσα πεπερόνι|Pepperoni pizza|Pizza mit Peperoni-Salami|Pizza au pepperoni
+Λαζάνια|Lasagne|Lasagne|Lasagnes
+Μπρουσκέτα|Bruschetta|Bruschetta|Bruschetta
 Σπανακοτυρόπιτα|Spinach and feta pie|Spinat-Feta-Pastete|Feuilleté épinards-feta
 Χορτόπιτα|Pie with wild greens|Pastete mit Wildgemüse|Feuilleté aux herbes sauvages
 Κοτόπιτα|Chicken pie|Hähnchenpastete|Feuilleté au poulet
@@ -290,6 +309,7 @@ Vegan|Vegan|Vegan|Vegan
 Μακαρόνια με κιμά|Spaghetti with minced meat sauce|Spaghetti mit Hackfleischsauce|Spaghetti à la viande hachée
 Μακαρόνια ναπολιτέν|Spaghetti with tomato sauce|Spaghetti mit Tomatensauce|Spaghetti à la sauce tomate
 Μακαρόνια|Spaghetti|Spaghetti|Spaghetti
+Μακαρονάδα|Spaghetti|Spaghetti|Spaghetti
 Καρμπονάρα|Spaghetti carbonara|Spaghetti Carbonara|Spaghetti carbonara
 Σκιουφιχτά|Skioufichta (hand-rolled Cretan pasta)|Skioufichta (handgerollte kretische Nudeln)|Skioufichta (pâtes crétoises roulées à la main)
 Κριθαρότο|Orzo pasta cooked like risotto|Kritharaki-Nudeln nach Risotto-Art|Pâtes kritharaki façon risotto
@@ -318,6 +338,9 @@ Vegan|Vegan|Vegan|Vegan
 Γλυκό του κουταλιού|Fruit preserved in syrup|In Sirup eingelegte Früchte|Fruits confits au sirop
 Μπουγάτσα με κρέμα|Bougatsa with custard|Bougatsa mit Vanillecreme|Bougatsa à la crème pâtissière
 Εκμέκ κανταΐφι|Ekmek kataifi (syrupy pastry with custard and cream)|Ekmek Kataifi (Fadenteig mit Sirup, Creme und Sahne)|Ekmek kataïfi (cheveux d’ange au sirop, crème et chantilly)
+Μιλφέιγ|Mille-feuille|Mille-feuille|Mille-feuille
+Προφιτερόλ|Profiteroles|Profiteroles|Profiteroles
+Τσιζκέικ|Cheesecake|Cheesecake|Cheesecake
 Φρουτοσαλάτα|Fruit salad|Obstsalat|Salade de fruits
 Φρούτα εποχής|Seasonal fruit|Obst der Saison|Fruits de saison
 Καρπούζι|Watermelon|Wassermelone|Pastèque
@@ -337,6 +360,9 @@ Vegan|Vegan|Vegan|Vegan
 Τσάι του βουνού|Greek mountain tea|Griechischer Bergtee|Thé de montagne grec
 Τσάι|Tea|Tee|Thé
 Ζεστή σοκολάτα|Hot chocolate|Heiße Schokolade|Chocolat chaud
+Σοκολάτα|Chocolate|Schokolade|Chocolat
+Κρύα σοκολάτα|Iced chocolate|Kalte Schokolade|Chocolat froid
+Χαμομήλι|Camomile tea|Kamillentee|Camomille
 Φυσικός χυμός πορτοκάλι|Fresh orange juice|Frisch gepresster Orangensaft|Jus d’orange frais
 Παγωμένο τσάι|Iced tea|Eistee|Thé glacé
 Χυμός πορτοκάλι|Orange juice|Orangensaft|Jus d’orange
@@ -349,11 +375,15 @@ Vegan|Vegan|Vegan|Vegan
 Τοστ ζαμπόν τυρί|Toasted ham and cheese sandwich|Toast mit Schinken und Käse|Croque jambon-fromage
 Σάντουιτς|Sandwich|Sandwich|Sandwich
 Ομελέτα|Omelette|Omelett|Omelette
+Ομελέτα με τυρί|Cheese omelette|Omelett mit Käse|Omelette au fromage
+Μπέικον|Bacon|Bacon|Bacon
 Στραπατσάδα|Strapatsada (scrambled eggs with tomato)|Strapatsada (Rührei mit Tomate)|Strapatsada (œufs brouillés à la tomate)
 Αυγά μάτια|Fried eggs|Spiegeleier|Œufs au plat
 Βάφλα|Waffle|Waffel|Gaufre
 Κρέπα|Crêpe|Crêpe|Crêpe
+Κρέπα με μέλι|Crêpe with honey|Crêpe mit Honig|Crêpe au miel
 Κρουασάν|Croissant|Croissant|Croissant
+Κρουασάν βουτύρου|Butter croissant|Buttercroissant|Croissant au beurre
 Βούτυρο και μαρμελάδα|Butter and jam|Butter und Marmelade|Beurre et confiture
 Μέλι|Honey|Honig|Miel
 Βούτυρο|Butter|Butter|Beurre
@@ -365,6 +395,7 @@ Vegan|Vegan|Vegan|Vegan
 Ανθρακούχο νερό|Sparkling water|Mineralwasser mit Kohlensäure|Eau gazeuse
 Αναψυκτικό|Soft drink|Erfrischungsgetränk|Boisson sans alcool
 Σόδα|Soda water|Sodawasser|Eau gazeuse
+Τόνικ|Tonic water|Tonic Water|Tonic
 Κόκα Κόλα|Coca-Cola|Coca-Cola|Coca-Cola
 Κρασί λευκό|White wine|Weißwein|Vin blanc
 Κρασί|Wine|Wein|Vin
@@ -374,6 +405,9 @@ Vegan|Vegan|Vegan|Vegan
 Ρετσίνα|Retsina (white wine with pine resin)|Retsina (geharzter Weißwein)|Retsina (vin blanc résiné)
 Ούζο|Ouzo|Ouzo|Ouzo
 Τσίπουρο|Tsipouro (grape spirit)|Tsipouro (Tresterbrand)|Tsipouro (eau-de-vie de marc)
+Τσίπουρο με γλυκάνισο|Tsipouro with anise|Tsipouro mit Anis|Tsipouro à l’anis
+Ρούμι|Rum|Rum|Rhum
+Σαγκριά|Sangria|Sangria|Sangria
 Ρακή|Raki (grape spirit from Crete)|Raki (Tresterbrand aus Kreta)|Raki (eau-de-vie de Crète)
 Ρακόμελο|Rakomelo (warm raki with honey)|Rakomelo (warmer Raki mit Honig)|Rakomelo (raki chaud au miel)
 Μαστίχα|Mastiha liqueur|Mastix-Likör|Liqueur de mastic
@@ -388,7 +422,7 @@ Vegan|Vegan|Vegan|Vegan
 Σπιτική λεμονάδα|Home-made lemonade|Hausgemachte Zitronenlimonade|Citronnade maison`;
 const groups = []; for (const l of LIST.split('\n')) { const [el, en, de, fr] = l.replace(/^#/, '').split('|'); l[0] === '#' ? groups.push({ el, en, de, fr, i: [] }) : groups.at(-1).i.push({ el, en, de, fr }); }
 // other names for the same thing
-const ALSO = { 'χωριατικη σαλατα': 'Χωριάτικη', 'ελληνικη σαλατα': 'Χωριάτικη', 'μαρουλοσαλατα': 'Μαρούλι', 'λαχανοσαλατα': 'Λάχανο καρότο', 'αγγουροντοματα': 'Ντομάτα αγγούρι', 'πατατες': 'Πατάτες τηγανητές', 'κολοκυθακια': 'Κολοκυθάκια τηγανητά', 'καλαμαρακια': 'Καλαμαράκια τηγανητά', 'κοτοπουλο σχαρα': 'Κοτόπουλο σχάρας', 'κοτοπουλο στη σχαρα': 'Κοτόπουλο σχάρας', 'κεφτεδακια τηγανητα': 'Κεφτεδάκια', 'γαυρος': 'Γαύρος τηγανητός', 'κεφτεδες': 'Κεφτεδάκια', 'σουβλακι': 'Καλαμάκι', 'φρεντο': 'Φρέντο εσπρέσο', 'μυδια': 'Μύδια αχνιστά', 'μακαροναδα γαριδες': 'Γαριδομακαρονάδα', 'τσιπουρο χωρις γλυκανισο': 'Τσίπουρο', 'πορτοκαλι χυμος': 'Χυμός πορτοκάλι', 'κυριως': 'Κυρίως πιάτα', 'επιδορπιο': 'Επιδόρπια', 'κρεατα': 'Κρεατικά', 'φτερουγες': 'Φτερούγες κοτόπουλου', 'σιζαρ': 'Σαλάτα του Καίσαρα', 'σουπια': 'Σουπιές', 'ρακι': 'Ρακή', 'χαμπουργκερ': 'Μπέργκερ', 'σχαρας': 'Ψητά', 'στη σχαρα': 'Ψητά', 'παιδικα': 'Παιδικό μενού', 'ροζε': 'Κρασί ροζέ', 'γλυκο της ημερας': 'Γλυκό ημέρας', 'σουπα της ημερας': 'Σούπα ημέρας', 'ψαρι της ημερας': 'Ψάρι ημέρας', 'σεφ προτεινει': 'Προτάσεις του σεφ', 'σαλατα σιζαρ': 'Σαλάτα του Καίσαρα', 'ψαρικα': 'Ψάρια', 'καφεδες ροφηματα': 'Καφέδες και ροφήματα', 'πρωινα': 'Πρωινό', 'ελληνικος': 'Ελληνικός καφές', 'φραπες': 'Φραπέ', 'φιλτρου': 'Καφές φίλτρου', 'νες': 'Νες καφέ', 'ιμαμ': 'Ιμάμ μπαϊλντί', 'πιτα γυρος': 'Πίτα γύρο', 'πιτα γυρος χοιρινος': 'Πίτα γύρο χοιρινό', 'πιτα γυρος κοτοπουλο': 'Πίτα γύρο κοτόπουλο', 'πιτα σουβλακι': 'Πίτα με σουβλάκι', 'γυρος πιτα': 'Πίτα γύρο', 'γυρος σε πιτα': 'Πίτα γύρο', 'ρεβυθια': 'Ρεβίθια', 'αρνι στο φουρνο': 'Αρνάκι φούρνου', 'αρνι φουρνου': 'Αρνάκι φούρνου', 'ναπολιτανα': 'Μακαρόνια ναπολιτέν', 'αυγα τηγανητα': 'Αυγά μάτια', 'coca cola': 'Κόκα Κόλα', 'ψωμι κουβερ': 'Κουβέρ', 'κουβερ ψωμι': 'Κουβέρ', 'μπιρα βαρελι': 'Μπίρα βαρελίσια', 'κοτοπουλο στον φουρνο με πατατες': 'Κοτόπουλο φούρνου με πατάτες' };
+const ALSO = { 'καισαρα': 'Σαλάτα του Καίσαρα', 'σαλατα καισαρα': 'Σαλάτα του Καίσαρα', 'χταποδι σχαρας': 'Χταπόδι ψητό', 'χταποδι στη σχαρα': 'Χταπόδι ψητό', 'λαχανικα στη σχαρα': 'Λαχανικά σχάρας', 'εκμεκ': 'Εκμέκ κανταΐφι', 'σοκολατα ζεστη': 'Ζεστή σοκολάτα', 'σοκολατα κρυα': 'Κρύα σοκολάτα', 'χωριατικη σαλατα': 'Χωριάτικη', 'ελληνικη σαλατα': 'Χωριάτικη', 'μαρουλοσαλατα': 'Μαρούλι', 'λαχανοσαλατα': 'Λάχανο καρότο', 'αγγουροντοματα': 'Ντομάτα αγγούρι', 'πατατες': 'Πατάτες τηγανητές', 'κολοκυθακια': 'Κολοκυθάκια τηγανητά', 'καλαμαρακια': 'Καλαμαράκια τηγανητά', 'κοτοπουλο σχαρα': 'Κοτόπουλο σχάρας', 'κοτοπουλο στη σχαρα': 'Κοτόπουλο σχάρας', 'κεφτεδακια τηγανητα': 'Κεφτεδάκια', 'γαυρος': 'Γαύρος τηγανητός', 'κεφτεδες': 'Κεφτεδάκια', 'σουβλακι': 'Καλαμάκι', 'φρεντο': 'Φρέντο εσπρέσο', 'μυδια': 'Μύδια αχνιστά', 'μακαροναδα γαριδες': 'Γαριδομακαρονάδα', 'τσιπουρο χωρις γλυκανισο': 'Τσίπουρο', 'πορτοκαλι χυμος': 'Χυμός πορτοκάλι', 'κυριως': 'Κυρίως πιάτα', 'επιδορπιο': 'Επιδόρπια', 'κρεατα': 'Κρεατικά', 'φτερουγες': 'Φτερούγες κοτόπουλου', 'σιζαρ': 'Σαλάτα του Καίσαρα', 'σουπια': 'Σουπιές', 'ρακι': 'Ρακή', 'χαμπουργκερ': 'Μπέργκερ', 'σχαρας': 'Ψητά', 'στη σχαρα': 'Ψητά', 'παιδικα': 'Παιδικό μενού', 'ροζε': 'Κρασί ροζέ', 'γλυκο της ημερας': 'Γλυκό ημέρας', 'σουπα της ημερας': 'Σούπα ημέρας', 'ψαρι της ημερας': 'Ψάρι ημέρας', 'σεφ προτεινει': 'Προτάσεις του σεφ', 'σαλατα σιζαρ': 'Σαλάτα του Καίσαρα', 'ψαρικα': 'Ψάρια', 'καφεδες ροφηματα': 'Καφέδες και ροφήματα', 'πρωινα': 'Πρωινό', 'ελληνικος': 'Ελληνικός καφές', 'φραπες': 'Φραπέ', 'φιλτρου': 'Καφές φίλτρου', 'νες': 'Νες καφέ', 'ιμαμ': 'Ιμάμ μπαϊλντί', 'πιτα γυρος': 'Πίτα γύρο', 'πιτα γυρος χοιρινος': 'Πίτα γύρο χοιρινό', 'πιτα γυρος κοτοπουλο': 'Πίτα γύρο κοτόπουλο', 'πιτα σουβλακι': 'Πίτα με σουβλάκι', 'γυρος πιτα': 'Πίτα γύρο', 'γυρος σε πιτα': 'Πίτα γύρο', 'ρεβυθια': 'Ρεβίθια', 'αρνι στο φουρνο': 'Αρνάκι φούρνου', 'αρνι φουρνου': 'Αρνάκι φούρνου', 'ναπολιτανα': 'Μακαρόνια ναπολιτέν', 'αυγα τηγανητα': 'Αυγά μάτια', 'coca cola': 'Κόκα Κόλα', 'ψωμι κουβερ': 'Κουβέρ', 'κουβερ ψωμι': 'Κουβέρ', 'μπιρα βαρελι': 'Μπίρα βαρελίσια', 'κοτοπουλο στον φουρνο με πατατες': 'Κοτόπουλο φούρνου με πατάτες' };
 const norm = s => DOC.plain(s).replace(/[^α-ωa-z0-9 ]/g, ' ').replace(/μπυρ/g, 'μπιρ').replace(/τηγανιτ/g, 'τηγανητ').replace(/\s+/g, ' ').trim();
 // only the ending goes, so that καλαμάρι (squid) and καλαμάκι (a skewer of meat) stay apart
 const stem = s => norm(s).split(' ').filter(x => x && !/^(σπιτικ|φρεσκ|παραδοσιακ|μεριδ|ντοπι|μας$|το$|του$|της$|τα$|η$|ο$|με$|και$|στο$|στη$|στα$|ψιλοκομμεν)/.test(x)).map(x => x.length > 5 ? x.replace(/(?:ι?[αε][σς]?|ι?ου[σς]?|ιων|ων|[ηοι][σς]?)$/, '') : x).sort().join(' ');
@@ -461,7 +495,11 @@ const FOOT = /^(?:wi-?fi|password|τηλ[.:έ\s]|κιν[.:]|(?:οι |στις )?
 // tables with a column for each size, a price written first, sizes with bare numbers: all become the line that priced() reads
 const TRAIL = new RegExp(`(${N})\\s*${EUR}\\s*\\(?(?:η |το |ανά )?(${SZ})\\)?(?=\\s*(?:[/,|+\\-–]|$))`, 'gi');
 const V = '(0[.,](?:1|2|20|25|3|33|330|4|40|5|50|500|7|70|75|750|187|375))', LT = '\\s*(?:lt?|λτ)?\\.?', EU = '(\\d{1,3}[.,]\\d{1,2})\\s*€?', BOTTLE = new RegExp(`\\s${V}${LT}(?=\\s+${EU}\\s*$)`, 'i'), BOTH = new RegExp(`\\s${V}${LT}\\s*/\\s*${V}${LT}\\s+${EU}\\s*/\\s*${EU}\\s*$`, 'i');
-const tidy = s => { let cols = []; return s.split('\n').map(line => {
+// a menu copied from a post has pictures and arrows between the words, and one from a photo has Latin letters inside Greek ones
+const PICS = /\s*(?:\d\ufe0f?\u20e3|[\p{Extended_Pictographic}\u{1f1e6}-\u{1f1ff}\u{1f3fb}-\u{1f3ff}\ufe0f\u200d\u2190-\u21ff\u25a0-\u27ff\u2b00-\u2bff])+[^\S\t]*/gu, LATIN = 'ABEZHIKMNOPTYXaoikpvxu', GREEK = 'ΑΒΕΖΗΙΚΜΝΟΡΤΥΧαοικρνχυ';
+const oneScript = w => { if (!/[α-ωά-ώ]/i.test(w) || !/[a-z]/i.test(w)) return w; const x = w.replace(/[a-z]/gi, c => GREEK[LATIN.indexOf(c)] ?? c); return /[a-z]/i.test(x) ? w : x; };
+const tidy = s => { let cols = []; return s.split('\n').map(was => {
+  const line = was.replace(PICS, ' ').replace(/[\p{L}\u0301]+/gu, oneScript).replace(/(?<!μισ[όο])\s(?:το |ανά )?κιλ[όο]\s+(\d{1,3}(?:[.,]\d{1,2})?)\s*€?\s*$/i, ' $1€ το κιλό');
   // «10, 00€», as a photo turned to text often has it. Only with the cents prices end in: «6, 12€» is six pieces for twelve
   let raw = line.replace(/(?<!\d)(\d{1,2})\s*([.,])\s*(00|20|50|80|90)(?=\s*(?:€|ευρ|$))/gi, '$1$2$3')
     // «2,00/2,80» is two prices, and in a photo's text a zero is often the letter O
@@ -531,6 +569,10 @@ const parse = s => {
     if (title) g.push({ kg: kilo.test(l), n: named(l.replace(kilo, '').replace(/^[•*·\-–]\s*|:$/g, '').replace(/^[^(]+/, calm), '', true), i: [] });
     else { const d = last.i.at(-1).d; d.el = ((d.el ? d.el + ' ' : '') + l.replace(/^\((.*)\)$/, '$1')).slice(0, 220); } });
   for (const x of g) { if (x.kg) for (const i of x.i) i.kg = !/μερίδα/i.test(`${i.n.el} ${i.d.el || ''}`); delete x.kg; }
+  // «Μαργαρίτα» is a pizza among the pizzas and a cocktail elsewhere
+  for (const x of g) if (/^πιτσ/.test(norm(x.n.el))) for (const i of x.i) if (!i.n.en) i.n = { ...find('Πίτσα ' + i.n.el), el: i.n.el };
+  // «Burger - μπιφτέκι, τσένταρ, μαρούλι - 9,50»: what comes after the dash is what is in it
+  for (const i of g.flatMap(x => x.i)) { const m = !i.d.el && i.n.el.match(/^(.{3,60}?)\s[-–—]\s([α-ωά-ώa-z][^,]*,.+)$/); if (m) { i.n = named(m[1]); i.d.el = m[2].slice(0, 220); } }
   for (const { d } of g.flatMap(x => x.i)) if (d.el) Object.assign(d, beside(d.el));
   return twoNames(g.filter(x => x.i.length));
 };
