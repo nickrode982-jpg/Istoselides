@@ -122,6 +122,10 @@ test('one card payment counts once', async t => {
   assert.equal((await ask(pay, s, 'POST', { slug: c.slug, done: true }, c.key)).until, today(Date.now() + 14 * DAY));
   delete process.env.STRIPE_KEY;
 });
+test('a long message arrives whole, and a cut is said', async () => {
+  const s = memory(), of = async n => { await ask(lead, s, 'POST', { name: 'Άννα', to: 'a@b.gr', text: 'α'.repeat(n) }); return (await s.get('leads')).at(-1).text; };
+  assert.equal(await of(5000), 'α'.repeat(5000)); assert.match(await of(5001), /^α{5000}\n\[….*κόπηκε/);
+});
 test('a robot cannot fill the store, push out messages or slow the site down', async () => {
   const s = memory(); await s.setJSON('made', { d: today(), n: 1000 });
   assert.equal((await ask(fresh, s, 'POST', { doc: menu })).status, 429); assert.equal((await ask(page, s, 'POST', { doc: menu })).status, 400);
@@ -176,10 +180,13 @@ test('the night job keeps what /oroi/ promises', async () => {
   assert.deepEqual([...s.m.keys()].filter(k => k.startsWith('page/')).sort(), ['page/ends', 'page/new-trial', 'page/paid']); assert.deepEqual((await s.get('leads')).map(x => x.id), ['b']);
 });
 test('a page paid while the night job deletes others survives it', async () => {
+  process.env.STRIPE_KEY = 'sk_test_x';
   const s = memory(), old = { doc: menu, until: today(Date.now() - 91 * DAY) }, del = s.delete;
   for (const k of ['a', 'paid', 'paying']) await s.setJSON('page/' + k, old);
   s.delete = async k => { if (k === 'page/a') { await s.setJSON('page/paid', { ...old, paid: true, until: today(Date.now() + 365 * DAY) }); await s.setJSON('page/paying', { ...old, cs: 'cs_1' }); } return del(k); };
   await clean(null, {}, s, async () => true); assert.deepEqual([...s.m.keys()].filter(k => k.startsWith('page/')).sort(), ['page/paid', 'page/paying']);
+  // and when the key is gone, an open payment page does not keep it for ever
+  delete process.env.STRIPE_KEY; await s.setJSON('page/later', { ...old, cs: 'cs_1', until: today(Date.now() - 121 * DAY) }); await clean(null, {}, s, async () => true); assert.deepEqual([...s.m.keys()].filter(k => k.startsWith('page/')).sort(), ['page/paid', 'page/paying']);
 });
 test('a reminder goes to whoever asked, once, and their address stays private', async () => {
   const s = memory(), a = await ask(fresh, s, 'POST', { doc: menu }), name = 'page/' + a.slug, put = (mail, k = a.key) => ask(page, s, 'POST', { slug: a.slug, mail }, k);

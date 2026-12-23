@@ -2,14 +2,15 @@
 import { allow, json, open, read, today, update, word } from '../lib.mjs';
 import { tell } from '../mail.mjs';
 
-const MOST = 300, EACH = 10, MAILS = 30;
+// the fields on the page stop at the same length, so only text that a script fills in can be longer, and then the cut is said
+const LONG = 5000, MOST = 300, EACH = 10, MAILS = 30;
 export default async (req, context, store = open()) => {
   if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405);
   // half an emoji, as the cut can leave behind, would stop the office from drawing its list
-  const b = await read(req, 20_000), s = (k, max) => (typeof b?.[k] === 'string' ? b[k].trim().slice(0, max).toWellFormed() : '');
+  const b = await read(req, 40_000), s = (k, max) => (typeof b?.[k] === 'string' ? b[k].trim().slice(0, max).toWellFormed() : '');
   // a field people never see; only a robot fills it in, and it is told that all went well
   if (s('site', 10)) return json({ ok: true });
-  const lead = { id: word(10), at: new Date().toISOString(), kind: s('kind', 60), name: s('name', 80), to: s('to', 120), biz: s('biz', 120), text: s('text', 2500), ref: s('ref', 30) };
+  const lead = { id: word(10), at: new Date().toISOString(), kind: s('kind', 60), name: s('name', 80), to: s('to', 120), biz: s('biz', 120), text: s('text', LONG) + (typeof b?.text === 'string' && b.text.trim().length > LONG ? '\n[…το μήνυμα ήταν μεγαλύτερο και κόπηκε εδώ]' : ''), ref: s('ref', 30) };
   if (!lead.name || !(/^\S+@\S+\.\S+$/.test(lead.to) || lead.to.replace(/\D/g, '').length >= 10)) return json({ error: 'invalid data' }, 400);
   // the site offers phone and email instead, as when all are waiting
   if (!await allow(store, 'sent', context?.ip, EACH)) return json({ error: 'too many today' }, 429);

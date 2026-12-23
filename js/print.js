@@ -16,7 +16,7 @@ const wifi = (s, p) => `WIFI:T:${p ? 'WPA' : 'nopass'};S:${s.replace(/[\\;,:"]/g
 const data = () => kind() === 'wifi' ? (val('s') ? wifi(val('s'), val('p')) : '') : safeUrl(val('u'));
 function card() {
   const k = kind(), T = TXT[k], [bg, fg] = LOOK[F.elements.look.value], d = data(), bold = ['touvlo', 'lemoni'].includes(F.elements.look.value);
-  return `<div class="pc ${k === 'menu' ? 'tall' : ''}${bold ? ' bold' : ''}" style="background:${bg};color:${fg}"><div class="tx"><b>${esc(T.h[0])}</b>${T.h[1] ? `<i lang="en">${esc(T.h[1])}</i>` : ''}<p>${esc(T.b[0])}</p><p lang="en">${esc(T.b[1])}</p>${k === 'wifi' && val('s') ? `<p class="net">${esc(val('s'))}<br>${esc(val('p'))}</p>` : ''}<span>${esc(val('n') || 'Το όνομά σας')}</span></div><div class="qrc">${d && d.length < 1000 ? svg(d) : '<em>QR</em>'}</div></div>`;
+  return `<div class="pc ${k === 'menu' ? 'tall' : ''}${bold ? ' bold' : ''}" style="background:${bg};color:${fg}"><div class="tx"><b>${esc(T.h[0])}</b>${T.h[1] ? `<i lang="en">${esc(T.h[1])}</i>` : ''}<p>${esc(T.b[0])}</p><p lang="en">${esc(T.b[1])}</p>${k === 'wifi' && val('s') ? `<p class="net${(val('s') + val('p')).length > 48 ? ' long' : ''}">${esc(val('s'))}<br>${esc(val('p'))}</p>` : ''}<span>${esc(val('n') || 'Το όνομά σας')}</span></div><div class="qrc">${d && d.length < 1000 ? svg(d) : '<em>QR</em>'}</div></div>`;
 }
 const state = () => new URLSearchParams({ k: kind(), n: val('n'), look: F.elements.look.value, ...(kind() === 'wifi' ? { s: val('s'), p: val('p') } : { u: val('u') }) });
 function draw() {
