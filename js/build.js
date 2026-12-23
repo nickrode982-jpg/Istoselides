@@ -5,7 +5,7 @@ const root = document.getElementById('build'), t = root.dataset.t, prod = PRODUC
 const NAMES = { el: 'Ελληνικά', en: 'Αγγλικά', de: 'Γερμανικά', fr: 'Γαλλικά' }, LOOKS = { thalassa: ['Θάλασσα', '#143f63', '#fff'], avli: ['Αυλή', '#2c4a34', '#fff'], melani: ['Μελάνι', '#15171b', '#f4c871'], touvlo: ['Τούβλο', '#a8361d', '#fff'], lemoni: ['Λεμόνι', '#ffd23f', '#15130a'] };
 const AL = ['γλουτένη', 'καρκινοειδή', 'αυγά', 'ψάρι', 'αράπικα φιστίκια', 'σόγια', 'γάλα', 'ξηροί καρποί', 'σέλινο', 'μουστάρδα', 'σουσάμι', 'θειώδη', 'λούπινο', 'μαλάκια'];
 const ROOMS = ['Δίκλινο|Double room|Doppelzimmer|Chambre double', 'Τρίκλινο|Triple room|Dreibettzimmer|Chambre triple', 'Τετράκλινο|Room for four|Vierbettzimmer|Chambre quadruple', 'Μονόκλινο|Single room|Einzelzimmer|Chambre simple', 'Στούντιο|Studio|Studio|Studio', 'Διαμέρισμα|Apartment|Apartment|Appartement', 'Μεζονέτα|Maisonette|Maisonette|Duplex', 'Βίλα|Villa|Villa|Villa', 'Σουίτα|Suite|Suite|Suite', 'Οικογενειακό|Family room|Familienzimmer|Chambre familiale', 'Όλο το σπίτι|The whole house|Das ganze Haus|Toute la maison'].map(l => { const [el, en, de, fr] = l.split('|'); return { el, en, de, fr }; });
-const known = s => t === 'menu' ? DISHES.find(s) : ROOMS.find(r => DOC.plain(r.el) === DOC.plain(s.trim()));
+const known = s => t === 'menu' ? DISHES.look(s) : ROOMS.find(r => DOC.plain(r.el) === DOC.plain(s.trim()));
 
 const NEW = {
   menu: () => ({ t, n: '', look: 'thalassa', langs: ['el', 'en', 'de', 'fr'], p: '', wa: '', a: '', s: {}, h: {}, note: {}, order: false, g: [] }),
@@ -32,7 +32,7 @@ const more = (p, o = {}) => others().map(l => fld(`${o.what || ''} ${{ en: 'στ
 const fold = (id, label, html) => `<details class="fold" data-f="${id}"${open.has(id) ? ' open' : ''}><summary>${label}</summary><div>${html}</div></details>`;
 const tick = (p, label) => `<label class="tick"><input type="checkbox" data-b="${p}"${at(p) ? ' checked' : ''}><span>${label}</span></label>`;
 const tools = (list, i, n, what) => `<div class="mv"><button type="button" data-a="up" data-l="${list}" data-i="${i}" aria-label="Πιο πάνω: ${esc(what)}"${i ? '' : ' disabled'}>↑</button><button type="button" data-a="down" data-l="${list}" data-i="${i}" aria-label="Πιο κάτω: ${esc(what)}"${i < n - 1 ? '' : ' disabled'}>↓</button><button type="button" data-a="del" data-l="${list}" data-i="${i}" aria-label="Διαγραφή: ${esc(what)}">Διαγραφή</button></div>`;
-const lacks = o => o?.el && others().some(l => !o[l]);
+const lacks = o => /[α-ω]/.test(DOC.plain(o?.el || '')) && others().some(l => !o[l]);
 
 const PART = {
   menu: {
@@ -180,20 +180,19 @@ root.addEventListener('change', e => { const x = e.target, d = x.dataset;
   else if (d.s) at(d.s, x.value);
   else if (d.ph) { const s = sec(d.k); s.ph = x.checked ? [...s.ph, [d.ph, '']] : s.ph.filter(p => p[0] !== d.ph); const order = Object.keys(PHRASES.P); s.ph.sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0])); part('body'); ($(`[data-px=${d.ph}]`) || $(`[data-ph=${d.ph}]`)).focus(); }
   else if (x.id === 'which') { const p = store.get('pages', []).find(p => p.slug === x.value); if (busy || !x.value) mine(); else if (p) openPage(p.slug, p.key); else { go(x.value); redraw(); } return; }
-  else if (d.p?.endsWith('.n.el') && (t === 'menu' || t === 'cal')) {
+  else if (/\.[nd]\.el$/.test(d.p) && (t === 'menu' || t === 'cal')) {
     const pill = t === 'cal' && $(`[data-a=room-pick][data-i="${d.p.split('.')[1]}"]`); if (pill) pill.textContent = x.value || 'Δωμάτιο';
     // a known name brings its translations; what the owner wrote by hand stays
-    const n = at(d.p.slice(0, -3)), was = known(x.was || ''), now = known(x.value); for (const l of ['en', 'de', 'fr']) if (!n[l] || n[l] === was?.[l]) n[l] = now?.[l] || '';
+    const n = at(d.p.slice(0, -3)), look = t === 'menu' && d.p.endsWith('.d.el') ? DISHES.beside : known, was = look(x.was || ''), now = look(x.value); for (const l of ['en', 'de', 'fr']) if (!n[l] || n[l] === was?.[l]) n[l] = now?.[l] || '';
     // the focus is already on its way to the next field, so the list is drawn again around it
     later(() => { const x = document.activeElement, k = ['p', 'pr', 'n'].find(k => x?.dataset?.[k]), v = k && x.dataset[k], pos = x?.selectionStart; part('body'); const f = v && $(`[data-${k}="${v}"]`); if (f) { f.focus(); try { f.setSelectionRange(pos, pos); } catch {} } });
   }
-  else if (d.p?.endsWith('.d.el')) { later(() => { if (document.activeElement === document.body || !root.contains(document.activeElement)) return; const p = document.activeElement.dataset.p; part('body'); if (p) $(`[data-p="${p}"]`)?.focus(); }); }
   else if (d.p === 'n') return later(mine);
   else return;
   keep(); });
 // a page with changes that never went up opens with them; otherwise with what is published
 const openPage = async (slug, key) => {
-  if (busy) return; const local = () => store.get(slot(slug))?.dirty, back = () => { go(slug); P = { ...P, key }; remember(); redraw(); note('Εδώ είναι οι αλλαγές που δεν είχαν ανέβει.'); return refresh(); };
+  if (busy) return; const local = () => store.get(slot(slug))?.dirty, back = async () => { go(slug); P = { ...P, key }; remember(); redraw(); await refresh(); if (P?.slug === slug && !$('#b-msg')?.textContent) note('Εδώ είναι οι αλλαγές που δεν είχαν ανέβει.'); };
   if (local()) return back();
   note('Ανοίγει…'); const r = await call(`page?s=${slug}&k`, { key }), doc = r.ok && fill(r.data.doc); if (!doc || doc.t !== t) { mine(); return note(r.ok ? 'Αυτή η σελίδα είναι άλλου είδους.' : why(r)); }
   if (local()) return back(); // typed while it was opening

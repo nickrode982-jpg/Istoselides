@@ -19,10 +19,25 @@ const CASES = [
   ['all in capitals', 'ΟΡΕΚΤΙΚΑ\nΤΖΑΤΖΙΚΙ 4\nΤΥΡΟΚΑΥΤΕΡΗ 5\nΠΙΠΕΡΙΕΣ ΦΛΩΡΙΝΗΣ 6\nΤΗΣ ΩΡΑΣ\nΜΠΡΙΖΟΛΑ ΧΟΙΡΙΝΗ 9', ['Ορεκτικά: Τζατζίκι 4 | Τυροκαυτερή 5 | Πιπεριές Φλωρίνης 6', 'Της ώρας: Μπριζόλα χοιρινή 9']],
   ['numbers that are not prices', 'Πίτσα 4 τυριά 9€\nΜπύρα 500ml 4,50\nΑνοιχτά 12:00 με 00:00', ['Κατάλογος: Πίτσα 4 τυριά 9 | Μπύρα 500ml 4.5 (Ανοιχτά 12:00 με 00:00)']],
   ['an empty line between all lines', 'Σαλάτες\n\nΧωριάτικη 8\n\nΝτάκος 7\n\nΨητά\n\nΜπιφτέκι 9', ['Σαλάτες: Χωριάτικη 8 | Ντάκος 7', 'Ψητά: Μπιφτέκι 9']],
+  ['a column for each size', 'Κρασιά\tποτήρι\tμπουκάλι\nΛευκό\t4\t12\nΑσύρτικο\t-\t28\nΚαφέδες\nΦραπέ\t2,50\t3', ['Κρασιά: Λευκό (ποτήρι) 4 | Λευκό (μπουκάλι) 12 | Ασύρτικο μπουκάλι 28', 'Καφέδες: Φραπέ 2.5 (ή 3 €)']],
+  ['the price first', 'Καφέδες\n3€ Ελληνικός\n€3.50 Φρέντο\n3,80 - Καπουτσίνο', ['Καφέδες: Ελληνικός 3 | Φρέντο 3.5 | Καπουτσίνο 3.8']],
+  ['a note beside a section', 'ΣΑΛΑΤΕΣ\nΧΩΡΙΑΤΙΚΗ 8\nΤΗΣ ΩΡΑΣ (με πατάτες)\nΜΠΙΦΤΕΚΙΑ 10', ['Σαλάτες: Χωριάτικη 8', 'Της ώρας (με πατάτες): Μπιφτέκια 10']],
+  ['words for a price', 'Ψάρια\nΓαύρος 8\nΨάρι ημέρας: ρωτήστε μας\nΓια αλλεργίες ρωτήστε μας', ['Ψάρια: Γαύρος 8 | Ψάρι ημέρας null (ρωτήστε μας Για αλλεργίες ρωτήστε μας)']],
+  ['short words for sizes', 'Μύδια μεγ. 12 / μικ. 8\nΚρασί ποτήρι 4 μπουκάλι 18', ['Κατάλογος: Μύδια (μεγάλο) 12 | Μύδια (μικρό) 8 | Κρασί (ποτήρι) 4 | Κρασί (μπουκάλι) 18']],
+  ['two names for one dish', 'Starters / Ορεκτικά\nTzatziki - Τζατζίκι 4,5\nGreek salad | Χωριάτικη | 8,5', ['Ορεκτικά: Τζατζίκι 4.5 | Χωριάτικη 8.5']],
+  ['a section by the kilo', 'Ψάρια (τιμή κιλού)\nΛαβράκι 50\nΤσιπούρα 48\nΣαλάτες\nΧωριάτικη 8', ['Ψάρια: Λαβράκι 50kg | Τσιπούρα 48kg', 'Σαλάτες: Χωριάτικη 8']],
+  ['the foot of the menu is left out', 'Ποτά\nΟύζο 3\nWi-Fi: kafe1234\nΤηλ. 2101234567\nΤιμές με ΦΠΑ 24%\nΟ καταναλωτής δεν έχει υποχρέωση να πληρώσει', ['Ποτά: Ούζο 3']],
+  ['numbered rows and what is in a dish', 'Ζυμαρικά\n1  Καρμπονάρα (κρέμα, μπέικον)  10,00\n2\tΜακαρόνια\t8,00\nEspresso 2 / διπλό 2,50', ['Ζυμαρικά: Καρμπονάρα 10 (κρέμα, μπέικον) | Μακαρόνια 8 | Espresso 2 | Espresso (διπλό) 2.5']],
+  ['a brand beside a Greek word stays', 'Μπύρα - Heineken 4\nΛευκό - Moschofilero 18\nΚόκκινο / Merlot 20\nΤζατζίκι - Tzatziki 4', ['Κατάλογος: Μπύρα - Heineken 4 | Λευκό - Moschofilero 18 | Κόκκινο / Merlot 20 | Τζατζίκι - Tzatziki 4']],
 ];
 for (const [name, text, want] of CASES) test('paste: ' + name, () => assert.deepEqual(flat(text), want));
 test('paste: sizes keep their translations', () => { const [a, b] = parse('Τζατζίκι μικρό 3€ μεγάλο 5€')[0].i; assert.match(a.n.en, /^Tzatziki.*\(small\)$/); assert.match(b.n.de, /\(groß\)$/); });
-test('a long line of anything is read quickly', () => { const t = Date.now(); for (const c of ['.', ' ', 'α ', '1 ', '1€ ', '- ']) parse(c.repeat(4000) + '!'); assert.ok(Date.now() - t < 2000, `${Date.now() - t} ms`); });
+test('paste: quantities and ready words are translated, the owner’s own English stays', () => {
+  const g = parse('Νερό 1,5lt 1€\nΓαρίδες (για 2 άτομα) 30€\nΚουβέρ 1€ / άτομο\nΦραπέ 2,50 / 3,5\nΓύρος (150 γρ.) 6€')[0].i;
+  assert.deepEqual(g.map(i => [i.n.en, i.d.en]), [['Water 1.5 l', undefined], ['Prawns (for 2)', undefined], ['Cover charge with bread', 'per person'], ['Frappé (iced instant coffee)', 'or €3.50'], ['Gyros 150 g', undefined]]);
+  assert.equal(parse('Dips / Τζατζίκι 4\nGreek salad / Χωριάτικη 8\nTzatziki / Τζατζίκι 5')[0].i[1].n.en, 'Greek salad');
+});
+test('a long line of anything is read quickly', () => { const t = Date.now(); for (const c of ['.', ' ', 'α ', '1 ', '1€ ', '- ', '\t1', 'μεγ. 1 ', 'a / ', '   4']) parse(c.repeat(4000) + '!'); assert.ok(Date.now() - t < 2000, `${Date.now() - t} ms`); });
 test('a dish is never taken for another', () => {
   const en = s => find(s)?.en ?? null;
   assert.equal(en('Καλαμάρι'), 'Grilled squid'); assert.equal(en('Καλαμάκι'), 'Souvlaki skewer'); assert.equal(en('Τσίπουρο').startsWith('Tsipouro'), true); assert.equal(en('Τσιπούρα'), 'Sea bream'); assert.equal(en('Σαλάτα με μουσακά'), null);
