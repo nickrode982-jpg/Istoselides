@@ -8,6 +8,8 @@ const { parse, find } = globalThis.DISHES;
 const flat = s => parse(s).map(g => `${g.n.el}: ${g.i.map(i => `${i.n.el} ${i.p}${i.kg ? 'kg' : ''}${i.d.el ? ` (${i.d.el})` : ''}`).join(' | ')}`);
 
 const CASES = [
+  ['two prices without a word for each', 'ΚΑΦΕΔΕΣ\nEspresso 2 / 2,5\nCappuccino 3/3,5', ['Καφέδες: Espresso 2 (ή 2,5 €) | Cappuccino 3 (ή 3,5 €)']],
+  ['a line said of all the dishes above it', 'ΤΥΛΙΧΤΑ\nΧαλούμι 4,00\n(όλα τα τυλιχτά με ντομάτα και τζατζίκι)\nEXTRA\n+ έξτρα αυγό 1,5€', ['Τυλιχτά: Χαλούμι 4', 'Extra: έξτρα αυγό 1.5']],
   ['a wine by the glass and by the bottle', 'ΕΡΥΘΡΑ\nΞινόμαυρο 2019 ποτήρι 5€ φιάλη 20€', ['Ερυθρά: Ξινόμαυρο 2019 (ποτήρι) 5 | Ξινόμαυρο 2019 (φιάλη) 20']],
   ['sizes in the names of a list on one line', 'Ποτά: Εσπρέσο διπλός 2,50€, Νερό μεγάλο 14,50€', ['Ποτά: Εσπρέσο (διπλός) 2.5 | Νερό (μεγάλο) 14.5']],
   ['a table with what is in the dish', 'Πιάτο\tΥλικά\tΤιμή\nΟΡΕΚΤΙΚΑ\t\t\nΤζατζίκι\tμε σκόρδο\t4,00\nΣαγανάκι\tΦρέσκο κεφαλοτύρι\t6,50\nΣΑΛΑΤΕΣ\t\t\nΧωριάτικη\tντομάτα, φέτα\t8,00', ['Ορεκτικά: Τζατζίκι 4 (με σκόρδο) | Σαγανάκι 6.5 (Φρέσκο κεφαλοτύρι)', 'Σαλάτες: Χωριάτικη 8 (ντομάτα, φέτα)']],
@@ -101,4 +103,12 @@ test('margherita is a pizza among the pizzas only', () => {
 
 test('a price missing from a column leaves all of them open, not moved to the next dish', () => {
   const [g, h] = parse('ΟΡΕΚΤΙΚΑ\nΤζατζίκι\nΦέτα\nΣαγανάκι\n4,00\n5,00\nΨΗΤΑ\nΜπιφτέκι 9,00'); assert.equal(g.n.el, 'Ορεκτικά'); assert.deepEqual(g.i.map(i => [i.n.el, i.p]), [['Τζατζίκι', null], ['Φέτα', null], ['Σαγανάκι', null]]); assert.equal(h.i[0].p, 9);
+});
+
+test('a known dish with known things in it is translated', () => {
+  const of = x => (({ en, de, fr }) => [en, de, fr])(DISHES.look(x) || {});
+  assert.deepEqual(of('Ομελέτα με σπανάκι και φέτα'), ['Omelette with spinach and feta', 'Omelett (Spinat und Feta)', 'Omelette (épinards et feta)']);
+  assert.deepEqual(of('Έξτρα αυγό'), ['Extra egg', 'Extra Ei', 'Supplément œuf']);
+  assert.deepEqual(of('Ποικιλία 1 ατόμου'), ['Mixed platter (for 1)', 'Gemischte Platte (für 1 Person)', 'Assortiment (pour 1)']);
+  assert.deepEqual(of('Ομελέτα με κάτι άγνωστο'), [undefined, undefined, undefined]);
 });
