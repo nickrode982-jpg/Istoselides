@@ -8,6 +8,7 @@ const { parse, find } = globalThis.DISHES;
 const flat = s => parse(s).map(g => `${g.n.el}: ${g.i.map(i => `${i.n.el} ${i.p}${i.kg ? 'kg' : ''}${i.d.el ? ` (${i.d.el})` : ''}`).join(' | ')}`);
 
 const CASES = [
+  ['a menu in a message, with its greeting', 'καλησπερα σας στελνω τον καταλογο\nτζατζικι 4 ευρω\nφετα 4 ευρω\nευχαριστω', ['Κατάλογος: τζατζικι 4 | φετα 4']],
   ['two prices without a word for each', 'ΚΑΦΕΔΕΣ\nEspresso 2 / 2,5\nCappuccino 3/3,5', ['Καφέδες: Espresso 2 (ή 2,5 €) | Cappuccino 3 (ή 3,5 €)']],
   ['a line said of all the dishes above it', 'ΤΥΛΙΧΤΑ\nΧαλούμι 4,00\n(όλα τα τυλιχτά με ντομάτα και τζατζίκι)\nEXTRA\n+ έξτρα αυγό 1,5€', ['Τυλιχτά: Χαλούμι 4', 'Extra: έξτρα αυγό 1.5']],
   ['a wine by the glass and by the bottle', 'ΕΡΥΘΡΑ\nΞινόμαυρο 2019 ποτήρι 5€ φιάλη 20€', ['Ερυθρά: Ξινόμαυρο 2019 (ποτήρι) 5 | Ξινόμαυρο 2019 (φιάλη) 20']],
@@ -110,5 +111,8 @@ test('a known dish with known things in it is translated', () => {
   assert.deepEqual(of('Ομελέτα με σπανάκι και φέτα'), ['Omelette with spinach and feta', 'Omelett (Spinat und Feta)', 'Omelette (épinards et feta)']);
   assert.deepEqual(of('Έξτρα αυγό'), ['Extra egg', 'Extra Ei', 'Supplément œuf']);
   assert.deepEqual(of('Ποικιλία 1 ατόμου'), ['Mixed platter (for 1)', 'Gemischte Platte (für 1 Person)', 'Assortiment (pour 1)']);
+  assert.equal(of('Λουκουμάδες με μέλι και κανέλα')[0], 'Loukoumades with honey and cinnamon');
+  assert.equal(of('Χωριάτικο')[0], 'Country bread', 'the bread, not the salad');
+  assert.equal(of('Χωριάτικη')[0].slice(0, 11), 'Greek salad');
   assert.deepEqual(of('Ομελέτα με κάτι άγνωστο'), [undefined, undefined, undefined]);
 });
