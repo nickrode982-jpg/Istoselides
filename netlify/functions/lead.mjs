@@ -1,8 +1,8 @@
 // The contact form, and orders for printing, a written site check or a partner pack. POST {name, to, kind, biz, text, ref}. The owner reads them in the office and by email.
-import { json, open, read, today, update, word } from '../lib.mjs';
+import { allow, json, open, read, today, update, word } from '../lib.mjs';
 import { tell } from '../mail.mjs';
 
-const MOST = 300, MAILS = 30;
+const MOST = 300, EACH = 10, MAILS = 30;
 export default async (req, context, store = open()) => {
   if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405);
   // half an emoji, as the cut can leave behind, would stop the office from drawing its list
@@ -11,6 +11,8 @@ export default async (req, context, store = open()) => {
   if (s('site', 10)) return json({ ok: true });
   const lead = { id: word(10), at: new Date().toISOString(), kind: s('kind', 60), name: s('name', 80), to: s('to', 120), biz: s('biz', 120), text: s('text', 2500), ref: s('ref', 30) };
   if (!lead.name || !(/^\S+@\S+\.\S+$/.test(lead.to) || lead.to.replace(/\D/g, '').length >= 10)) return json({ error: 'invalid data' }, 400);
+  // the site offers phone and email instead, as when all are waiting
+  if (!await allow(store, 'sent', context?.ip, EACH)) return json({ error: 'too many today' }, 429);
   // answered messages make room for new ones; one nobody has answered is never pushed out. When all are waiting, the site offers phone and email instead
   const kept = await update(store, 'leads', all => { const l = all || [], over = l.length + 1 - MOST; let n = 0; const left = l.filter(x => !(x.done && n < over && ++n)); return left.length < MOST ? [...left, lead] : null; });
   if (!kept) return json({ error: 'full' }, 503);
