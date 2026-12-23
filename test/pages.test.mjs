@@ -48,6 +48,11 @@ test('prices in the pages are the ones charged', () => {
   want('en/', `€${cal.price} a year`);
   assert.deepEqual(old, [], 'pages that do not say this');
 });
+test('the prices of a whole website are the same on every page that names them', () => {
+  const home = Object.fromEntries([...text('index.html').matchAll(/<label class="opt">.*?<b>([^<]+)<\/b><em>(\d+) €<\/em>/g)].map(m => [m[1], m[2]])), rows = f => [...text(f).matchAll(/<div><b>([^<]+)<\/b><span>[^<]*<\/span><em>(\d+) €<\/em>/g)].map(m => [m[1], m[2]]);
+  assert.equal(Object.keys(home).length, 6); for (const f of ['domatia/index.html', 'magazi/index.html']) { assert.equal(rows(f).length, 3, f); for (const [n, x] of rows(f)) assert.equal(x, home[n], `${f}: ${n}`); }
+  for (const [n, x] of [['Everything', 'Με όλα'], ['With a panel', 'Με πίνακα'], ['Simple page', 'Απλή σελίδα']]) assert.match(text('en/index.html'), new RegExp(`<b>${n}</b><span>[^<]*</span><em>€${home[x]}</em>`));
+});
 test('the list of dishes in /piata/ is the one the menu translates from', () => { const [a, b] = parts(); assert.equal(text('piata/index.html'), `${a}\n${table()}\n${b}`); });
 test('the office and the customers\' pages run only the site\'s own scripts', () => {
   for (const f of ['grafeio', 'p']) { const h = readFileSync(new URL(`../${f}/index.html`, import.meta.url), 'utf8'); assert.match(h, /Content-Security-Policy" content="default-src 'self'/); assert.doesNotMatch(h, /<script>|<script [^>]*src="http|\son[a-z]+=/); }
