@@ -3,7 +3,7 @@
 const $ = i => document.getElementById(i), KINDS = ['link', 'tel', 'wa', 'text'], DARK = { ink: '#12171d', sea: '#143f63', yard: '#2c4a34', brick: '#8f2c16', plum: '#5a2450' }, kept = SITE.store.get('qr') || {};
 let kind = KINDS.includes(kept.kind) ? kept.kind : 'link', ink = Object.hasOwn(DARK, kept.ink) ? kept.ink : 'ink', mark = '';
 // a Greek number gets its 30, and 00 in front of a country code is dropped
-const number = s => { const d = s.replace(/\D/g, '').replace(/^00/, ''), n = /^[26]\d{9}$/.test(d) && !/^\s*(?:\+|00)/.test(s) ? '30' + d : d; return /^\d{8,15}$/.test(n) ? n : ''; };
+const number = s => { const d = s.replace(/\D/g, '').replace(/^00/, ''), n = /^[26-9]\d{9}$/.test(d) && !/^\s*(?:\+|00)/.test(s) ? '30' + d : d; return /^\d{8,15}$/.test(n) ? n : ''; };
 const what = () => { const v = $('q-' + kind).value.trim(); if (kind === 'link') return SITE.link(v); if (kind === 'text') return v; const n = number(v); return !n ? '' : kind === 'tel' ? 'tel:+' + n : `https://wa.me/${n}${$('q-say').value.trim() ? '?text=' + encodeURIComponent($('q-say').value.trim()) : ''}`; };
 const BAD = { link: 'Αυτός ο σύνδεσμος δεν είναι σωστός.', tel: 'Γράψτε ολόκληρο το τηλέφωνο.', wa: 'Γράψτε ολόκληρο το κινητό.', text: '' };
 const draw = () => {

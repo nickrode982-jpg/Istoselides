@@ -62,8 +62,21 @@ test('the prices of a whole website are the same on every page that names them',
 });
 test('the QR page completes a phone number, and the allergens are the same fourteen everywhere', () => {
   const number = Function('return ' + text('js/makeqr.js').match(/const number = (.*?);\n/)[1].replace(/^s => /, 's=>'))();
-  for (const [a, b] of [['22810 12345', '302281012345'], ['690 000 0000', '306900000000'], ['+30 690 0000000', '306900000000'], ['0030 6900000000', '306900000000'], ['+49 170 1234567', '491701234567'], ['+2012345678', '2012345678'], ['123', ''], ['', '']]) assert.equal(number(a), b, a);
+  for (const [a, b] of [['22810 12345', '302281012345'], ['690 000 0000', '306900000000'], ['+30 690 0000000', '306900000000'], ['0030 6900000000', '306900000000'], ['+49 170 1234567', '491701234567'], ['+2012345678', '2012345678'], ['801 100 1000', '308011001000'], ['123', ''], ['', '']]) assert.equal(number(a), b, a);
   const a = [...text('js/allergens.js').match(/const AL = (\[\[.*?\]\]);/)[1].matchAll(/\['([^']+)', '/g)].map(m => m[1].toLowerCase()), b = [...text('js/build.js').match(/const AL = \[(.*?)\];/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]); assert.equal(a.length, 14); assert.deepEqual(a, b);
+});
+test('no line of a pasted menu disappears from the table of allergens', async () => {
+  await import('../js/doc.js'); await import('../js/dishes.js'); await import('../js/allergens.js'); const { read } = globalThis.ALLERGENS, f = a => a.map(x => (x.g ? x.g + '/' : '') + x.n).join(' | ');
+  for (const [raw, yes, no] of [
+    ['Τζατζίκι 4\nΜους σοκολάτα με φουντούκι', 'Τζατζίκι', 'Μους σοκολάτα με φουντούκι'], ['Ορεκτικά\nΨωμί\nΤζατζίκι 4', 'Ψωμί/Τζατζίκι', 'Ψωμί'], ['Τυριά\nΦέτα ψητή\nΦέτα 4', 'Φέτα ψητή/Φέτα', 'Φέτα ψητή'],
+    ['Σούπες\nΚοτόπουλο 5\nΨητά\nΚοτόπουλο 9', 'Σούπες/Κοτόπουλο | Ψητά/Κοτόπουλο', ''], ['Μπύρα 4€ μικρή, 6€ μεγάλη\nΝερό 1', 'Μπύρα (μικρή) | Μπύρα (μεγάλη) | Νερό', ''], ['- Τζατζίκι 4\n• Φάβα 5\nμε κάπαρη', 'Τζατζίκι | Φάβα', 'με κάπαρη'],
+    ['Τζατζίκι\nΨΗΤΑ\nΜουσακάς', 'Τζατζίκι | Ψητά/Μουσακάς', '']]) { const r = read(raw); assert.equal(f(r.yes), yes, raw); assert.equal(f(r.no).replace(/[^ |/]+\/(?=[^|]*)/g, ''), no, raw); }
+});
+test('a reply to a review is whole in four languages and says nothing the owner did not choose', async () => {
+  await import('../js/reviews.js'); const { L, S, GOOD, SORRY, DID, K, say } = globalThis.REVIEW;
+  for (const x of Object.values(S)) assert.equal(x.filter(Boolean).length, 4); for (const o of [GOOD, SORRY, DID]) for (const [k, x] of Object.entries(o)) assert.equal(x.filter(Boolean).length, k ? 5 : 4);
+  for (const kind of Object.keys(K)) for (const l of L) for (const good of ['', ...Object.keys(GOOD)]) for (const sorry of Object.keys(SORRY)) for (const did of ['', 'done', 'look']) { const s = say(kind, l, { n: 'Anna', s: 'Μαρία', t: '', good, sorry, did }); assert.doesNotMatch(s, /undefined|\{|  /); assert.ok(s.endsWith('\n\nΜαρία')); if (!did) assert.ok(!s.includes(DID.done[L.indexOf(l) + 1])); }
+  assert.equal(say('bad', 'de', { n: '', s: '', t: '+30 1', sorry: 'noise', did: 'look' }), 'Guten Tag,\n\ndanke, dass Sie uns das mitteilen. Der Lärm tut uns leid. Wir haben darüber gesprochen und kümmern uns darum. Wenn Sie mit uns darüber sprechen möchten: +30 1');
 });
 test('the list of dishes in /piata/ is the one the menu translates from', () => { const [a, b] = parts(); assert.equal(text('piata/index.html'), `${a}\n${table()}\n${b}`); });
 test('the office and the customers\' pages run only the site\'s own scripts', () => {

@@ -12,7 +12,7 @@ const SIGN = {
   closed: { t: 'Πινακίδα «Κλειστά»', h: ['Κλειστά', 'Closed'], per: 1 },
 }, KINDS = { ...TXT, ...SIGN };
 // «Δευτέρα - Παρασκευή» to Monday – Friday, word by word; a line with a word that is not here has no English under it
-const EN = { δευτερα: 'Monday', τριτη: 'Tuesday', τεταρτη: 'Wednesday', πεμπτη: 'Thursday', παρασκευη: 'Friday', σαββατο: 'Saturday', κυριακη: 'Sunday', καθημερινες: 'Weekdays', αργιες: 'Public holidays', κλειστα: 'closed', κλειστο: 'closed', ανοιχτα: 'open', ανοιχτο: 'open', σαββατοκυριακο: 'Weekend', καθε: 'Every', μερα: 'day', μονο: 'only', με: 'by', ραντεβου: 'appointment', και: 'and', εως: 'to', ως: 'to' };
+const EN = { δευτερα: 'Monday', τριτη: 'Tuesday', τεταρτη: 'Wednesday', πεμπτη: 'Thursday', παρασκευη: 'Friday', σαββατο: 'Saturday', κυριακη: 'Sunday', καθημερινες: 'Weekdays', αργιες: 'Public holidays', κλειστα: 'closed', κλειστο: 'closed', κλειστη: 'closed', ανοιχτα: 'open', ανοιχτο: 'open', ανοιχτη: 'open', σαββατοκυριακο: 'Weekend', καθε: 'Every', μερα: 'day', μονο: 'only', με: 'by', ραντεβου: 'appointment', και: 'and', εως: 'to', ως: 'to' };
 const english = s => { let ok = true; const t = s.replace(/[Α-Ωα-ωΆ-Ώά-ώϊΐϋΰ]+/g, w => (plain(w) === 'καθημερινα' ? (/σαββατ/.test(plain(val('h'))) ? 'Weekdays' : 'Every day') : EN[plain(w)]) || (ok = false, '')); return ok && t !== s ? t : ''; };
 const plain = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const date = (v, l) => v ? new Date(v + 'T12:00').toLocaleDateString(l, { weekday: 'long', day: 'numeric', month: 'long' }) : '';
@@ -45,8 +45,8 @@ function draw() {
   if (own) store.set('print', state().toString());
 }
 // a design that came with a link does not take the place of the visitor's own until they change something
-let own = !location.hash; const has = Object.hasOwn;
-for (const [k, v] of new URLSearchParams(location.hash.slice(1) || store.get('print', ''))) if (['k', 'n', 'look', 's', 'p', 'u', 'h', 'from', 'to', 'x'].includes(k) && (k !== 'k' || has(KINDS, v)) && (k !== 'look' || has(LOOK, v))) F.elements[k].value = v.slice(0, 1000);
+const given = location.hash.includes('=') ? location.hash.slice(1) : ''; let own = !given; const has = Object.hasOwn;
+for (const [k, v] of new URLSearchParams(given || store.get('print', ''))) if (['k', 'n', 'look', 's', 'p', 'u', 'h', 'from', 'to', 'x'].includes(k) && (k !== 'k' || has(KINDS, v)) && (k !== 'look' || has(LOOK, v))) F.elements[k].value = v.slice(0, 1000);
 // whoever comes from their own page lands on their card, not on the introduction
 if (/^#k=/.test(location.hash)) $('sxedio').scrollIntoView({ behavior: 'instant' });
 F.oninput = () => { own = true; draw(); }; F.onsubmit = e => e.preventDefault();
