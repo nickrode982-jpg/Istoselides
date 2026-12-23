@@ -24,7 +24,7 @@ const make = async (s, kind, doc) => ask(fresh, s, 'POST', { kind, doc });
 
 test('an invitation is made, seen, changed with its key only, and its address cannot be guessed', async () => {
   const s = memory(), a = await make(s, 'kalesma', wed);
-  assert.equal(a.status, 201); assert.match(a.slug, /^anna-nikos-[a-z0-9]{6}$/);
+  assert.equal(a.status, 201); assert.match(a.slug, /^anna-nikos-[a-z0-9]{8}$/);
   const q = `?k=kalesma&s=${a.slug}`, g = await ask(item, s, 'GET', null, null, q);
   assert.equal(g.mark, true); assert.equal(g.until, undefined); assert.equal(g.doc.ev[0].map, 'https://maps.app.goo.gl/abc'); assert.equal(g.doc.ev[1].map, '');
   assert.equal((await ask(item, s, 'PUT', { kind: 'kalesma', slug: a.slug, doc: { ...wed, a: 'Εύα' } }, 'wrong')).status, 401);

@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Εκείνη τη νύχτα: ο ουρανός μιας νύχτας σε αφίσα</title>
-<meta name="description" content="Γράψε πότε και πού. Βλέπεις αμέσως τον ουρανό όπως ήταν, με τα αστέρια, τη σελήνη και τους πλανήτες στη θέση τους. Αρχεία για εκτύπωση, 15 €.">
-<meta property="og:title" content="Εκείνη τη νύχτα: ο ουρανός μιας νύχτας σε αφίσα">
-<meta property="og:description" content="Γράψε πότε και πού. Βλέπεις αμέσως τον ουρανό όπως ήταν, με τα αστέρια, τη σελήνη και τους πλανήτες στη θέση τους. Αρχεία για εκτύπωση, 15 €.">
+<title>Εκείνη τη νύχτα: ο ουρανός όπως ήταν</title>
+<meta name="description" content="Γράψε πότε και πού, και στάσου ξανά κάτω από εκείνον τον ουρανό. Κάθε αστέρι στη θέση του, και αρχεία για να τον κρεμάσεις. 19 €.">
+<meta property="og:title" content="Εκείνη τη νύχτα: ο ουρανός όπως ήταν">
+<meta property="og:description" content="Γράψε πότε και πού, και στάσου ξανά κάτω από εκείνον τον ουρανό. Κάθε αστέρι στη θέση του, και αρχεία για να τον κρεμάσεις. 19 €.">
 <meta property="og:image" content="/nyxta/share.png">
 <link rel="alternate" hreflang="en" href="en/">
 <link rel="icon" href="icon.svg">
@@ -15,35 +15,32 @@
 </head>
 <body>
 <main>
-<div class="wrap">
-<header><a href="./">Εκείνη τη νύχτα</a><a class="lang" href="en/" lang="en">English</a></header>
-<div class="make">
-<div><h1>Ο ουρανός, όπως ήταν εκείνη τη νύχτα</h1><p class="lead">Της γνωριμίας, του γάμου, της γέννας. Γράψε πότε και πού, και δες τα αστέρια, τη σελήνη και τους πλανήτες ακριβώς εκεί που ήταν.</p></div>
-<div class="poster"><canvas id="poster" width="900" height="1200" role="img"></canvas><p id="cap">Προεπισκόπηση. Τα αρχεία βγαίνουν καθαρά, χωρίς τη λέξη «δείγμα».</p></div>
+<section class="sky" id="sky">
+<canvas id="live" tabindex="0" role="img" aria-label="Σύρε τον ουρανό για να κοιτάξεις γύρω. Με τα βελάκια γυρίζει."></canvas>
+<header><a href="./">Εκείνη τη νύχτα</a><a href="en/" lang="en">English</a></header>
+<div class="tell"><h1>Στάσου ξανά εκεί</h1>
+<div class="line"><span>Ήταν</span> <input id="day" type="date" min="1900-01-01" max="2100-12-31" required aria-label="Ημερομηνία"> <span>στις</span> <input id="hour" type="time" required aria-label="Ώρα"> <span></span> <span class="where"><input id="place" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="found" aria-autocomplete="list" aria-label="Μέρος"><ul id="found" hidden></ul></span></div>
+<p class="bad" id="noplace" role="alert"></p>
+<details id="far"><summary>Δεν βρίσκεις το μέρος;</summary><p>Γράψε τη θέση όπως τη δείχνει ο χάρτης του κινητού.</p><div class="three"><label>Πλάτος<input id="lat" inputmode="decimal" placeholder="37.98"></label><label>Μήκος<input id="lng" inputmode="decimal" placeholder="23.73"></label><label>Όνομα που θα γραφτεί<input id="pname" maxlength="60"></label></div></details></div>
+<div class="time"><p id="now" role="status"></p><input type="range" id="t" min="0" max="1439" step="1" aria-label="Η ώρα εκείνης της νύχτας"><div class="hours" aria-hidden="true"><span>12</span><span>18</span><span>00</span><span>06</span><span>12</span></div><div class="acts"><button type="button" id="roll">Άσε τη νύχτα να κυλήσει</button><a class="go" href="#afisa">Κάν’ την αφίσα</a></div></div>
+</section>
+<section class="room" id="afisa">
+<div class="wall"><div class="frame" id="frame"><canvas id="poster" role="img"></canvas></div><svg class="sofa" viewBox="0 0 220 86" aria-hidden="true"><path fill="var(--s2)" d="M14 84h6v-8h-6zM200 84h6v-8h-6z"/><rect x="22" y="6" width="176" height="56" rx="13" fill="var(--s2)"/><path fill="var(--s1)" d="M4 38c0-11 22-11 22 0v14h168V38c0-11 22-11 22 0v32c0 5-3 8-8 8H12c-5 0-8-3-8-8z"/><path stroke="var(--s2)" stroke-width="1.500" d="M110 52v25"/><rect x="38" y="24" width="34" height="29" rx="5" fill="#e0a13c" transform="rotate(-8 55 38)"/></svg></div>
 <form id="f" novalidate>
-<div id="done" class="box" role="status" tabindex="-1" hidden></div>
-<fieldset><legend>Για ποια νύχτα;</legend><div class="chips" id="chips"><button type="button" class="quiet">Γνωριμία</button><button type="button" class="quiet">Γάμος</button><button type="button" class="quiet">Γέννηση</button><button type="button" class="quiet">Βάπτιση</button></div></fieldset>
-<div class="two"><div><label for="day">Ημερομηνία</label><input id="day" type="date" min="1900-01-01" max="2100-12-31" required></div><div><label for="hour">Ώρα</label><input id="hour" type="time" required aria-describedby="hh"></div></div>
-<p class="hint" id="hh" style="margin-top:-.7rem">Αν δεν τη θυμάσαι, γράψε περίπου. Σε μία ώρα ο ουρανός γυρίζει 15 μοίρες.</p>
-<div class="where"><label for="place">Μέρος</label><input id="place" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="found" aria-autocomplete="list"><ul id="found" hidden></ul><p class="bad" id="noplace" role="alert"></p></div>
-<details><summary>Δεν βρίσκεις το μέρος;</summary><p class="hint">Γράψε τη θέση του όπως τη δείχνει ο χάρτης του κινητού.</p><div class="two"><div><label for="lat">Πλάτος</label><input id="lat" inputmode="decimal" placeholder="37.98"></div><div><label for="lng">Μήκος</label><input id="lng" inputmode="decimal" placeholder="23.73"></div></div><div style="margin-top:.8rem"><label for="pname">Όνομα που θα γραφτεί</label><input id="pname" maxlength="60"></div></details>
-<div><label for="title">Τίτλος</label><input id="title" maxlength="60" value="Η πρώτη μας νύχτα"></div>
-<div><label for="line">Λίγα λόγια</label><textarea id="line" rows="2" maxlength="160"></textarea></div>
-<fieldset><legend>Χρώμα</legend><div class="inks"><label><input type="radio" name="c" value="0" checked aria-label="Μπλε κυανοτυπίας"><span style="--p:#123a6b;--i:#ffffff" title="Μπλε κυανοτυπίας"></span></label><label><input type="radio" name="c" value="1" aria-label="Μελάνι σε λευκό"><span style="--p:#ffffff;--i:#16233f" title="Μελάνι σε λευκό"></span></label><label><input type="radio" name="c" value="2" aria-label="Βαθύ πετρόλ"><span style="--p:#0a5157;--i:#f3fffb" title="Βαθύ πετρόλ"></span></label><label><input type="radio" name="c" value="3" aria-label="Μπορντό"><span style="--p:#5b1a2e;--i:#fff4ef" title="Μπορντό"></span></label><label><input type="radio" name="c" value="4" aria-label="Νύχτα"><span style="--p:#221a3a;--i:#f6f1ff" title="Νύχτα"></span></label><label><input type="radio" name="c" value="5" aria-label="Ροζ αμυγδάλου"><span style="--p:#f3d8d6;--i:#4a1c3b" title="Ροζ αμυγδάλου"></span></label></div></fieldset>
-<label class="tick"><input type="checkbox" id="lines" checked> Γραμμές των αστερισμών</label>
-<div id="buy" style="display:grid;gap:1rem"><label class="tick"><input type="checkbox" id="agree"> <span>Θέλω τα αρχεία αμέσως. Ξέρω ότι μόλις τα πάρω δεν μπορώ να υπαναχωρήσω, όπως ισχύει για το ψηφιακό περιεχόμενο. <a href="../oroi/">Όροι</a></span></label><button class="go">Πάρε τα αρχεία, 15 €</button><p class="bad" id="bad" role="alert"></p></div>
-</form>
-</div>
-</div>
-<section class="more"><div class="wrap cols">
-<div><h2>Τι παίρνεις</h2><p>Τέσσερα αρχεία με μία πληρωμή:</p><table><tr><th>50 × 70 cm</th><td>PDF για τυπογραφείο</td></tr><tr><th>30 × 40 cm</th><td>PDF για τυπογραφείο</td></tr><tr><th>A4</th><td>PDF για τον εκτυπωτή σου</td></tr><tr><th>Κινητό</th><td>εικόνα για την οθόνη</td></tr></table><p class="hint">Τα PDF έχουν 300 κουκκίδες ανά ίντσα, όσες ζητάει ένα καλό τυπογραφείο. Οι κορνίζες 30 × 40 και 50 × 70 υπάρχουν έτοιμες παντού.</p></div><div><h2>Πόσο αληθινός είναι;</h2><p>Υπολογίζουμε πού βρισκόταν το καθένα από τα 5.044 αστέρια που φαίνονται με γυμνό μάτι, από τον αστρονομικό κατάλογο Hipparcos, για το μέρος και την ώρα που έγραψες. Μετράμε και τη θερινή ώρα εκείνης της χρονιάς.</p><p>Βορράς πάνω, ανατολή αριστερά: έτσι φαίνεται ο ουρανός όταν τον κοιτάς ξαπλωμένος. Αν ήταν μέρα, τα αστέρια ήταν εκεί κι ας μη φαίνονταν.</p></div><div><h2>Αν κάτι δεν πάει καλά</h2><p>Μετά την πληρωμή αλλάζεις τα λόγια και το χρώμα όσες φορές θέλεις, για έναν χρόνο. Η νύχτα και το μέρος μένουν.</p><p>Έγραψες λάθος ημερομηνία ή δεν ανοίγει το αρχείο; Στείλε μας μήνυμα και το διορθώνουμε ή σου επιστρέφουμε τα χρήματα.</p></div>
-</div></section>
+<h2>Τώρα κρέμασέ την</h2>
+<div class="sizes" id="sizes" role="group" aria-label="Σε τοίχο:"><span>Σε τοίχο:</span><button type="button" data-w="50" aria-pressed="true">50 × 70 cm</button><button type="button" data-w="30" aria-pressed="false">30 × 40 cm</button></div>
+<fieldset><legend>Πώς θα τη δεις;</legend><div class="views"><label><input type="radio" name="s" value="0"><canvas width="210" height="294"></canvas><span>Όλος ο ουρανός</span></label><label><input type="radio" name="s" value="1" checked><canvas width="210" height="294"></canvas><span>Από εκεί που στεκόσουν</span></label><label><input type="radio" name="s" value="2"><canvas width="210" height="294"></canvas><span>Από το παράθυρο</span></label></div></fieldset>
+<label id="azl">Κοιτάζεις προς <output id="azo"></output><input type="range" id="az" min="0" max="359"></label>
+<fieldset><legend>Χρώμα</legend><div class="inks"><label><input type="radio" name="c" value="0" aria-label="Μπλε κυανοτυπίας"><span style="--p:#123a6b;--i:#ffffff" title="Μπλε κυανοτυπίας"></span></label><label><input type="radio" name="c" value="1" aria-label="Μελάνι σε λευκό"><span style="--p:#ffffff;--i:#16233f" title="Μελάνι σε λευκό"></span></label><label><input type="radio" name="c" value="2" aria-label="Βαθύ πετρόλ"><span style="--p:#0a5157;--i:#f3fffb" title="Βαθύ πετρόλ"></span></label><label><input type="radio" name="c" value="3" aria-label="Κρασί"><span style="--p:#5b1a2e;--i:#fff4ef" title="Κρασί"></span></label><label><input type="radio" name="c" value="4" checked aria-label="Μοβ της νύχτας"><span style="--p:#221a3a;--i:#f6f1ff" title="Μοβ της νύχτας"></span></label><label><input type="radio" name="c" value="5" aria-label="Τριανταφυλλί"><span style="--p:#f3d8d6;--i:#4a1c3b" title="Τριανταφυλλί"></span></label></div></fieldset>
+<label>Τίτλος<input id="title" maxlength="60" value="Η πρώτη μας νύχτα"></label>
+<label>Λίγα λόγια<textarea id="line" rows="2" maxlength="160"></textarea></label>
+<label class="tick"><input type="checkbox" id="lines" checked><span>Γραμμές των αστερισμών</span></label>
+<div id="buy"><label class="tick"><input type="checkbox" id="agree"><span>Θέλω τα αρχεία αμέσως. Ξέρω ότι μόλις τα πάρω δεν μπορώ να υπαναχωρήσω, όπως ισχύει για το ψηφιακό περιεχόμενο. <a href="../oroi/">Όροι</a></span></label><button type="button" class="go" id="go">Πάρε τα αρχεία, 19 €</button></div>
+<p class="bad" id="bad" role="alert"></p><div id="done" tabindex="-1" hidden></div>
+</form></section>
+<section class="ask"><dl><div><dt>Τι παίρνω με τα 19 €;</dt><dd>PDF 50 × 70, 30 × 40 και A4, με γράμματα και αστέρια που μένουν καθαρά σε κάθε μέγεθος, και μια εικόνα για την οθόνη του κινητού. Αλλάζεις λόγια, χρώμα και σχέδιο για έναν χρόνο.</dd></div><div><dt>Πού το τυπώνω;</dt><dd>Σε όποιο φωτοτυπείο τυπώνει αφίσες. Ζήτα ματ χαρτί, από 200 γραμμάρια και πάνω.</dd></div><div><dt>Είναι αλήθεια ο ουρανός;</dt><dd>Ναι. Πέντε χιλιάδες αστέρια από τον κατάλογο Hipparcos, η σελήνη στη φάση της και οι πλανήτες, για εκείνο το μέρος και εκείνη την ώρα, με τη θερινή ώρα της χρονιάς.</dd></div><div><dt>Κι αν ήταν μέρα;</dt><dd>Τα αστέρια ήταν εκεί, μόνο που τα έκρυβε το φως. Η αφίσα τα δείχνει.</dd></div><div><dt>Δεν θυμάμαι την ώρα.</dt><dd>Βάλε περίπου. Σε μία ώρα ο ουρανός γυρίζει δεκαπέντε μοίρες, όσο μια ανοιχτή παλάμη.</dd></div></dl></section>
 </main>
-<footer class="wrap"><a href="../oroi/">Όροι και προσωπικά δεδομένα</a><span id="who"></span><span>Αστέρια: d3-celestial, κατάλογος Hipparcos</span></footer>
-<script src="../me.js"></script>
-<script src="../api.js"></script>
-<script src="astronomy.js"></script>
-<script src="sky.js"></script>
-<script src="app.js"></script>
+<footer><a href="../oroi/">Όροι και προσωπικά δεδομένα</a><span id="who"></span><span>Αστέρια: d3-celestial, κατάλογος Hipparcos</span></footer>
+<script src="../products.js"></script><script src="../me.js"></script><script src="../api.js"></script><script src="../ink.js"></script><script src="astronomy.js"></script><script src="sky.js"></script><script src="../shop.js"></script><script src="app.js"></script>
 </body>
 </html>
