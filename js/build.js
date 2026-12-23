@@ -77,7 +77,8 @@ const what = { menu: 'ο κατάλογος', guide: 'ο οδηγός', cal: 'τ
 const qrBox = u => `<div class="qr">${SITE.svg(u)}<div><button type="button" class="btn o" data-a="png">Κατεβάστε το QR</button><a class="btn o" href="../ektyposi/#${new URLSearchParams({ k: t === 'guide' ? 'wifi' : t === 'menu' ? 'menu' : 'direct', n: D.n, u, ...(t === 'guide' && { s: D.wifi.s, p: D.wifi.p }) })}">Τυπώστε το σε κάρτα</a></div></div>`;
 // what a guest would miss, said where the owner is about to publish
 const gaps = () => {
-  if (t === 'guide') { const e = D.sec.flatMap(s => s.ph).filter(([id, v]) => PHRASES.P[id]?.[1] && !v.trim()).length; return e ? `${e === 1 ? 'Μία φράση θέλει' : `${e} φράσεις θέλουν`} ακόμα συμπλήρωση (κωδικός, ώρες ή σημείο). Μέχρι τότε δεν φαίνεται στον επισκέπτη.`.replace('φαίνεται', e === 1 ? 'φαίνεται' : 'φαίνονται') : ''; }
+  if (t === 'guide') { const e = D.sec.flatMap(s => s.ph).filter(([id, v]) => PHRASES.P[id]?.[1] && !v.trim()).length; const own = [...D.sec, ...D.places].filter(o => lacks(o.x)).length;
+    return (own ? `${own === 1 ? 'Ένα δικό σας κείμενο δεν έχει' : `${own} δικά σας κείμενα δεν έχουν`} μετάφραση. Οι ξένοι θα ${own === 1 ? 'το' : 'τα'} δουν στα ελληνικά. ` : '') + (e ? `${e === 1 ? 'Μία φράση θέλει' : `${e} φράσεις θέλουν`} ακόμα συμπλήρωση (κωδικός, ώρες ή σημείο). Μέχρι τότε δεν φαίνεται στον επισκέπτη.`.replace('φαίνεται', e === 1 ? 'φαίνεται' : 'φαίνονται') : ''); }
   if (t !== 'menu' || !others().length) return '';
   const n = D.g.flatMap(g => [g.n, ...g.i.map(i => i.n)]).filter(lacks).length; return n ? `${n === 1 ? 'Λείπει μετάφραση σε ένα όνομα' : `Λείπουν μεταφράσεις σε ${n} ονόματα`}. Οι ξένοι θα ${n === 1 ? 'το' : 'τα'} δουν στα ελληνικά, ώσπου να συμπληρώσετε την κάθε γλώσσα πιο πάνω.` : '';
 };
@@ -111,11 +112,12 @@ const lost = () => {
 };
 
 // while one of these waits for the server, no other page can be opened, so the answer lands on the page that asked
-const alone = f => async () => { if (busy) return; busy = true; try { return await f(); } finally { busy = false; } };
+const alone = f => async () => { if (busy) return; busy = true; try { return await f(); } finally { busy = false; const b = $('#b-pub [data-a=publish]'); if (b) b.disabled = false; } };
 const act = {
   async publish() {
     if (!D.n.trim()) { const i = $('[data-p=n]'); i.setAttribute('aria-invalid', 'true'); i.focus(); return; }
     if (t === 'cal' && !D.wa && !D.m && !D.p) { note('Γράψτε πού θα έρχονται τα αιτήματα: WhatsApp, email ή τηλέφωνο.'); $('[data-p=wa]').focus(); return; }
+    if (t === 'menu' && D.order && !D.wa && !D.p) { note('Γράψτε πού θα έρχονται οι παραγγελίες: WhatsApp ή τηλέφωνο.'); $('[data-p=wa]').focus(); return; }
     const no = lost(); if (no) return note(no);
     // typing goes on while it uploads; only what was sent counts as published
     busy = true; part('pub'); note('Ανεβαίνει…'); const isNew = !P, sent = JSON.stringify(D), old = id;
@@ -183,7 +185,7 @@ root.addEventListener('change', e => { const x = e.target, d = x.dataset;
     // a known name brings its translations; what the owner wrote by hand stays
     const n = at(d.p.slice(0, -3)), was = known(x.was || ''), now = known(x.value); for (const l of ['en', 'de', 'fr']) if (!n[l] || n[l] === was?.[l]) n[l] = now?.[l] || '';
     // the focus is already on its way to the next field, so the list is drawn again around it
-    later(() => { const p = document.activeElement?.dataset?.p || document.activeElement?.dataset?.pr, pr = !!document.activeElement?.dataset?.pr, pos = document.activeElement?.selectionStart; part('body'); if (p) { const f = $(`[data-${pr ? 'pr' : 'p'}="${p}"]`); if (f) { f.focus(); try { f.setSelectionRange(pos, pos); } catch {} } } });
+    later(() => { const x = document.activeElement, k = ['p', 'pr', 'n'].find(k => x?.dataset?.[k]), v = k && x.dataset[k], pos = x?.selectionStart; part('body'); const f = v && $(`[data-${k}="${v}"]`); if (f) { f.focus(); try { f.setSelectionRange(pos, pos); } catch {} } });
   }
   else if (d.p?.endsWith('.d.el')) { later(() => { if (document.activeElement === document.body || !root.contains(document.activeElement)) return; const p = document.activeElement.dataset.p; part('body'); if (p) $(`[data-p="${p}"]`)?.focus(); }); }
   else if (d.p === 'n') return later(mine);

@@ -73,9 +73,9 @@ show(Object.hasOwn(K,q.get('k'))?q.get('k'):given&&Object.keys(K).find(k=>K[k][4
 new IntersectionObserver(([e])=>{const was=inView;inView=e.isIntersecting;if(inView&&!was&&!yours)later(type,1200)}).observe(hero);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!yours)later(type,1200)});
 
 // a message ready to send, in the email link and in the form
-// what the visitor wrote by hand stays, under the new text
-let ready='';
-function letter(subject,body,note){const own=$('c-txt').value.replace(ready,'').trim(),m='Καλησπέρα σας. '+body+(SITE.ref()?`\n(Από συνεργάτη: ${SITE.ref()})`:'');$('pick').hidden=false;$('pick').textContent=`${note} ${$('f').hidden?'Το μήνυμα είναι έτοιμο: πατήστε το email, ή πείτε μου τα στο τηλέφωνο.':'Το μήνυμα είναι έτοιμο στη φόρμα. Γράψτε όνομα και τηλέφωνο και στείλτε το.'}`;ready=m;$('c-txt').value=own?m+'\n\n'+own:m;if(typed())$('c-biz').value=typed();if($('to'))$('to').href=`mailto:${ME.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(m)}`}
+// what the visitor wrote by hand stays: another choice changes only the opening of a message that has been filled in
+let ready='',head='—';
+function letter(subject,body,note){const t=$('c-txt').value,m='Καλησπέρα σας. '+body+(SITE.ref()?`\n(Από συνεργάτη: ${SITE.ref()})`:''),top=m.split('\n\n')[0],full=ready&&t.includes(ready)?t.replace(ready,()=>m):t.startsWith(head)?top+t.slice(head.length):t.trim()?m+'\n\n'+t.trim():m;ready=m;head=top;$('pick').hidden=false;$('pick').textContent=`${note} ${$('f').hidden?'Το μήνυμα είναι έτοιμο: πατήστε το email, ή πείτε μου τα στο τηλέφωνο.':'Το μήνυμα είναι έτοιμο στη φόρμα. Γράψτε όνομα και τηλέφωνο και στείλτε το.'}`;$('c-txt').value=full;if(typed())$('c-biz').value=typed();if($('to'))$('to').href=`mailto:${ME.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(full)}`}
 
 // from a sample: ?d=folder starts the message about it
 {const d=q.get('d'),b=/^[a-z]+$/.test(d||'')&&document.querySelector(`#phones a[href="deigmata/${d}/index.html"] b`);if(b)SITE.server().then(()=>{letter(`Ιστοσελίδα όπως: ${b.textContent}`,`Μου άρεσε το δείγμα «${b.textContent}» και θέλω κάτι αντίστοιχο.\n\nΗ επιχείρησή μου λέγεται: \nΒρίσκεται: \nΣύνδεσμος ή φωτογραφίες: `,`Θέλετε κάτι σαν το «${b.textContent}».`);$('mail').scrollIntoView()})}
