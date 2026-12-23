@@ -592,7 +592,7 @@ const calm = x => {
 // A size or a weight before a price («μικρό 3 μεγάλο 5») makes one dish for each
 const SIZE = [[/^μικρ(?:[όήο]ς?|[έε]ς|[άα])$/i, 'small', 'klein', 'petit format'], [/^μεγάλ(?:[οηό]ς?|ες|α)$/i, 'large', 'groß', 'grand format'], [/^μεσαί(?:[οα]ς?|ες)$/i, 'medium', 'mittel', 'format moyen'], [/^(?:(?:το|ένα|1)\s+)?κιλ[όο]$/i, '1 kg', '1 kg', '1 kg'], [/^μισ[όο]\s?κιλ[όο]$/i, '½ kg', '½ kg', '½ kg'], [/^τέταρτο$/i, '¼ kg', '¼ kg', '¼ kg'], [/^(?:μισ[όοήη]|½)$/i, '½', '½', '½'], [/^¼$/, '¼', '¼', '¼'], [/^ολόκληρ[οηα]$/i, 'whole', 'ganz', 'entier'], [/^(?:(?:ένα|1)\s+)?λίτρο$/i, '1 l', '1 l', '1 l'], [/^μισ[όο]\s?λίτρο$/i, '½ l', '½ l', '½ l'], [/^καράφα$/i, 'carafe', 'Karaffe', 'carafe'], [/^καραφάκι$/i, 'small carafe', 'kleine Karaffe', 'petite carafe'], [/^ποτήρι$/i, 'glass', 'Glas', 'verre'], [/^μπουκάλι$/i, 'bottle', 'Flasche', 'bouteille'], [/^μερίδα$/i, 'portion', 'Portion', 'portion'], [/^μον[όήο]ς?$/i, 'single', 'einfach', 'simple'], [/^διπλ[όήο]ς?$/i, 'double', 'doppelt', 'double']];
 const N = '\\d{1,3}(?:[.,]\\d{1,2})?', EUR = '(?:€|ευρ[ώω]|eur)', GAP = '[\\s.…·:\\-–—_|]';
-const ROW = new RegExp(`^(.*?[^\\s.…·:\\-–—_|])(${GAP}+)\\(?(?:€\\s*)?(${N})(?:[.,]-+)?\\s*${EUR}?\\)?\\*{0,2}\\s*(\\/?\\s*\\(?\\s*(?:(?:το|ανά|/)\\s*)?(?:κιλ[όο]|kg|κ\\.|άτομο|μερίδα|τεμάχιο|τεμ\\.?)\\)?)?$`, 'i');
+const ROW = new RegExp(`^(.*?[^\\s.…·:\\-–—_|])(${GAP}+)\\(?(?:€\\s*)?(${N})(?:[.,][-–—]+)?\\s*${EUR}?\\)?\\*{0,2}\\s*(\\/?\\s*\\(?\\s*(?:(?:το|ανά|/)\\s*)?(?:κιλ[όο]|kg|κ\\.|άτομο|μερίδα|τεμάχιο|τεμ\\.?)\\)?)?$`, 'i');
 const INNER = new RegExp(`^(.*?)${GAP}*(?:€\\s*(${N})|(${N})\\s*${EUR}|(\\d{1,3}[.,]\\d{2}))(?=[\\s/|,+]|$)[\\s/|,+]*(.*)$`, 'i');
 const ALONE = new RegExp(`^(?:€\\s*${N}|${N}\\s*${EUR}|\\d{1,3}[.,]\\d{1,2})\\*?$`, 'i'), num = v => +v.replace(',', '.');
 // «Νερό 1,5lt», «Αστακομακαρονάδα (για 2 άτομα)»: the quantity goes along with the translation
@@ -793,11 +793,21 @@ const beside = s => { const k = s.trim().toLowerCase(), or = k.match(/^ή (\d+)(
 const same = (el, en, section) => { const d = find(el, section)?.en.toLowerCase(); return !!d && en.toLowerCase().split(/[^a-z]+/).some(w => w.length > 3 && d.includes(w)); };
 const twoNames = g => { const all = [...g.map(o => [o, pair(o.n.el), true]), ...g.flatMap(x => x.i).map(o => [o, pair(o.n.el), false])].filter(x => x[1]).map(([o, [el, en], sec]) => [o, el, en, sec, same(el, en, sec)]);
   // where the list does not know the dish, the Greek name keeps both halves: the other may be a brand
-  if (all.filter(x => x[4]).length > 1) for (const [o, el, en, sec, sure] of all) o.n = sure ? { ...named(calm(el), '', sec), en } : { ...o.n, en }; return g; };
+  const many = all.filter(x => x[4]).length > 1; for (const [o, el, en, sec, sure] of all) if (many || (sec && sure)) o.n = sure ? { ...named(calm(el), '', sec), en: en[0].toUpperCase() + en.slice(1) } : { ...o.n, en }; return g; };
 const ALL = new RegExp(`^(.*\\S)\\s*[(\\-–:]\\s*(?:όλα|όλες|όλοι)\\s+(?:από\\s+|στα\\s+)?(${N})\\s*${EUR}?\\)?$`, 'i');
+// a table from Excel, Word or a file with semicolons: its heading goes, a column with the category becomes sections, a column with what is in the dish goes under its name
+const sheet = s => { let l = s.replace(/\r/g, '').split('\n'); const most = re => l.filter(x => re.test(x)).length > 1, cell = x => x.trim().replace(/^"(.*)"$/, '$1').trim();
+  if (most(/^\s*\|.*\|\s*$/)) l = l.filter(x => !/^[\s|:\-]+$/.test(x) || !x.trim()).map(x => x.trim().replace(/^\||\|$/g, '').split('|').map(cell).join('\t'));
+  else if (most(/^[^;]+;.*\d[\s€"]*$/)) l = l.map(x => x.split(';').map(cell).join('\t'));
+  else if (most(/^"[^"]*"(?:,"[^"]*")+$/)) l = l.map(x => x.slice(1, -1).split('","').join('\t'));
+  if (!most(/\t/)) return s;
+  l = l.filter(x => !/\t/.test(x) || /\d/.test(x) || !x.split('\t').some(c => /^(?:τιμ[ήη]|price)(?:\s*\(?€\)?)?$/i.test(c.trim())));
+  const three = x => { const c = x.split('\t').map(y => y.trim()).filter(Boolean); return c.length === 3 && PRICE.test(c[2]) && /[α-ωά-ώ]/i.test(c[1]) && !/\d/.test(c[1]) && !SIZE.some(z => z[0].test(c[1])) ? c : null; };
+  const rows = l.map(three), full = rows.filter(Boolean), sorts = full.length > 1 && full.every(c => groups[0].i.some(d => norm(d.el) === norm(c[0]))); let last = '';
+  return l.flatMap((x, i) => { const c = rows[i]; if (!c) { const two = x.split('\t').map(y => y.trim()).filter(Boolean); return [two.length === 2 && !/\d/.test(x) && /[α-ωά-ώ]/i.test(two[0]) && !/[α-ωά-ώ]/i.test(two[1]) ? two.join(' / ') : x]; } if (!sorts) return [`${c[0]}\t${c[2]}`, `(${c[1]})`]; const head = c[0] === last ? [] : [c[0] + ':']; last = c[0]; return [...head, `${c[1]}\t${c[2]}`]; }).join('\n'); };
 const MANY = /^(?:\d{1,3}[.,]\d{1,2}\s*€?\s+)+\d{1,3}[.,]\d{1,2}\s*€?$/;
 const parse = raw => {
-  const s = tidy(raw), stars = /^\s*\(?\*+\)?\s*[:=]?\s*(?:τα\s+)?κατεψ/im.test(DOC.plain(raw));
+  const s = tidy(sheet(raw)), stars = /^\s*\(?\*+\)?\s*[:=]?\s*(?:τα\s+)?κατεψ/im.test(DOC.plain(raw));
   const known = l => { const k = norm(l.replace(/\s*\([^)]*\)$|:$/g, '')); return groups.some((x, i) => norm(x.el) === k || (!i && x.i.some(d => d.en.toLowerCase() === k)) || (!i && x.i.some(d => norm(d.el) === k))); };
   let gap = false; const L = [];
   for (const raw of s.split('\n')) { const l = raw.replace(/\s+/g, ' ').trim(); if (l && !FOOT.test(l)) { const m = l.match(/^([^:\d]{3,40}):\s+(.*[α-ωά-ώa-z]{3}.*\d.*)$/i); if (m && known(m[1])) L.push({ l: m[1] + ':', gap }, { l: m[2], gap: false }); else L.push({ l, gap }); } gap = !l; }
@@ -811,6 +821,8 @@ const parse = raw => {
   for (let i = 0; i < L.length; i++) { let n = 0; while (L[i + n] && ALONE.test(L[i + n].l)) n++; const w = n > 1 ? wait(i) : []; if (!w.loose && w.length > n) { for (const x of w) x.open = true; L.splice(i, n); } else i += n; }
   // three names and then their three prices, as a photo of two columns comes out; the name of a section among them has no price
   for (let i = 0; i < L.length; i++) { let n = 0; while (L[i + n] && ALONE.test(L[i + n].l)) n++; const near = L.slice(Math.max(0, i - n), i), far = n > 2 ? L.slice(0, i).filter(x => !known(x.l)).slice(-n) : near, to = far.length === n ? far : near; if (n > 2 && to.length === n && to.every(x => !priced(x.l))) { to.forEach((x, k) => { x.l += ' ' + L[i + k].l; }); L.splice(i, n); } else i += n; }
+  // «Τζατζίκι», «Tzatziki», «4,00€», each on its own line: the price goes to the Greek name
+  for (let i = L.length - 1; i > 1; i--) if (ALONE.test(L[i].l) && /[a-z]{3}/i.test(L[i - 1].l) && !/[α-ωά-ώ\d]/i.test(L[i - 1].l) && /[α-ωά-ώ]/i.test(L[i - 2].l) && !priced(L[i - 2].l) && same(L[i - 2].l, L[i - 1].l)) { L[i - 2].l += ' ' + L[i].l; L.splice(i, 1); }
   // a price alone on its line belongs to the name above it, over what describes that name
   const about = k => low(L[k].l) || ((/,/.test(L[k].l) || /^(?:Με|Σε|Από|Και) /.test(L[k].l)) && !known(L[k - 1].l) && (L[k - 1].l !== L[k - 1].l.toUpperCase() || L[k].l === L[k].l.toUpperCase()));
   for (let i = L.length - 1; i > 0; i--) if (ALONE.test(L[i].l)) { const k = i > 1 && about(i - 1) && !priced(L[i - 2].l) ? i - 2 : i - 1; if (!priced(L[k].l)) { L[k].l += ' ' + L[i].l; L.splice(i, 1); } }
