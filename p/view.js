@@ -21,6 +21,10 @@ const T = o => o?.[lang] ?? o?.en ?? o?.el ?? Object.values(o ?? {})[0] ?? '';
 const eur = n => { const s = n.toLocaleString(LOC[lang], { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); return lang === 'en' ? '€' + s : s + ' €'; };
 // two numbers in one field: the first whole one is called
 const digits = s => (s.split(/[,;/]| ή /).find(x => x.replace(/\D/g, '').length >= 10) ?? s).replace(/[^+\d]/g, ''), tel = s => { const d = digits(s); return /^\d{10}$/.test(d) ? '+30' + d : d; }, intl = s => { const d = digits(s); return d.startsWith('+') ? d.slice(1) : d.startsWith('00') ? d.slice(2) : d.length === 10 ? '30' + d : d; };
+// a text that stayed in Greek on a foreign page is read in Greek
+const gr = s => lang !== 'el' && /[\u0370-\u03ff\u1f00-\u1fff]/.test(s || '') ? ' lang="el"' : '';
+// what changed, for whoever listens to the page; it stands outside what is drawn again, so that it is heard
+const tell = s => { $('said').textContent = s; };
 const maps = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
 const copy = async s => { try { await navigator.clipboard.writeText(s); return true; } catch { const t = document.createElement('textarea'); t.value = s; document.body.append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } };
 
@@ -29,19 +33,19 @@ const ways = text => [doc.wa && ['WhatsApp', `https://wa.me/${intl(doc.wa)}?text
   .map(([n, h], i) => `<a class="btn${i ? ' o' : ''}" href="${esc(h)}" target="_blank" rel="noopener">${w.by} ${n}</a>`).join('')
   + (doc.p ? `<a class="btn o" href="tel:${esc(tel(doc.p))}">${w.call}: ${esc(doc.p)}</a>` : '') + `<button type="button" class="btn o" data-copy="${esc(text)}">${w.copy}</button>`;
 
-const head = () => `<header>${doc.langs.length > 1 ? `<div class="lang" role="group" aria-label="${w.tongue}">${doc.langs.map(l => `<button type="button" data-l="${l}" lang="${l}" aria-pressed="${l === lang}" aria-label="${{ el: 'Ελληνικά', en: 'English', de: 'Deutsch', fr: 'Français' }[l]}">${l === 'el' ? 'ΕΛ' : l.toUpperCase()}</button>`).join('')}</div>` : ''}<h1>${esc(doc.n || '…')}</h1>${T(doc.s) ? `<p>${esc(T(doc.s))}</p>` : ''}${T(doc.h) ? `<p>${esc(T(doc.h))}</p>` : ''}</header>`;
-const foot = () => `<footer><div>${doc.p && doc.t !== 'guide' ? `<a href="tel:${esc(tel(doc.p))}">${esc(doc.p)}</a>` : ''}${doc.a ? `<a href="${esc(maps(doc.a))}" target="_blank" rel="noopener">${w.map}: ${esc(doc.a)}</a>` : ''}</div>${by ? `<span class="mark">${esc(by)}</span>` : mark ? `<a class="mark" href="../${{ menu: 'katalogos', guide: 'odigos', cal: 'imerologio' }[doc.t]}/" target="_blank" rel="noopener">${w.mark}</a>` : ''}</footer>`;
+const head = () => `<header>${doc.langs.length > 1 ? `<div class="lang" role="group" aria-label="${w.tongue}">${doc.langs.map(l => `<button type="button" data-l="${l}" lang="${l}" aria-pressed="${l === lang}" aria-label="${{ el: 'Ελληνικά', en: 'English', de: 'Deutsch', fr: 'Français' }[l]}">${l === 'el' ? 'ΕΛ' : l.toUpperCase()}</button>`).join('')}</div>` : ''}<h1${gr(doc.n)}>${esc(doc.n || '…')}</h1>${T(doc.s) ? `<p${gr(T(doc.s))}>${esc(T(doc.s))}</p>` : ''}${T(doc.h) ? `<p${gr(T(doc.h))}>${esc(T(doc.h))}</p>` : ''}</header>`;
+const foot = () => `<footer><div>${doc.p && doc.t !== 'guide' ? `<a href="tel:${esc(tel(doc.p))}">${esc(doc.p)}</a>` : ''}${doc.a ? `<a href="${esc(maps(doc.a))}" target="_blank" rel="noopener">${w.map}:&nbsp;<span${gr(doc.a)}>${esc(doc.a)}</span></a>` : ''}</div>${by ? `<span class="mark">${esc(by)}</span>` : mark ? `<a class="mark" href="../${{ menu: 'katalogos', guide: 'odigos', cal: 'imerologio' }[doc.t]}/" target="_blank" rel="noopener">${w.mark}</a>` : ''}</footer>`;
 
 const cart = new Map();
 const V = {
   menu() {
     const used = new Set(), all = doc.g.filter(g => g.i.length || T(g.n));
-    const row = (i, k) => { i.al.forEach(a => used.add(a)); const can = doc.order && !i.out && i.p !== null && !i.kg, n = cart.get(k) || 0, gr = lang !== 'el' && i.n.el && i.n[lang] ? i.n.el : '';
-      return `<li class="dish${i.out ? ' gone' : ''}"><h3>${esc(T(i.n) || '…')}${i.al.length ? `<sup aria-label="${w.al}: ${i.al.map(a => AL[lang][a - 1]).join(', ')}">${i.al.join(' ')}</sup>` : ''}</h3><span class="pr">${i.p === null ? '' : eur(i.p)}${i.kg ? `<br><small>${w.kg}</small>` : ''}</span>${gr ? `<small lang="el">${esc(gr)}</small>` : ''}${T(i.d) ? `<p class="d">${esc(T(i.d))}</p>` : ''}${i.out ? `<em>${w.out}</em>` : ''}${can ? `<div class="add" data-k="${k}">${n ? `<button type="button" data-n="-1" aria-label="−1 ${esc(T(i.n))}">−</button><b aria-live="polite">${n}</b>` : ''}<button type="button" data-n="1" aria-label="+1 ${esc(T(i.n))}">+</button></div>` : ''}</li>`; };
-    const body = all.map((g, x) => `<section id="c${x}"><h2>${esc(T(g.n) || '…')}</h2><ul>${g.i.map((i, y) => row(i, doc.g.indexOf(g) + '.' + y)).join('')}</ul></section>`).join('');
+    const row = (i, k) => { i.al.forEach(a => used.add(a)); const can = doc.order && !i.out && i.p !== null && !i.kg, n = cart.get(k) || 0, own = lang !== 'el' && i.n.el && i.n[lang] ? i.n.el : '';
+      return `<li class="dish${i.out ? ' gone' : ''}"><h3${gr(T(i.n))}>${esc(T(i.n) || '…')}${i.al.length ? `<sup aria-label="${w.al}: ${i.al.map(a => AL[lang][a - 1]).join(', ')}">${i.al.join(' ')}</sup>` : ''}</h3><span class="pr">${i.p === null ? '' : eur(i.p)}${i.kg ? `<br><small>${w.kg}</small>` : ''}</span>${own ? `<small lang="el">${esc(own)}</small>` : ''}${T(i.d) ? `<p class="d"${gr(T(i.d))}>${esc(T(i.d))}</p>` : ''}${i.out ? `<em>${w.out}</em>` : ''}${can ? `<div class="add" data-k="${k}">${n ? `<button type="button" data-n="-1" aria-label="−1 ${esc(T(i.n))}">−</button><b>${n}</b>` : ''}<button type="button" data-n="1" aria-label="+1 ${esc(T(i.n))}">+</button></div>` : ''}</li>`; };
+    const body = all.map((g, x) => `<section id="c${x}"><h2${gr(T(g.n))}>${esc(T(g.n) || '…')}</h2><ul>${g.i.map((i, y) => row(i, doc.g.indexOf(g) + '.' + y)).join('')}</ul></section>`).join('');
     const got = [...cart].map(([k, n]) => { const [a, b] = k.split('.'); return { i: doc.g[a]?.i[b], n }; }).filter(x => x.i && x.i.p !== null && !x.i.out), sum = got.reduce((s, x) => s + x.i.p * x.n, 0), count = got.reduce((s, x) => s + x.n, 0);
-    return head() + (all.length > 1 ? `<nav class="cats" aria-label="${w.cats}">${all.map((g, x) => `<a href="#c${x}" data-c="${x}">${esc(T(g.n) || '…')}</a>`).join('')}</nav>` : '')
-      + `<main>${body || `<p class="wait">${w.empty}</p>`}${T(doc.note) ? `<p class="note">${esc(T(doc.note))}</p>` : ''}${used.size ? `<p class="legend"><b>${w.al}:</b> ${[...used].sort((a, b) => a - b).map(a => `${a} ${AL[lang][a - 1]}`).join(', ')}.</p>` : ''}</main>` + foot()
+    return head() + (all.length > 1 ? `<nav class="cats" aria-label="${w.cats}">${all.map((g, x) => `<a href="#c${x}" data-c="${x}"${gr(T(g.n))}>${esc(T(g.n) || '…')}</a>`).join('')}</nav>` : '')
+      + `<main>${body || `<p class="wait">${w.empty}</p>`}${T(doc.note) ? `<p class="note"${gr(T(doc.note))}>${esc(T(doc.note))}</p>` : ''}${used.size ? `<p class="legend"><b>${w.al}:</b> ${[...used].sort((a, b) => a - b).map(a => `${a} ${AL[lang][a - 1]}`).join(', ')}.</p>` : ''}</main>` + foot()
       + (count ? `<div class="bar"><button type="button" class="btn" id="see">${w.see}: ${w.items(count)}, ${eur(sum)}</button></div><dialog id="dlg" aria-labelledby="dh"><button type="button" class="x" data-x aria-label="${w.close}">×</button><h2 id="dh">${w.order}</h2><ul>${got.map(x => `<li><span>${x.n} × ${esc(T(x.i.n))}</span><span>${eur(x.i.p * x.n)}</span></li>`).join('')}<li><b>${w.total}</b><b>${eur(sum)}</b></li></ul><label>${w.name}<input id="o-n" autocomplete="name" maxlength="60"></label><label>${w.time}<input id="o-t" maxlength="60"></label><label>${w.say}<input id="o-s" maxlength="200"></label><div class="send" id="o-w"></div></dialog>` : '');
   },
   guide() {
@@ -65,7 +69,7 @@ function cal() {
   const stop = out ? limit(r) : '9999', [Y, M] = st.view.split('-').map(Number), last = iso(new Date(+first.slice(0, 4), +first.slice(5) - 1 + 17, 1)).slice(0, 7);
   let cells = Array.from({ length: 7 }, (_, k) => `<span aria-hidden="true">${new Date(2024, 0, k + 1).toLocaleDateString(LOC[lang], { weekday: 'short' }).slice(0, 2)}</span>`).join('') + '<span></span>'.repeat((new Date(Y, M - 1, 1).getDay() + 6) % 7);
   for (let d = 1, n = new Date(Y, M, 0).getDate(); d <= n; d++) { const s = `${Y}-${pad(M)}-${pad(d)}`, past = s < now, taken = shut.has(s), dis = past || (taken && !(out && s === stop)), v = rate(r, s);
-    cells += `<button type="button" data-d="${s}" class="${taken && !past ? 'shut ' : ''}${s === st.i || s === st.o ? 'end' : st.o && s > st.i && s < st.o ? 'rng' : ''}"${dis ? ' disabled' : ''} aria-label="${f(s, { weekday: 'long', day: 'numeric', month: 'long' })}${past ? '' : taken ? ', ' + w.na : v ? ', ' + eur(v) : ''}">${d}<small>${past || taken || !v ? '&nbsp;' : v}</small></button>`; }
+    cells += `<button type="button" data-d="${s}" class="${taken && !past ? 'shut ' : ''}${s === st.i || s === st.o ? 'end' : st.o && s > st.i && s < st.o ? 'rng' : ''}"${dis ? ' disabled' : ''}${st.i && s >= st.i && s <= (st.o || st.i) ? ' aria-pressed="true"' : ''} aria-label="${s === st.i ? w.arr + ', ' : s === st.o ? w.dep + ', ' : ''}${f(s, { weekday: 'long', day: 'numeric', month: 'long' })}${past ? '' : taken ? ', ' + w.na : v ? ', ' + eur(v) : ''}">${d}<small>${past || taken || !v ? '&nbsp;' : v}</small></button>`; }
   const nights = []; if (st.i && st.o) for (let d = st.i; d < st.o; d = plus(d, 1)) nights.push(d);
   const least = st.i ? doc.min[doc.months[+st.i.slice(5, 7) - 1]] : 1, priced = nights.every(d => rate(r, d)), sum = nights.reduce((s, d) => s + rate(r, d), 0), sh = { weekday: 'short', day: 'numeric', month: 'short' };
   const most = Math.max(...doc.rooms.map(x => x.max)); st.ppl = Math.min(st.ppl, most);
@@ -75,7 +79,8 @@ function cal() {
   box.innerHTML = `${doc.rooms.length > 1 ? `<div class="rooms" role="group">${doc.rooms.map((x, k) => `<button type="button" data-r="${k}" aria-pressed="${x === r}">${esc(T(x.n) || '…')}<small>${w.big(x.max)}</small></button>`).join('')}</div>` : ''}
 <div class="when"><div class="${!st.i ? 'on' : ''}"><span>${w.arr}</span><b>${st.i ? f(st.i, sh) : '–'}</b></div><div class="${out ? 'on' : ''}"><span>${w.dep}</span><b>${st.o ? f(st.o, sh) : '–'}</b></div><label>${w.ppl}<select id="ppl">${Array.from({ length: most }, (_, k) => `<option${k + 1 === st.ppl ? ' selected' : ''}>${k + 1}</option>`).join('')}</select></label></div>
 <div class="mh"><h2>${new Date(Y, M - 1, 1).toLocaleDateString(LOC[lang], { month: 'long', year: 'numeric' })}</h2><div class="step"><button type="button" data-m="-1" aria-label="${w.prev}"${st.view <= first ? ' disabled' : ''}>‹</button><button type="button" data-m="1" aria-label="${w.next}"${st.view >= last ? ' disabled' : ''}>›</button></div></div>
-<div class="cg">${cells}</div><div class="sumup" role="status"><p>${bad || w.nights(nights.length)}</p><b>${!bad && priced ? eur(sum) : ''}</b><p>${r.stale ? w.stale : w.ask}</p></div>${text ? `<div class="send">${ways(text)}</div>` : ''}${T(doc.note) ? `<p class="note">${esc(T(doc.note))}</p>` : ''}`;
+<div class="cg">${cells}</div><div class="sumup"><p>${bad || w.nights(nights.length)}</p><b>${!bad && priced ? eur(sum) : ''}</b><p>${r.stale ? w.stale : w.ask}</p></div>${text ? `<div class="send">${ways(text)}</div>` : ''}${T(doc.note) ? `<p class="note"${gr(T(doc.note))}>${esc(T(doc.note))}</p>` : ''}`;
+  if (st.i) tell(`${bad || w.nights(nights.length)}${!bad && priced ? ', ' + eur(sum) : ''}`);
   tellSize();
 }
 const tellSize = () => { if (document.body.classList.contains('embed')) parent.postMessage({ katofli: slug, h: Math.ceil(page.getBoundingClientRect().height) }, '*'); };
@@ -92,17 +97,17 @@ const first = d => { const q = new URLSearchParams(location.search).get('l'); re
 
 page.addEventListener('click', async e => {
   // a free link holds the whole page after its #, so a jump inside the page must not write there
-  const jump = e.target.closest('.cats a'); if (jump) { e.preventDefault(); return $('c' + jump.dataset.c).scrollIntoView(); }
+  const jump = e.target.closest('.cats a'); if (jump) { e.preventDefault(); const s = $('c' + jump.dataset.c); s.scrollIntoView(); s.tabIndex = -1; return s.focus({ preventScroll: true }); }
   const b = e.target.closest('button,a'); if (!b) return; const { dataset: x } = b;
   const back = s => page.querySelector(s)?.focus({ preventScroll: true });
   if (x.l) { lang = x.l; draw(); return back(`[data-l="${x.l}"]`); }
   if (x.copy !== undefined) { const ok = await copy(x.copy), s = b.querySelector('em') || b, was = s.textContent; if (ok && was !== w.copied) { s.textContent = w.copied; setTimeout(() => { s.textContent = was; }, 1600); } return; }
-  if (x.n && b.parentNode.dataset.k) { const k = b.parentNode.dataset.k, n = Math.max(0, Math.min(50, (cart.get(k) || 0) + +x.n)); n ? cart.set(k, n) : cart.delete(k); const y = scrollY; draw(); scrollTo({ top: y, behavior: 'instant' }); page.querySelector(`[data-k="${k}"] button:last-child`)?.focus({ preventScroll: true }); return; }
+  if (x.n && b.parentNode.dataset.k) { const k = b.parentNode.dataset.k, n = Math.max(0, Math.min(50, (cart.get(k) || 0) + +x.n)); n ? cart.set(k, n) : cart.delete(k); const y = scrollY; draw(); scrollTo({ top: y, behavior: 'instant' }); (page.querySelector(`[data-k="${k}"] [data-n="${x.n}"]`) || page.querySelector(`[data-k="${k}"] button`)).focus({ preventScroll: true }); const [g, i] = k.split('.'); return tell(`${n} × ${T(doc.g[g].i[i].n)}`); }
   if (b.id === 'see') { $('dlg').showModal(); return basket(); }
   if ('x' in x) return $('dlg').close();
   if ('again' in x) return load();
   if (x.r) { st.r = +x.r; st.i = st.o = ''; cal(); return back(`[data-r="${x.r}"]`); }
-  if (x.m) { const [Y, M] = st.view.split('-').map(Number); st.view = iso(new Date(Y, M - 1 + +x.m, 1)).slice(0, 7); cal(); return page.querySelector(`[data-m="${x.m}"]`)?.focus(); }
+  if (x.m) { const [Y, M] = st.view.split('-').map(Number); st.view = iso(new Date(Y, M - 1 + +x.m, 1)).slice(0, 7); cal(); return page.querySelector(`[data-m="${x.m}"]:not(:disabled),[data-m]:not(:disabled)`)?.focus(); }
   if (x.d) { if (st.i && !st.o && x.d > st.i && x.d <= limit(doc.rooms[Math.min(st.r, doc.rooms.length - 1)])) st.o = x.d; else { st.i = x.d; st.o = ''; } cal(); page.querySelector(`[data-d="${x.d}"]`)?.focus({ preventScroll: true }); }
 });
 page.addEventListener('change', e => { if (e.target.id === 'ppl') { st.ppl = +e.target.value; cal(); $('ppl').focus({ preventScroll: true }); } });

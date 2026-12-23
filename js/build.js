@@ -40,7 +40,7 @@ const PART = {
     base: () => fld('Πώς λέγεται το μαγαζί;', 'n', { ph: 'Ταβέρνα Το Κύμα', max: 60 }) + `<div class="two">${fld('Τηλέφωνο', 'p', { type: 'tel', ph: '22850 00000', max: 24 })}${fld('Διεύθυνση', 'a', { ph: 'Παραλία, Νάουσα Πάρου', max: 160 })}</div>`
       + fold('base', 'Μια φράση κάτω από το όνομα, ώρες, σημείωση', fld('Μια φράση', 's.el', { ph: 'Ψάρι από το καΐκι, κάθε μέρα' }) + more('s', { what: 'Φράση' }) + fld('Ώρες', 'h.el', { ph: 'Κάθε μέρα, 12:00 με 00:00' }) + more('h', { what: 'Ώρες' }) + fld('Σημείωση στο τέλος', 'note.el', { area: 2, ph: 'Τα κατεψυγμένα σημειώνονται με αστερίσκο.' }) + more('note', { what: 'Σημείωση', area: 2 })),
     body: () => (D.g.length ? '' : `<label class="fld">Έχετε τον κατάλογο γραμμένο κάπου; Επικολλήστε τον.<small>Μία γραμμή για κάθε πιάτο, με την τιμή στο τέλος. Οι κατηγορίες σε δική τους γραμμή, χωρίς τιμή.</small><textarea id="paste" rows="9" placeholder="Ορεκτικά&#10;Τζατζίκι 4,50&#10;Σαγανάκι 6&#10;&#10;Ψάρια&#10;Γαύρος τηγανητός 8,50"></textarea></label><div class="acts"><button type="button" class="btn dark" data-a="paste">Φτιάξτε τον κατάλογο</button><button type="button" class="btn o" data-a="cat">Θα τα γράψω ένα ένα</button><button type="button" class="btn o" data-a="demo">Δείτε ένα παράδειγμα</button></div>`)
-      + (again && D.g.length ? `<p class="hint">Διάβασα ${D.g.reduce((s, g) => s + g.i.length, 0)} πιάτα σε ${D.g.length} ${D.g.length === 1 ? 'κατηγορία' : 'κατηγορίες'}. Ρίξτε μια ματιά στις τιμές.</p><button type="button" class="lnk" data-a="again">Κάτι διαβάστηκε λάθος; Διορθώστε το κείμενο και ξαναδοκιμάστε</button>` : '')
+      + (again && D.g.length ? `<p class="hint" id="read" tabindex="-1">Διάβασα ${D.g.reduce((s, g) => s + g.i.length, 0)} πιάτα σε ${D.g.length} ${D.g.length === 1 ? 'κατηγορία' : 'κατηγορίες'}. Ρίξτε μια ματιά στις τιμές.</p><button type="button" class="lnk" data-a="again">Κάτι διαβάστηκε λάθος; Διορθώστε το κείμενο και ξαναδοκιμάστε</button>` : '')
       + D.g.map((g, x) => `<div class="cat"><div class="row1">${inp(`g.${x}.n.el`, { ph: 'Κατηγορία, π.χ. Ορεκτικά', label: 'Όνομα κατηγορίας', max: 80 })}${tools('g', x, D.g.length, g.n.el || 'κατηγορία')}</div>${others().length ? fold(`g${x}`, lacks(g.n) ? 'Λείπει μετάφραση για την κατηγορία' : 'Η κατηγορία στις άλλες γλώσσες', more(`g.${x}.n`, { what: 'Κατηγορία', max: 80 })) : ''}
 ${g.i.map((i, y) => { const p = `g.${x}.i.${y}`; return `<div class="item"><div class="row2">${inp(p + '.n.el', { ph: 'Πιάτο', label: 'Όνομα πιάτου', max: 100 })}<input class="in" data-pr="${p}.p" value="${i.p === null || i.p === undefined ? '' : String(i.p).replace('.', ',')}" inputmode="decimal" placeholder="€" aria-label="Τιμή" maxlength="7" autocomplete="off"></div>${fold(`i${x}.${y}`, `${i.out ? '<b>Τελείωσε.</b> ' : ''}${lacks(i.n) ? 'Λείπει μετάφραση' : others().length && i.n.en ? esc(i.n.en) : 'Περιγραφή, αλλεργιογόνα'}`, more(p + '.n', { what: 'Όνομα', max: 100 }) + fld('Περιγραφή', p + '.d.el', { ph: 'Με φρέσκια ντομάτα και δυόσμο', max: 220 }) + (i.d?.el ? more(p + '.d', { what: 'Περιγραφή', max: 220 }) : '') + `<fieldset class="al"><legend>Αλλεργιογόνα</legend>${AL.map((a, k) => `<label class="chip"><input type="checkbox" data-al="${p}" value="${k + 1}"${i.al?.includes(k + 1) ? ' checked' : ''}><span>${a}</span></label>`).join('')}</fieldset><div class="acts">${tick(p + '.out', 'Τελείωσε για σήμερα')}${tick(p + '.kg', 'Τιμή με το κιλό')}</div>` + tools(`g.${x}.i`, y, g.i.length, i.n.el || 'πιάτο'))}</div>`; }).join('')}
 <button type="button" class="plus" data-a="dish" data-i="${x}">+ Πιάτο</button></div>`).join('') + (D.g.length ? `<button type="button" class="plus big" data-a="cat">+ Κατηγορία</button>` : ''),
@@ -63,12 +63,19 @@ ${g.i.map((i, y) => { const p = `g.${x}.i.${y}`; return `<div class="item"><div 
 }[t];
 
 const looks = () => `<div class="looks" role="group" aria-label="Εμφάνιση">${Object.entries(LOOKS).map(([k, [n, bg, fg]]) => `<button type="button" data-a="look" data-i="${k}" aria-pressed="${D.look === k}" style="background:${bg};color:${fg}">${n}</button>`).join('')}</div><fieldset class="al"><legend>Γλώσσες</legend>${DOC.LANGS.map(l => `<label class="chip"><input type="checkbox" data-lang="${l}"${D.langs.includes(l) ? ' checked' : ''}${l === 'el' ? ' disabled' : ''}><span>${NAMES[l]}</span></label>`).join('')}</fieldset>`;
-root.innerHTML = `<div class="form"><div id="mine"></div><section><h2>${{ menu: 'Το μαγαζί', guide: 'Το κατάλυμα', cal: 'Το κατάλυμα' }[t]}</h2><div id="b-base"></div></section><section><h2>${{ menu: 'Τα πιάτα', guide: 'Τι πρέπει να ξέρει ο επισκέπτης', cal: 'Δωμάτια και τιμές' }[t]}</h2><div id="b-body"></div><div id="b-extra"></div></section><section><h2>Η εμφάνιση</h2><div id="b-look"></div></section><section id="dimosieysi"><h2>Έτοιμο;</h2><div id="b-pub"></div></section></div><div class="pv" id="pv"><div class="ph"><iframe src="../p/?preview" title="Προεπισκόπηση, όπως φαίνεται στο κινητό"></iframe></div><button type="button" class="btn dark back" data-a="hide">Πίσω στη φόρμα</button></div><div class="bbar"><button type="button" class="btn o" data-a="show">Δείτε το</button><a class="btn" href="#dimosieysi">Δημοσίευση</a></div>`;
-const frame = $('iframe'), part = k => { $('#b-' + k).innerHTML = k === 'look' ? looks() : k === 'pub' ? pub()  : PART[k](); if (k === 'pub') warn(); }, all = () => ['base', 'body', 'extra', 'look', 'pub'].forEach(part);
+root.innerHTML = `<div class="form"><div id="mine"></div><section><h2>${{ menu: 'Το μαγαζί', guide: 'Το κατάλυμα', cal: 'Το κατάλυμα' }[t]}</h2><div id="b-base"></div></section><section><h2>${{ menu: 'Τα πιάτα', guide: 'Τι πρέπει να ξέρει ο επισκέπτης', cal: 'Δωμάτια και τιμές' }[t]}</h2><div id="b-body" tabindex="-1"></div><div id="b-extra"></div></section><section><h2>Η εμφάνιση</h2><div id="b-look"></div></section><section id="dimosieysi"><h2>Έτοιμο;</h2><div id="b-pub"></div></section></div><div class="pv" id="pv"><div class="ph"><iframe src="../p/?preview" title="Προεπισκόπηση, όπως φαίνεται στο κινητό"></iframe></div><button type="button" class="btn dark back" data-a="hide">Πίσω στη φόρμα</button></div><div class="bbar"><button type="button" class="btn o" data-a="show">Δείτε το</button><a class="btn" href="#dimosieysi">Δημοσίευση</a></div>`;
+// what had the focus has it again after its part is drawn anew, or a keyboard would start from the top of the page every time
+const same = e => e.id ? '#' + e.id : [...e.attributes].filter(a => a.name.startsWith('data-')).map(a => `[${a.name}="${CSS.escape(a.value)}"]`).join('');
+const frame = $('iframe'), part = k => { const box = $('#b-' + k), was = box.contains(document.activeElement) && same(document.activeElement); box.innerHTML = k === 'look' ? looks() : k === 'pub' ? pub() : PART[k](); if (was) box.querySelector(was)?.focus({ preventScroll: true }); if (k === 'pub') warn(); }, all = () => ['base', 'body', 'extra', 'look', 'pub'].forEach(part);
 let ready = false, timer; const show = () => { if (ready) frame.contentWindow.postMessage({ doc: D }, location.origin); };
 addEventListener('message', e => { if (e.source === frame.contentWindow && e.origin === location.origin && e.data?.katofli === 'ready') { ready = true; show(); } });
 // after every change: remember it on this device, show it, and say if it is not published yet
 const keep = () => { const was = dirty; dirty = !!P; if (!save()) note('Ο browser δεν αποθηκεύει εδώ. Μην κλείσετε τη σελίδα πριν δημοσιεύσετε.'); if (dirty !== was) part('pub'); else warn(); clearTimeout(timer); timer = setTimeout(show, 90); };
+// what is wrong is said in words next to its field, and heard with it
+const right = x => { x.removeAttribute('aria-invalid'); if (x.getAttribute('aria-describedby') === 'err') { x.removeAttribute('aria-describedby'); $('#err')?.remove(); } };
+const wrong = (x, text, go = true) => { $('[aria-describedby=err]')?.removeAttribute('aria-describedby'); $('#err')?.remove(); x.closest('details')?.setAttribute('open', ''); x.setAttribute('aria-invalid', 'true'); x.setAttribute('aria-describedby', 'err');
+  (x.closest('.two,.four,.row1,.row2') || x.closest('.fld') || x).insertAdjacentHTML('afterend', `<small class="wrong" id="err">${esc(text)}</small>`); if (go) { note(''); x.focus(); } };
+const NUM = { pr: 'Μια τιμή δεν διαβάζεται. Γράψτε την έτσι: 8,50', n: 'Ένα νούμερο δεν διαβάζεται. Γράψτε το ολόκληρο, χωρίς δεκαδικά: 120' };
 const note = s => { const m = $('#b-msg'); if (m) m.textContent = s; };
 
 // --- publishing
@@ -114,13 +121,13 @@ const refresh = async () => { if (!P || !srv) return; const p = P, r = await cal
   if (r.status === 404) { unpublish(); return note('Η σελίδα έχει διαγραφεί. Ό,τι γράψατε έμεινε εδώ, και μπορείτε να τη δημοσιεύσετε ξανά.'); }
   if (r.status === 401) { shut = { s: 401, slug: p.slug }; mine(); return part('pub'); }
   if (!r.ok) return note(why(r)); info = r.data; if (dirty) { if (r.data.rev !== P.rev) clash = 1; part('pub'); warn(); } else { D = fill(r.data.doc) || D; P.rev = r.data.rev; clash = 0; save(); redraw(); } feeds(); };
-// what would not go up as it is written: said before anything is sent
+// what would not go up as it is written: said before anything is sent, next to its field where there is one
 const lost = () => {
-  const red = $('[data-n][aria-invalid=true],[data-pr][aria-invalid=true]'); if (red) { red.focus(); return red.dataset.pr ? 'Μια τιμή δεν διαβάζεται. Γράψτε την έτσι: 8,50' : 'Ένα νούμερο δεν διαβάζεται. Γράψτε το ολόκληρο, χωρίς δεκαδικά: 120'; }
-  const c = DOC.clean(D), bad = t === 'cal' ? D.rooms.find((r, k) => r.ical?.trim() && c.rooms[k] && !c.rooms[k].ical) : null;
-  if (bad) return `Ο σύνδεσμος ημερολογίου στο «${bad.n.el || 'δωμάτιο'}» δεν είναι από Booking.com, Airbnb ή Vrbo. Διορθώστε τον ή σβήστε τον.`;
-  if (D.m?.trim() && !c.m) { $('[data-p=m]')?.focus(); return 'Το email δεν φαίνεται σωστό.'; }
-  if (t === 'cal' && D.rooms.length > 1 && D.rooms.some(r => !r.n.el?.trim())) return 'Ένα δωμάτιο δεν έχει όνομα.';
+  const red = $('[data-n][aria-invalid=true],[data-pr][aria-invalid=true]'); if (red) { wrong(red, NUM[red.dataset.pr ? 'pr' : 'n']); return true; }
+  const c = DOC.clean(D), bad = t === 'cal' ? D.rooms.findIndex((r, k) => r.ical?.trim() && c.rooms[k] && !c.rooms[k].ical) : -1;
+  if (bad >= 0) { wrong($(`[data-p="rooms.${bad}.ical"]`), `Ο σύνδεσμος ημερολογίου στο «${D.rooms[bad].n.el || 'δωμάτιο'}» δεν είναι από Booking.com, Airbnb ή Vrbo. Διορθώστε τον ή σβήστε τον.`); return true; }
+  if (D.m?.trim() && !c.m) { wrong($('[data-p=m]'), 'Το email δεν φαίνεται σωστό.'); return true; }
+  const bare = t === 'cal' && D.rooms.length > 1 ? D.rooms.findIndex(r => !r.n.el?.trim()) : -1; if (bare >= 0) { wrong($(`[data-p="rooms.${bare}.n.el"]`), 'Ένα δωμάτιο δεν έχει όνομα.'); return true; }
   const over = { menu: () => D.g.length > c.g.length || D.g.some((g, k) => g.i.length > c.g[k].i.length), cal: () => D.rooms.length > c.rooms.length, guide: () => D.places.filter(p => p.n.trim()).length > c.places.length }[t]();
   return over ? `Δεν χωράνε όλα: ${{ menu: 'έως 40 κατηγορίες, με 300 πιάτα η καθεμία', cal: 'έως 12 δωμάτια', guide: 'έως 30 μέρη' }[t]}. Μοιράστε τα σε δύο σελίδες.` : '';
 };
@@ -133,64 +140,71 @@ const feeds = async () => { if (t !== 'cal' || !P || !srv) return; const p = P, 
   fed = { [p.slug]: r.data.feeds.map(f => { if (!f) return ''; const n = esc(f.name || 'δωμάτιο'); return f.bad ? `<p class="gaps">«${n}»: το ημερολόγιο του Booking.com ή του Airbnb δεν διαβάζεται. ${f.n ? 'Μένουν κλειστές όσες νύχτες είχαν διαβαστεί, αλλά οι καινούργιες κρατήσεις δεν φαίνονται.' : 'Οι κρατήσεις από εκεί δεν φαίνονται.'} Πάρτε ξανά τον σύνδεσμο και βάλτε τον στο δωμάτιο.</p>` : `<p class="hint">«${n}»: συνδεδεμένο. ${f.n === 1 ? 'Μία νύχτα είναι κλειστή' : f.n ? `${f.n} νύχτες είναι κλειστές` : 'Καμία νύχτα δεν είναι κλειστή'} από εκεί.</p>`; }).join('') }; box.innerHTML = fed[p.slug]; };
 const act = {
   async publish() {
-    if (!D.n.trim()) { const i = $('[data-p=n]'); i.setAttribute('aria-invalid', 'true'); i.focus(); return; }
-    const no = lost(); if (no) return note(no); const c = DOC.clean(D);
-    if (t === 'cal' && !c.wa && !c.m && !c.p) { note('Γράψτε πού θα έρχονται τα αιτήματα: WhatsApp, email ή τηλέφωνο.'); $('[data-p=wa]').focus(); return; }
-    if (t === 'menu' && D.order && !D.wa && !D.p) { note('Γράψτε πού θα έρχονται οι παραγγελίες: WhatsApp ή τηλέφωνο.'); $('[data-p=wa]').focus(); return; }
+    if (!D.n.trim()) return wrong($('[data-p=n]'), 'Γράψτε πρώτα το όνομα.');
+    const no = lost(); if (no) return no === true || note(no); const c = DOC.clean(D);
+    if (t === 'cal' && !c.wa && !c.m && !c.p) return wrong($('[data-p=wa]'), 'Γράψτε πού θα έρχονται τα αιτήματα: WhatsApp, email ή τηλέφωνο.');
+    if (t === 'menu' && D.order && !D.wa && !D.p) return wrong($('[data-p=wa]'), 'Γράψτε πού θα έρχονται οι παραγγελίες: WhatsApp ή τηλέφωνο.');
     // typing goes on while it uploads; only what was sent counts as published
     busy = true; part('pub'); note('Ανεβαίνει…'); const isNew = !P, sent = JSON.stringify(D), old = id;
     const r = isNew ? await call('new', { method: 'POST', body: { doc: D } }) : await call('page', { method: 'PUT', body: { slug: P.slug, doc: D, rev: P.rev || 0 }, key: P.key });
     busy = false; if (r.status === 409) { clash = 1; part('pub'); return; } if (!r.ok) { part('pub'); return note(why(r)); }
     if (isNew) { shut = null; P = { slug: r.data.slug, key: r.data.key, until: r.data.until, rev: 0 }; info = { until: r.data.until, paid: false }; id = P.slug; tab(id); hit('publish-' + t); } else P.rev = r.data.rev;
     dirty = JSON.stringify(D) !== sent; clash = 0; save(); if (isNew) store.set(slot(old), null); remember(); part('pub'); mine(); note(dirty ? 'Ανέβηκε. Όσα γράψατε στο μεταξύ θέλουν ακόμα ένα πάτημα.' : isNew ? 'Ανέβηκε. Κρατήστε το κλειδί σας, πιο κάτω.' : r.data.live ? 'Οι αλλαγές ανέβηκαν. Σε ένα λεπτό τις βλέπουν όλοι.' : 'Οι αλλαγές ανέβηκαν. Θα φανούν μόλις ανοίξει ξανά η σελίδα.'); feeds();
+    if (document.activeElement === document.body) $('.live a')?.focus({ preventScroll: true });
   },
   async ours() { const r = await alone(() => call(`page?s=${P.slug}&k`, { key: P.key }))(); if (!r) return; if (!r.ok) return note(why(r)); P.rev = r.data.rev; clash = 0; await act.publish(); },
   async theirs() { dirty = false; await refresh(); if (clash || !P) { dirty = true; return; } note('Εδώ βλέπετε τώρα ό,τι έχει ανέβει.'); },
   retry: b => { b.disabled = true; start(); },
   async pay() { if (dirty) await act.publish(); if (dirty) return; note('Ανοίγει η σελίδα πληρωμής…'); hit('pay'); const r = await call('pay', { method: 'POST', body: { slug: P.slug }, key: P.key }); if (r.data?.url) { location.href = r.data.url; return; } if (r.data?.paid) return refresh(); note(why(r)); },
-  async code() { const c = $('#pcode').value.trim(); if (!c) return $('#pcode').focus(); const r = await alone(() => call('page', { method: 'POST', body: { slug: P.slug, code: c }, key: P.key }))(); if (!r) return; if (r.ok) { info = { ...info, paid: true, until: r.data.until, by: r.data.by }; hit('code'); part('pub'); note('Ο κωδικός ισχύει. Καλή δουλειά!'); } else note(r.status === 400 ? 'Ο κωδικός δεν ισχύει, έχει χρησιμοποιηθεί ή είναι για άλλο προϊόν.' : why(r)); },
-  async mail() { const i = $('#pmail'), m = i.value.trim(); if (!i.checkValidity() || (!m && !info?.mail)) { i.setAttribute('aria-invalid', 'true'); return i.focus(); } const r = await alone(() => call('page', { method: 'POST', body: { slug: P.slug, mail: m }, key: P.key }))(); if (!r) return; if (!r.ok) return note(r.status === 400 ? 'Το email δεν φαίνεται σωστό.' : why(r)); info = { ...info, mail: r.data.mail }; part('pub'); $('[data-f=mail] summary')?.focus(); note(m ? 'Θα σας γράψω πριν τελειώσει ο χρόνος.' : 'Δεν θα σταλεί υπενθύμιση.'); },
+  async code() { const c = $('#pcode').value.trim(); if (!c) return $('#pcode').focus(); const r = await alone(() => call('page', { method: 'POST', body: { slug: P.slug, code: c }, key: P.key }))(); if (!r) return; if (r.ok) { info = { ...info, paid: true, until: r.data.until, by: r.data.by }; hit('code'); part('pub'); note('Ο κωδικός ισχύει. Καλή δουλειά!'); } else if (r.status === 400) wrong($('#pcode'), 'Ο κωδικός δεν ισχύει, έχει χρησιμοποιηθεί ή είναι για άλλο προϊόν.'); else note(why(r)); },
+  async mail() { const i = $('#pmail'), m = i.value.trim(); if (!i.checkValidity() || (!m && !info?.mail)) return wrong(i, 'Το email δεν φαίνεται σωστό.'); const r = await alone(() => call('page', { method: 'POST', body: { slug: P.slug, mail: m }, key: P.key }))(); if (!r) return; if (r.status === 400) return wrong(i, 'Το email δεν φαίνεται σωστό.'); if (!r.ok) return note(why(r)); info = { ...info, mail: r.data.mail }; part('pub'); $('[data-f=mail] summary')?.focus(); note(m ? 'Θα σας γράψω πριν τελειώσει ο χρόνος.' : 'Δεν θα σταλεί υπενθύμιση.'); },
   async remove() {
     if (busy) return;
     if (!P) { if (!confirm(`Να σβηστεί το πρόχειρο${D.n ? ` «${D.n}»` : ''} από αυτή τη συσκευή;`)) return; const gone = id; go(drafts().find(d => d.slug !== gone)?.slug || '~' + Date.now()); store.set(slot(gone), null); return redraw(); }
     if (!confirm(`Να διαγραφεί οριστικά η σελίδα «${D.n}»; Το QR της θα πάψει να δουλεύει.`)) return; const r = await alone(() => call('page', { method: 'DELETE', body: { slug: P.slug }, key: P.key }))(); if (!r) return; if (!r.ok && r.status !== 404) return note(why(r)); unpublish(); note('Διαγράφηκε. Ό,τι γράψατε έμεινε εδώ, στη συσκευή σας.'); },
   nokey: () => order({ title: 'Καινούργιο κλειδί', lead: 'Θα σας καλέσω πρώτα, για να μην το πάρει κάποιος άλλος. Μετά σας στέλνω καινούργιο και το παλιό σταματά να ισχύει.', kind: 'Καινούργιο κλειδί', text: `Καλησπέρα σας. Δεν έχω πια το κλειδί της σελίδας μου.\n\nΔιεύθυνση ή όνομα: ${shut?.slug ? new URL('../p/?' + shut.slug, location.href).href : ''}` }),
-  reload: () => location.reload(),
+  reload: () => { const p = store.get('pages', []).find(p => p.slug === shut.slug); return p ? openPage(p.slug, p.key) : location.reload(); },
   order: () => order({ title: 'Πληρωμή με κατάθεση ή IRIS', lead: `${prod.name}, ${price}. Θα σας στείλω στοιχεία για κατάθεση ή IRIS και παραστατικό.`, kind: prod.name, text: `Καλησπέρα σας. Θέλω να κρατήσω: ${prod.name}, ${price}.\n\nΌνομα: ${D.n || ''}${P ? `\nΔιεύθυνση: ${link()}` : ''}\nΣτοιχεία για το παραστατικό (επωνυμία, ΑΦΜ): ` }),
-  async long() { if (!D.n.trim()) { $('[data-p=n]').focus(); return note('Γράψτε πρώτα το όνομα.'); } const no = lost(); if (no) return note(no);
+  async long() { if (!D.n.trim()) return wrong($('[data-p=n]'), 'Γράψτε πρώτα το όνομα.'); const no = lost(); if (no) return no === true || note(no);
     // the address of the owner's Booking.com or Airbnb calendar is private, and nothing here could read it
     const doc = DOC.clean(D), linked = !!doc.rooms?.some(r => r.ical); doc.rooms?.forEach(r => { r.ical = ''; });
     const u = `${new URL('../p/', location.href).href}#${await DOC.pack(doc)}`; $('#long').innerHTML = `<div class="long"><textarea class="in" readonly rows="3" aria-label="Ο σύνδεσμος">${esc(u)}</textarea><div class="acts"><button type="button" class="btn o" data-a="copylong">Αντιγραφή</button><a class="btn o" href="${esc(u)}" target="_blank" rel="noopener">Άνοιγμα</a></div>${u.length < 1000 ? qrBox(u) : '<p class="hint">Είναι πολύ μεγάλος για QR που διαβάζεται εύκολα. Στείλτε τον με μήνυμα ή βάλτε τον στα social σας.</p>'}${linked ? '<p class="gaps">Σε αυτόν τον σύνδεσμο δεν φαίνονται οι κρατήσεις του Booking.com και του Airbnb. Χρειάζεται η δημοσίευση, ή να κλείνετε εσείς τις νύχτες και να βγάζετε νέο σύνδεσμο.</p>' : ''}<p class="hint">Κάθε αλλαγή βγάζει νέο σύνδεσμο, άρα και νέο QR. Κάτω μένει η υπογραφή «Φτιαγμένο στο Κατώφλι».</p></div>`; act.lastLong = u; },
   copylong: async b => { if (await SITE.copy(act.lastLong)) b.textContent = 'Αντιγράφηκε'; }, hello: async b => { if (await SITE.copy(hello(b.dataset.i))) b.textContent = 'Αντιγράφηκε'; }, copy: async b => { if (await SITE.copy(link())) b.textContent = 'Αντιγράφηκε'; }, key: async b => { if (await SITE.copy(editLink())) b.textContent = 'Αντιγράφηκε'; }, copycode: async b => { if (await SITE.copy($('#code').value)) b.textContent = 'Αντιγράφηκε'; },
   png: async b => SITE.save(`qr-${DOC.web(D.n) || 'katofli'}.png`, await SITE.png(b.closest('.qr').querySelector('svg').outerHTML)),
-  show: () => { $('#pv').classList.add('open'); document.documentElement.style.overflow = 'hidden'; $('.back').focus(); }, hide: () => { $('#pv').classList.remove('open'); document.documentElement.style.overflow = ''; $('[data-a=show]').focus(); },
+  show: () => { cover(true); $('.back').focus(); }, hide: () => { cover(false); $('[data-a=show]').focus(); },
   fresh: () => { if (busy) return; go('~' + Date.now()); redraw(); $('[data-p=n]').focus(); },
   look(b) { D.look = b.dataset.i; part('look'); $(`[data-i=${D.look}]`).focus(); keep(); },
-  paste() { pasted = $('#paste').value; const g = DISHES.parse(pasted); if (!g.length) { $('#paste').setAttribute('aria-invalid', 'true'); return $('#paste').focus(); } D.g = g; again = true; part('body'); part('look'); keep(); },
+  paste() { pasted = $('#paste').value; const g = DISHES.parse(pasted); if (!g.length) return wrong($('#paste'), 'Δεν βρήκα πιάτα. Μία γραμμή για κάθε πιάτο, με την τιμή στο τέλος.'); D.g = g; again = true; part('body'); part('look'); keep(); $('#read').focus(); },
   again() { if (!confirm('Θα σβηστούν τα πιάτα που βλέπετε και θα ξαναδιαβαστεί το κείμενο. Να συνεχίσω;')) return; D.g = []; again = false; part('body'); keep(); $('#paste').value = pasted; $('#paste').focus(); },
   // the example fills what is still empty; its phone and address are nobody's, so they stay out
-  demo() { const x = structuredClone(DEMO.menu); D.g = x.g; D.n ||= x.n; for (const k of ['s', 'h', 'note']) if (!D[k]?.el) D[k] = x[k] || {}; all(); keep(); },
+  demo() { const x = structuredClone(DEMO.menu); D.g = x.g; D.n ||= x.n; for (const k of ['s', 'h', 'note']) if (!D[k]?.el) D[k] = x[k] || {}; all(); keep(); $('#b-body').focus({ preventScroll: true }); },
   cat() { D.g.push({ n: { el: '' }, i: [{ n: { el: '' }, d: {}, p: null, al: [] }] }); part('body'); keep(); $(`[data-p="g.${D.g.length - 1}.n.el"]`).focus(); },
   dish(b) { const x = +b.dataset.i; D.g[x].i.push({ n: { el: '' }, d: {}, p: null, al: [] }); part('body'); keep(); $(`[data-p="g.${x}.i.${D.g[x].i.length - 1}.n.el"]`).focus(); },
   place() { D.places.push({ n: '', k: 'food', x: {} }); part('extra'); keep(); $(`[data-p="places.${D.places.length - 1}.n"]`).focus(); },
   room() { D.rooms.push({ n: {}, max: 2, p: [...(D.rooms.at(-1)?.p || [60, 80, 110])], closed: [], ical: '' }); part('body'); part('extra'); keep(); $(`[data-p="rooms.${D.rooms.length - 1}.n.el"]`).focus(); },
-  'room-pick': b => { room = +b.dataset.i; part('extra'); }, m(b) { const [Y, M] = month.split('-').map(Number); month = new Date(Y, M - 1 + +b.dataset.i, 1).toLocaleDateString('sv-SE').slice(0, 7); part('extra'); $(`[data-a=m][data-i="${b.dataset.i}"]`).focus(); },
+  'room-pick': b => { room = +b.dataset.i; part('extra'); }, m(b) { const [Y, M] = month.split('-').map(Number); month = new Date(Y, M - 1 + +b.dataset.i, 1).toLocaleDateString('sv-SE').slice(0, 7); part('extra'); $(`[data-a=m][data-i="${b.dataset.i}"]:not(:disabled),[data-a=m]:not(:disabled)`).focus(); },
   season(b) { const k = +b.dataset.i; D.months[k] = (D.months[k] + 1) % 3; part('extra'); $(`[data-a=season][data-i="${k}"]`).focus(); keep(); },
   night(b) { const c = D.rooms[room].closed, d = b.dataset.d, i = c.indexOf(d); i < 0 ? c.push(d) : c.splice(i, 1); c.sort(); b.setAttribute('aria-pressed', i < 0); b.setAttribute('aria-label', `${b.textContent}, ${i < 0 ? 'κλειστή' : 'ανοιχτή'}`); keep(); },
   up: b => move(b, -1), down: b => move(b, 1),
-  del(b) { const l = at(b.dataset.l), i = +b.dataset.i, x = l[i], name = x.n?.el ?? x.n; if ((name || x.i?.some(d => d.n.el)) && !confirm(name ? `Να διαγραφεί: ${name};` : 'Να διαγραφεί η κατηγορία με τα πιάτα της;')) return; l.splice(i, 1); open.clear(); part('body'); part('extra'); keep(); },
+  del(b) { const l = at(b.dataset.l), i = +b.dataset.i, x = l[i], name = x.n?.el ?? x.n; if ((name || x.i?.some(d => d.n.el)) && !confirm(name ? `Να διαγραφεί: ${name};` : 'Να διαγραφεί η κατηγορία με τα πιάτα της;')) return; l.splice(i, 1); open.clear(); part('body'); part('extra'); keep(); (tool('del', b.dataset.l, Math.min(i, l.length - 1)) || $('#b-body')).focus(); },
 };
-const move = (b, n) => { const l = at(b.dataset.l), i = +b.dataset.i; [l[i], l[i + n]] = [l[i + n], l[i]]; open.clear(); part('body'); part('extra'); keep(); $(`[data-l="${b.dataset.l}"][data-i="${i + n}"][data-a=${n < 0 ? 'up' : 'down'}]:not(:disabled)`)?.focus(); };
+// the button of an item, or the line that opens it while it is closed
+const tool = (a, l, i) => { const b = $(`[data-a=${a}][data-l="${l}"][data-i="${i}"]`), f = b?.closest('details'); return f && !f.open ? f.querySelector('summary') : b; };
+// on a phone the preview covers everything, so nothing behind it can be reached
+const cover = on => { const v = $('#pv'); v.classList.toggle('open', on); document.documentElement.style.overflow = on ? 'hidden' : ''; for (let e = v; e !== document.body; e = e.parentNode) for (const x of e.parentNode.children) if (x !== e) x.inert = on;
+  for (const [k, s] of [['role', 'dialog'], ['aria-modal', 'true'], ['aria-label', 'Προεπισκόπηση']]) on ? v.setAttribute(k, s) : v.removeAttribute(k); };
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('#pv.open')) act.hide(); }); matchMedia('(min-width:861px)').addEventListener('change', e => { if (e.matches) cover(false); });
+const move = (b, n) => { const l = at(b.dataset.l), i = +b.dataset.i; [l[i], l[i + n]] = [l[i + n], l[i]]; const f = b.closest('details')?.dataset.f; open.clear(); if (f) open.add(f.replace(/\d+$/, i + n)); part('body'); part('extra'); keep(); const [a, z] = n < 0 ? ['up', 'down'] : ['down', 'up'], to = tool(a, b.dataset.l, i + n); (to.disabled ? tool(z, b.dataset.l, i + n) : to).focus(); };
 
 root.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) act[b.dataset.a](b); });
 root.addEventListener('toggle', e => { const f = e.target.dataset?.f; if (f) e.target.open ? open.add(f) : open.delete(f); }, true);
 root.addEventListener('focusin', e => { if (e.target.dataset?.p) e.target.was = e.target.value; });
 // as prices are written here: 1.200 is a thousand two hundred, 8,50 is eight and a half
 const figure = v => { const s = v.replace(/[\s€]/g, ''); return Number((/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(s) ? s.replaceAll('.', '') : s).replace(',', '.')); };
-root.addEventListener('input', e => { const x = e.target, d = x.dataset; x.removeAttribute('aria-invalid');
+root.addEventListener('input', e => { const x = e.target, d = x.dataset; right(x);
   if (d.p) at(d.p, x.value);
-  else if (d.pr) { const v = x.value.trim(), n = figure(v); if (v && !(n >= 0 && n < 10_000)) return x.setAttribute('aria-invalid', 'true'); at(d.pr, v ? n : null); }
-  else if (d.n) { const n = figure(x.value); if (!Number.isInteger(n) || !(n >= +(x.min || 0) && n <= +(x.max || 9999))) return x.setAttribute('aria-invalid', 'true'); at(d.n, n); }
+  else if (d.pr) { const v = x.value.trim(), n = figure(v); if (v && !(n >= 0 && n < 10_000)) return wrong(x, NUM.pr, false); at(d.pr, v ? n : null); }
+  else if (d.n) { const n = figure(x.value); if (!Number.isInteger(n) || !(n >= +(x.min || 0) && n <= +(x.max || 9999))) return wrong(x, NUM.n, false); at(d.n, n); }
   else if (d.px) D.sec.find(s => s.k === d.k).ph.find(p => p[0] === d.px)[1] = x.value;
   else if (d.sx) (sec(d.sx).x ??= {})[d.g] = x.value;
   else return;

@@ -7,7 +7,7 @@ const patch = async body => { say('…'); const r = await call('office', { metho
 const out = () => { token = ''; store.set('office', null); $('in').hidden = false; $('office').hidden = true; };
 const load = async () => {
   const r = await call('office', { key: token }); if (r.status === 401) return out(); if (!r.ok || !r.data) { $('in').hidden = false; $('in-msg').textContent = r.status === 503 ? 'Λείπει ο κωδικός: βάλτε ADMIN_PASSWORD (8 χαρακτήρες και πάνω) στο Netlify.' : 'Το γραφείο θέλει τον server στο Netlify. Οι προσκλήσεις πιο κάτω δουλεύουν και χωρίς αυτόν.'; return; }
-  O = r.data; $('in').hidden = true; $('office').hidden = false; draw();
+  O = r.data; const came = $('office').hidden; $('in').hidden = true; $('office').hidden = false; draw(); if (came) { $('office').tabIndex = -1; $('office').focus({ preventScroll: true }); }
 };
 const LABEL = { home: 'Αρχική', katalogos: 'Κατάλογος', odigos: 'Οδηγός', imerologio: 'Ημερολόγιο', elegxos: 'Έλεγχος σελίδας', ektyposi: 'Κάρτες', synergates: 'Συνεργάτες', promitheia: 'Προμήθεια', telos: 'Τέλος ανθεκτικότητας', piata: 'Πιάτα στα αγγλικά', oroi: 'Όροι', en: 'Αγγλική σελίδα', named: 'Έγραψαν το όνομά τους στην αρχική', package: 'Διάλεξαν πακέτο', contact: 'Πάτησαν τηλέφωνο ή email', lead: 'Έστειλαν μήνυμα', 'publish-menu': 'Δημοσίευσαν κατάλογο', 'publish-guide': 'Δημοσίευσαν οδηγό', 'publish-cal': 'Δημοσίευσαν ημερολόγιο', pay: 'Πήγαν για πληρωμή', code: 'Χρησιμοποίησαν κωδικό', check: 'Έκαναν έλεγχο', print: 'Τύπωσαν κάρτα' };
 // what a partner receives with the codes: how to use them, so that nobody has to call and ask
@@ -19,6 +19,7 @@ const money = () => [...O.pages.flatMap(p => p.pays.map(x => ({ ...x, n: p.n, t:
 const csv = () => [['Ημερομηνία', 'Σελίδα', 'Προϊόν', 'Ποσό σε ευρώ', 'Τρόπος'], ...money().map(x => [x.at.slice(0, 10).split('-').reverse().join('/'), x.n.replace(/^[=+@\t-]/, "'$&"), PRODUCTS[x.t].name, x.sum.toFixed(2).replace('.', ','), x.hand ? 'σημειώθηκε στο γραφείο' : 'κάρτα'])].map(r => r.map(c => `"${c.replaceAll('"', '""')}"`).join(';')).join('\r\n');
 $('csv').onclick = () => save(`pliromes-${today}.csv`, new Blob(['\ufeff' + csv()], { type: 'text/csv' }));
 function draw() {
+  const was = document.activeElement?.dataset;
   const year = today.slice(0, 4), pays = money().filter(x => x.at.startsWith(year)), trial = O.pages.filter(p => !p.paid && p.until >= today), soon = O.pages.filter(p => { const d = inDays(p.until); return d >= -7 && d <= (p.paid ? 30 : 5); }).sort((a, b) => (a.until < b.until ? -1 : 1));
   $('csv').hidden = !money().length; $('stat').innerHTML = [['Εισπράξεις ' + year, eur(pays.reduce((s, x) => s + x.sum, 0))], ['Πληρωμένες σελίδες', O.pages.filter(p => p.paid && p.until >= today).length], ['Σε δοκιμή', trial.length], ['Νέα μηνύματα', O.leads.filter(l => !l.done).length]].map(([a, b]) => `<div><span>${a}</span><b>${b}</b></div>`).join('');
   $('set').textContent = [O.card === 'live' ? 'Η πληρωμή με κάρτα είναι ανοιχτή.' : O.card === 'test' ? 'Η πληρωμή με κάρτα είναι σε δοκιμή: κανείς δεν χρεώνεται.' : 'Χωρίς πληρωμή με κάρτα (λείπει το STRIPE_KEY).', O.mail ? 'Οι ειδοποιήσεις έρχονται στο email σας.' : 'Χωρίς ειδοποιήσεις στο email (λείπουν τα MAIL_USER και MAIL_PASS).'].join(' ');
@@ -33,6 +34,7 @@ function draw() {
   const by = {}; Object.values(O.codes).forEach(c => { const k = `${c.by}|${c.t}`; (by[k] ??= [0, 0])[c.used ? 1 : 0]++; }); $('c-list').innerHTML = Object.entries(by).map(([k, [a, b]]) => { const [n, t] = k.split('|'); return `<li><h3>${esc(n)}</h3><p>${PRODUCTS[t]?.name}: ${a} ελεύθεροι, ${b} χρησιμοποιημένοι</p>${a ? `<div class="acts"><button type="button" class="lnk" data-do="free" data-i="${esc(k)}">Αντιγραφή μηνύματος με τους ελεύθερους</button></div>` : ''}</li>`; }).join('');
   const from = new Date(Date.now() - 29 * 864e5).toISOString().slice(0, 10), sum = {}; Object.values(O.hits).forEach(m => Object.entries(m).forEach(([e, d]) => Object.entries(d).forEach(([k, n]) => { if (k >= from) sum[e] = (sum[e] || 0) + n; })));
   $('hits').innerHTML = Object.entries(LABEL).filter(([k]) => sum[k]).map(([k, n]) => `<tr><th scope="row">${n}</th><td class="n">${sum[k].toLocaleString('el-GR')}</td></tr>`).join('') || '<tr><td colspan="2">Καμία επίσκεψη ακόμα.</td></tr>';
+  if (was?.do) document.querySelector(`[data-do="${was.do}"][data-i="${CSS.escape(was.i)}"]`)?.focus({ preventScroll: true });
 }
 $('office').onclick = async e => {
   const b = e.target.closest('[data-do]'); if (!b) return; const { do: a, i } = b.dataset, p = O.pages.find(p => p.slug === i);

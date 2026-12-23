@@ -50,6 +50,7 @@ h2.s,.form h2,.prose h2{font-size:clamp(36px,3.8vw,56px)}
 .mine{display:flex;gap:10px;align-items:center;margin-bottom:30px}.mine .in{margin:0}
 @media(max-width:860px){#build{grid-template-columns:minmax(0,1fr)}
  .pv{position:fixed;inset:0;top:0;z-index:20;background:#1b2027;display:none;padding:0;flex-direction:column}.pv.open{display:flex}.pv .ph{width:100%;margin:0;flex:1;padding:0;border-radius:0;box-shadow:none;min-height:0}.pv iframe{height:100%;aspect-ratio:auto;border-radius:0}.back{display:flex;border-radius:0;min-height:62px}
+ html{scroll-padding-bottom:90px}
  .bbar{display:grid;grid-template-columns:1fr 1fr;gap:10px;position:sticky;bottom:0;z-index:8;margin:0 -20px;padding:10px 20px max(10px,env(safe-area-inset-bottom));background:#fff;border-top:1px solid var(--line)}.bbar .btn{padding:0 10px;min-height:52px}.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){.two{grid-template-columns:minmax(0,1fr)}.two:has([type=time]){grid-template-columns:repeat(2,minmax(0,1fr))}.months{grid-template-columns:repeat(4,minmax(0,1fr))}.row1{grid-template-columns:minmax(0,1fr)}.four.three{grid-template-columns:repeat(3,minmax(0,1fr))}.four.three .fld{font-size:15px}}
 
@@ -88,3 +89,5 @@ h2.s,.form h2,.prose h2{font-size:clamp(36px,3.8vw,56px)}
 .stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:30px}.stat b{display:block;font:400 clamp(34px,4vw,56px)/1 var(--head);font-variant-numeric:lining-nums;margin-top:4px}.stat span{color:var(--soft);font-size:17px}
 @media(max-width:860px){.stat{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .rows{list-style:none;margin:20px 0 0;padding:0}.rows li{padding:18px 0;border-top:1px solid var(--line)}.rows h3{font-size:25px}.rows p{color:var(--soft);font-size:18px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}.rows .acts{margin-top:8px;gap:4px 16px}.rows .done{opacity:.72}
+#read:focus,#b-body:focus{outline:0}.wrong{display:block;margin-top:8px;color:var(--shut);font-weight:600}
+@media(forced-colors:active){.chip input:checked+span,.pill[aria-pressed=true],.days [aria-pressed=true],.looks [aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}}

@@ -98,7 +98,7 @@ packs.forEach(b=>b.onclick=()=>{const first=!pack;pack=b;packs.forEach(o=>{o.cla
   $('extra').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})});
 $('extra').onchange=total;
 const write=()=>{const p=pack.dataset.p,x=picked();letter('Ιστοσελίδα: '+p,`Με ενδιαφέρει: ${p}.${x.length?`\nΜαζί με: ${x.map(b=>`${b.dataset.x} (${b.value} €)`).join(', ')}.`:''}\nΣύνολο: ${cost()}.${liked?`\nΜου άρεσε το δείγμα «${liked}».`:''}\n\nΗ επιχείρησή μου λέγεται: ${typed()}\nΒρίσκεται: \nΣύνδεσμος ή φωτογραφίες: `,`Διαλέξατε: ${$('sumup').lastChild.textContent}, ${cost()}.`);asked=true};
-$('go').onclick=()=>{write();($('f').hidden?$('mail'):$('f')).scrollIntoView({behavior:calm?'auto':'smooth'})};
+$('go').onclick=()=>{write();($('f').hidden?$('mail'):$('f')).scrollIntoView({behavior:calm?'auto':'smooth'});$('pick').tabIndex=-1;$('pick').focus({preventScroll:true})};
 
 // our server, or formspree.io, takes the message and emails it
 $('f').onsubmit=async e=>{e.preventDefault();const need=[$('c-name'),$('c-to')],to=$('c-to').value.trim(),say=t=>$('msg').textContent=t;

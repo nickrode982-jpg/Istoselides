@@ -41,7 +41,7 @@ const order = async ({ title, lead, kind, text }) => {
       if (!n.value.trim() || !okT) { msg.textContent = 'Γράψτε το όνομά σας και ένα σωστό τηλέφωνο ή email.'; return (n.value.trim() ? t : n).focus(); }
       b.disabled = true; msg.textContent = 'Στέλνεται…';
       const r = await call('lead', { method: 'POST', body: { name: n.value, to: t.value, kind, text: box.value, ref: ref() } });
-      if (r.ok) { hit('lead'); form.remove(); box.parentNode.remove(); ways.remove(); $('h2').textContent = 'Το έλαβα'; $('p').textContent = 'Θα σας απαντήσω το συντομότερο. Αν βιάζεστε, καλέστε με.'; msg.textContent = ''; return; }
+      if (r.ok) { hit('lead'); form.remove(); box.parentNode.remove(); ways.remove(); $('h2').textContent = 'Το έλαβα'; $('h2').tabIndex = -1; $('h2').focus(); $('p').textContent = 'Θα σας απαντήσω το συντομότερο. Αν βιάζεστε, καλέστε με.'; msg.textContent = ''; return; }
       b.disabled = false; msg.textContent = 'Δεν στάλθηκε. Δοκιμάστε με email ή τηλέφωνο.'; if (ways.children.length === 1) mine(true);
     }); form.onsubmit = e => { e.preventDefault(); send.click(); }; if (ME.phone) btn('Κλήση', true, 'tel:' + digits(ME.phone));
   } else mine(false);
