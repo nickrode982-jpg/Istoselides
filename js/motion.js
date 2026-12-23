@@ -1,5 +1,6 @@
 // The page answers the visitor: the menu shrinks, each part appears once, a button goes back to the top. With a mouse there is also
-// a light that follows it, cards that lean, a button that is pulled, a ring around the arrow and a softer wheel.
+// a light that follows it, cards that lean, a button that is pulled, a ring around the arrow and a softer wheel. On a phone the light
+// and the lean follow the scrolling instead.
 // Nothing here is needed to use the page, and whoever asks their device for less motion gets none of the movement.
 {
 const root = document.documentElement, all = s => [...document.querySelectorAll(s)], still = matchMedia('(prefers-reduced-motion:reduce)').matches, mouse = matchMedia('(hover:hover) and (pointer:fine)').matches;
@@ -24,15 +25,29 @@ if (!still) {
   document.addEventListener('focusin', e => { const x = e.target.closest('.wait'); if (x) show(x); });
 }
 
+const rooms = all('.hero,.sum,#mail,.top,.sec.dark'), cards = all('.own,.do,.me a,.opt'), phones = all('.phones a');
+if (!still) { rooms.forEach(x => x.classList.add('glow')); cards.forEach(x => x.classList.add('lit')); }
+
+if (!still && !mouse) {
+  const row = document.querySelector('.phones'), near = new Set(), parts = phones.map(a => a.querySelector('.ph')); let due = false; parts.forEach(p => p.classList.add('leans'));
+  const draw = () => {
+    due = false; const w = innerWidth, h = innerHeight, boxes = [...near].map(c => [c, c.getBoundingClientRect()]), side = near.has(row) ? phones.map(a => a.getBoundingClientRect()) : [];
+    for (const [c, r] of boxes) if (c !== row) { const y = h * .5 - r.top; c.style.setProperty('--x', cards.includes(c) ? r.width / 2 + 'px' : w * (.15 + .7 * Math.max(0, Math.min(1, y / r.height))) + 'px'); c.style.setProperty('--y', y + 'px'); }
+    side.forEach((r, i) => { const v = Math.max(-1, Math.min(1, (r.left + r.width / 2 - w / 2) / (w / 2))); parts[i].style.transform = `perspective(1000px) rotateY(${(-9 * v).toFixed(2)}deg)`; });
+  };
+  const ask = () => { if (!due) { due = true; requestAnimationFrame(draw); } };
+  const io = new IntersectionObserver(es => { es.forEach(e => { e.isIntersecting ? near.add(e.target) : near.delete(e.target); }); ask(); }); [...rooms, ...cards, ...(row ? [row] : [])].forEach(x => io.observe(x));
+  addEventListener('scroll', ask, { passive: true, capture: true }); addEventListener('resize', ask);
+}
+
 if (!still && mouse) {
-  const rooms = all('.hero,.sum,#mail,.top,.sec.dark'), cards = all('.own,.do,.me a,.opt'), pull = document.querySelector('#want,.open .btn');
-  rooms.forEach(x => x.classList.add('glow')); cards.forEach(x => x.classList.add('lit'));
+  const pull = document.querySelector('#want,.open .btn');
   const ring = document.createElement('div'); ring.className = 'ring'; ring.setAttribute('aria-hidden', 'true'); document.body.append(ring);
   let x = 0, y = 0, rx, ry, over, due = false, at = [0, 0];
   const light = (list, reach) => list.forEach(c => { const r = c.getBoundingClientRect(), near = x > r.left - reach && x < r.right + reach && y > r.top - reach && y < r.bottom + reach; if (near || c.on) { c.on = near; c.style.setProperty('--x', near ? x - r.left + 'px' : '-999px'); c.style.setProperty('--y', near ? y - r.top + 'px' : '-999px'); } });
   // the place of the card itself, not of the part that leans: otherwise it would chase its own movement
   const lean = (box, part, most) => { box.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = box.getBoundingClientRect(), to = v => (Math.max(-1, Math.min(1, v)) * most).toFixed(2); part.style.transform = `perspective(1000px) rotateX(${to(1 - 2 * (e.clientY - r.top) / r.height)}deg) rotateY(${to(2 * (e.clientX - r.left) / r.width - 1)}deg)`; }); box.addEventListener('pointerleave', () => { part.style.transform = ''; }); part.classList.add('leans'); };
-  all('.phones a').forEach(a => lean(a, a.querySelector('.ph'), 8));
+  phones.forEach(a => lean(a, a.querySelector('.ph'), 8));
   const draw = () => {
     due = false; light(rooms, 0); light(cards, 220);
     let far = 0;
