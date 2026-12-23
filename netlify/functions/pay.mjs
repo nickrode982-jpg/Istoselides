@@ -32,6 +32,9 @@ export const settle = async (store, slug, rec) => {
   return next;
 };
 
+// before a page is deleted: money already paid is noted, and a payment page still open is closed, so nobody pays for something that is gone
+export const finish = async (store, slug, rec) => { const r = await settle(store, slug, rec); if (r?.cs && card()) await stripe(`/${r.cs}/expire`, {}); };
+
 export default async (req, context, store = open()) => {
   if (req.method === 'GET') return json({ card: card(), mail: mailOn() });
   if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405);

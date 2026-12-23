@@ -5,7 +5,7 @@
 // New pages are made in new.mjs. PUT {slug, doc, rev}: rev is the version the change started from; 409 if the page has changed since, from another device or tab. DELETE {slug}, POST {slug, code} (a partner's code) and POST {slug, mail} (where to send a reminder before the time ends; empty for none) need the key.
 import '../../js/doc.js';
 import { DAY, PRODUCTS, bearer, erase, hash, isSlug, json, open, read, same, today, update } from '../lib.mjs';
-import { settle } from './pay.mjs';
+import { finish, settle } from './pay.mjs';
 import { address } from '../mail.mjs';
 
 const { clean, feed } = globalThis.DOC;
@@ -78,12 +78,13 @@ export default async (req, context, store = open()) => {
     return rec ? json({ until: rec.until, live: live(rec), rev: rec.rev }) : now === null ? json({ error: 'not found' }, 404) : json({ error: 'changed', rev: now }, 409);
   }
   if (req.method === 'DELETE') {
-    await erase(store, body.slug, was);
+    try { await finish(store, body.slug, was); } catch (e) { console.error('pay', e.message); return json({ error: 'stripe' }, 502); }
+    await erase(store, body.slug);
     return json({ ok: true });
   }
   if (req.method === 'POST' && typeof body.mail === 'string') {
     const mail = body.mail.trim(); if (mail && (mail.length > 120 || !address(mail))) return json({ error: 'bad mail' }, 400);
-    return await update(store, name, r => { if (!r) return null; const { mail: old, ...rest } = r; return mail ? { ...rest, mail } : rest; }) ? json({ mail }) : json({ error: 'not found' }, 404);
+    return await update(store, name, r => { if (!r) return null; const { mail: old, wrote, ...rest } = r; if (wrote && old === mail) rest.wrote = wrote; return mail ? { ...rest, mail } : rest; }) ? json({ mail }) : json({ error: 'not found' }, 404);
   }
   if (req.method === 'POST') {
     const c = String(body.code).toLowerCase().replace(/[^a-z0-9]/g, '');

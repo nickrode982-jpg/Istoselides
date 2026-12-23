@@ -76,27 +76,36 @@ new IntersectionObserver(([e])=>{const was=inView;inView=e.isIntersecting;if(inV
 
 // a message ready to send, in the email link and in the form
 // what the visitor wrote by hand stays: another choice changes only the opening of a message that has been filled in
-let ready='',head='—';
-function letter(subject,body,note){const t=$('c-txt').value,m='Καλησπέρα σας. '+body+(SITE.ref()?`\n(Από συνεργάτη: ${SITE.ref()})`:''),top=m.split('\n\n')[0],full=ready&&t.includes(ready)?t.replace(ready,()=>m):t.startsWith(head)?top+t.slice(head.length):t.trim()?m+'\n\n'+t.trim():m;ready=m;head=top;$('pick').hidden=false;$('pick').textContent=`${note} ${$('f').hidden?'Το μήνυμα είναι έτοιμο: πατήστε το email, ή πείτε μου τα στο τηλέφωνο.':'Το μήνυμα είναι έτοιμο στη φόρμα. Γράψτε όνομα και τηλέφωνο και στείλτε το.'}`;$('c-txt').value=full;if(typed())$('c-biz').value=typed();if($('to'))$('to').href=`mailto:${ME.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(full)}`}
+let ready='',head='—',subj='Ιστοσελίδα',asked=false,liked='';
+// the email link carries what the form shows, corrections included, and a partner's code even when nothing was chosen
+const link=()=>{const a=$('to'),t=$('c-txt').value,r=SITE.ref(),b=t+(r&&!t.includes(r)?`\n\n(Από συνεργάτη: ${r})`:'');if(a)a.href=b?SITE.mail(subj,b):'mailto:'+ME.email};
+$('c-txt').oninput=link;link();
+function letter(subject,body,note){asked=false;subj=subject;const t=$('c-txt').value;
+  // after «back» the browser keeps the text and not what we know about it
+  if(!ready&&/^Καλησπέρα σας\. (?:Με ενδιαφέρει|Μου άρεσε|Θα ήθελα ένα δείγμα)/.test(t))head=t.split('\n\n')[0];
+  const m='Καλησπέρα σας. '+body+(SITE.ref()?`\n(Από συνεργάτη: ${SITE.ref()})`:''),top=m.split('\n\n')[0],full=ready&&t.includes(ready)?t.replace(ready,()=>m):t.startsWith(head)?top+t.slice(head.length):t.trim()?m+'\n\n'+t.trim():m;ready=m;head=top;$('pick').hidden=false;$('pick').textContent=`${note} ${$('f').hidden?'Το μήνυμα είναι έτοιμο: πατήστε το email, ή πείτε μου τα στο τηλέφωνο.':'Το μήνυμα είναι έτοιμο στη φόρμα. Γράψτε όνομα και τηλέφωνο και στείλτε το.'}`;$('c-txt').value=full;if(typed())$('c-biz').value=typed();link()}
 
 // from a sample: ?d=folder starts the message about it
-{const d=q.get('d'),b=/^[a-z]+$/.test(d||'')&&document.querySelector(`#phones a[href="deigmata/${d}/index.html"] b`);if(b)SITE.server().then(()=>{letter(`Ιστοσελίδα όπως: ${b.textContent}`,`Μου άρεσε το δείγμα «${b.textContent}» και θέλω κάτι αντίστοιχο.\n\nΗ επιχείρησή μου λέγεται: \nΒρίσκεται: \nΣύνδεσμος ή φωτογραφίες: `,`Θέλετε κάτι σαν το «${b.textContent}».`);$('mail').scrollIntoView()})}
+{const d=q.get('d'),b=/^[a-z]+$/.test(d||'')&&document.querySelector(`#phones a[href="deigmata/${d}/index.html"] b`);if(b)SITE.server().then(()=>{liked=b.textContent;letter(`Ιστοσελίδα όπως: ${b.textContent}`,`Μου άρεσε το δείγμα «${b.textContent}» και θέλω κάτι αντίστοιχο.\n\nΗ επιχείρησή μου λέγεται: \nΒρίσκεται: \nΣύνδεσμος ή φωτογραφίες: `,`Θέλετε κάτι σαν το «${b.textContent}».`);$('mail').scrollIntoView()})}
 
 // choosing a package shows the extras and the sum; the button writes the message
 const packs=[...document.querySelectorAll('.bells button')],boxes=[...$('extra').querySelectorAll('input')];let pack;
 const picked=()=>boxes.filter(b=>b.checked&&!b.closest('label').hidden),cost=()=>{const once=+pack.dataset.p.match(/\((\d+)/)[1]+picked().filter(b=>!('year'in b.dataset)).reduce((s,b)=>s+ +b.value,0),year=picked().some(b=>'year'in b.dataset);return`${eur(once)} μία φορά, ${pack.closest('.shopb')?25:30} € τον μήνα${year?' και 90 € κάθε άνοιξη':''}`};
-const total=()=>{$('sumup').innerHTML='<b></b><span></span>';$('sumup').firstChild.textContent=cost();$('sumup').lastChild.textContent=[pack.dataset.p.replace(/ \(.*/,''),...picked().map(b=>b.dataset.x.toLowerCase().replace('google','Google'))].join(' + ')};
+const total=()=>{$('sumup').innerHTML='<b></b><span></span>';$('sumup').firstChild.textContent=cost();$('sumup').lastChild.textContent=[pack.dataset.p.replace(/ \(.*/,''),...picked().map(b=>b.dataset.x.toLowerCase().replace('google','Google'))].join(' + ');
+  // once the message is written, it follows every change of mind
+  if(asked)write()};
 packs.forEach(b=>b.onclick=()=>{const first=!pack;pack=b;packs.forEach(o=>{o.classList.toggle('on',o===b);o.setAttribute('aria-pressed',o===b)});$('extra').hidden=$('total').hidden=false;$('extra').querySelectorAll('[data-shop]').forEach(l=>{l.hidden=!b.closest('.shopb')});total();if(first)SITE.hit('package');
   $('extra').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})});
 $('extra').onchange=total;
-$('go').onclick=()=>{const p=pack.dataset.p,x=picked();letter('Ιστοσελίδα: '+p,`Με ενδιαφέρει: ${p}.${x.length?`\nΜαζί με: ${x.map(b=>`${b.dataset.x} (${b.value} €)`).join(', ')}.`:''}\nΣύνολο: ${cost()}.\n\nΗ επιχείρησή μου λέγεται: ${typed()}\nΒρίσκεται: \nΣύνδεσμος ή φωτογραφίες: `,`Διαλέξατε: ${$('sumup').lastChild.textContent}, ${cost()}.`);($('f').hidden?$('mail'):$('f')).scrollIntoView({behavior:calm?'auto':'smooth'})};
+const write=()=>{const p=pack.dataset.p,x=picked();letter('Ιστοσελίδα: '+p,`Με ενδιαφέρει: ${p}.${x.length?`\nΜαζί με: ${x.map(b=>`${b.dataset.x} (${b.value} €)`).join(', ')}.`:''}\nΣύνολο: ${cost()}.${liked?`\nΜου άρεσε το δείγμα «${liked}».`:''}\n\nΗ επιχείρησή μου λέγεται: ${typed()}\nΒρίσκεται: \nΣύνδεσμος ή φωτογραφίες: `,`Διαλέξατε: ${$('sumup').lastChild.textContent}, ${cost()}.`);asked=true};
+$('go').onclick=()=>{write();($('f').hidden?$('mail'):$('f')).scrollIntoView({behavior:calm?'auto':'smooth'})};
 
 // our server, or formspree.io, takes the message and emails it
 $('f').onsubmit=async e=>{e.preventDefault();const need=[$('c-name'),$('c-to')],to=$('c-to').value.trim(),say=t=>$('msg').textContent=t;
   need[0].setAttribute('aria-invalid',!need[0].value.trim());need[1].setAttribute('aria-invalid',!(/^\S+@\S+\.\S+$/.test(to)||to.replace(/\D/g,'').length>=10));
   const bad=need.find(i=>i.getAttribute('aria-invalid')==='true');if(bad){say('Συμπληρώστε το όνομά σας και ένα σωστό τηλέφωνο ή email.');return bad.focus()}
   $('send').disabled=true;say('Αποστολή…');
-  try{const s=await SITE.server();if(!s&&!ME.form)throw 0;const r=s?await SITE.call('lead',{method:'POST',body:{name:$('c-name').value,to,kind:'Ιστοσελίδα',biz:$('c-biz').value,text:$('c-txt').value,ref:SITE.ref(),site:$('f').elements._gotcha.value}}):await fetch(ME.form,{method:'POST',headers:{Accept:'application/json'},body:new FormData($('f'))});if(!r.ok)throw 0;SITE.hit('lead');$('f').reset();say('Ευχαριστώ! Το μήνυμα στάλθηκε και θα σας απαντήσω σύντομα.')}
+  try{const s=await SITE.server();if(!s&&!ME.form)throw 0;const r=s?await SITE.call('lead',{method:'POST',body:{name:$('c-name').value,to,kind:'Ιστοσελίδα',biz:$('c-biz').value,text:$('c-txt').value,ref:SITE.ref(),site:$('f').elements._gotcha.value}}):await fetch(ME.form,{method:'POST',headers:{Accept:'application/json'},body:new FormData($('f'))});if(!r.ok)throw 0;SITE.hit('lead');$('f').reset();$('pick').hidden=true;ready='';head='—';asked=false;link();say('Ευχαριστώ! Το μήνυμα στάλθηκε και θα σας απαντήσω σύντομα.')}
   catch{say('Δεν στάλθηκε. Δοκιμάστε ξανά σε λίγο.'+(ME.phone?' Ή καλέστε στο '+ME.phone+'.':''))}
   $('send').disabled=false};
 }

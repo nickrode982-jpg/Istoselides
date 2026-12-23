@@ -408,7 +408,7 @@ const priced = line => {
   if (!m || !/[a-zα-ωά-ώ]/i.test(m[1]) || (/\d$/.test(m[1]) && !/\s/.test(m[2]))) return null;
   const parts = [], unit = (m[4] || '').toLowerCase(), byKilo = !!weighed || /κιλ|kg|κ\./.test(unit); let name = m[1], x;
   while ((x = name.match(INNER))) { parts.push([x[1].trim(), num(x[2] || x[3] || x[4])]); name = x[5].trim(); }
-  parts.push([name, num(m[3])]);
+  parts.push([name.replace(/[\s,]+$/, ''), num(m[3])]);
   const out = []; let base = '';
   for (let [k, [n, p]] of parts.entries()) {
     if (k) n = n.replace(/^[\s(\-–—/,+]+/, '');
@@ -433,8 +433,8 @@ const FOOT = /^(?:wi-?fi|password|τηλ[.:έ\s]|κιν[.:]|(?:οι |στις )?
 // tables with a column for each size, a price written first, sizes with bare numbers: all become the line that priced() reads
 const TRAIL = new RegExp(`(${N})\\s*${EUR}\\s*\\(?(?:η |το |ανά )?(${SZ})\\)?(?=\\s*(?:[/,|+\\-–]|$))`, 'gi');
 const tidy = s => { let cols = []; return s.split('\n').map(line => {
-  // «10, 00€», as a photo turned to text often has it
-  let raw = line.replace(/(\d)\s*([.,])\s*(\d\d)(?=\s*(?:€|ευρ|$))/gi, '$1$2$3');
+  // «10, 00€», as a photo turned to text often has it. Only with the cents prices end in: «6, 12€» is six pieces for twelve
+  let raw = line.replace(/(?<!\d)(\d{1,2})\s*([.,])\s*(00|20|50|80|90)(?=\s*(?:€|ευρ|$))/gi, '$1$2$3');
   // «14€ η μερίδα / 38€ το κιλό»: the size before its price, as everywhere else
   if ((raw.match(TRAIL) || []).length > 1) raw = raw.replace(TRAIL, '$2 $1€');
   const c = raw.replace(/\u00a0/g, ' ').trim().split(/\s*\t\s*|\s{3,}/).filter(Boolean), rest = c.slice(1), size = x => SIZE.some(z => z[0].test(x));

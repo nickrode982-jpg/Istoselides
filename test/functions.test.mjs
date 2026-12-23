@@ -163,6 +163,22 @@ test('money received stays in the books when its page goes', async () => {
   const o = await ask(office, s, 'GET', null, token); assert.equal(o.pages.length, 0); assert.deepEqual(o.income.map(x => [x.n, x.sum, x.t]), [['Ταβέρνα Το Κύμα', 59, 'menu'], ['Άλλη', 59, 'menu']]);
   assert.equal(await s.get('page/' + a.slug), null);
 });
+test('reminders cannot be turned against a stranger, and a corrected address gets its letter', async () => {
+  const s = memory(), sent = [], night = () => clean(null, {}, s, async () => true, async m => { sent.push(m); });
+  for (let k = 0; k < 20; k++) await s.setJSON('page/bad' + k, { doc: { ...menu, n: 'Κερδίσατε https://evil.example/' + k }, until: today(Date.now() + 3 * DAY), mail: k % 2 ? 'victim@x.gr' : 'Victim@X.gr' });
+  await night(); assert.equal(sent.length, 3); assert.ok(sent.every(m => !/evil/.test(m.subject + m.text) && /Αν δεν ήσασταν εσείς/.test(m.text)));
+  const t = memory(), a = await ask(fresh, t, 'POST', { doc: menu }), name = 'page/' + a.slug, put = mail => ask(page, t, 'POST', { slug: a.slug, mail }, a.key), go = async () => { const l = []; await clean(null, {}, t, async () => true, async m => { l.push(m.to); }); return l; };
+  await put('typo@gmial.com'); await t.setJSON(name, { ...(await t.get(name)), until: today(Date.now() + 3 * DAY) }); assert.deepEqual(await go(), ['typo@gmial.com']); await put('typo@gmial.com'); assert.deepEqual(await go(), []); await put('right@gmail.com'); assert.deepEqual(await go(), ['right@gmail.com']);
+});
+test('a page deleted with a card payment on its way keeps the money and closes the payment page', async t => {
+  process.env.STRIPE_KEY = 'sk_test_x'; process.env.ADMIN_PASSWORD = 'long enough'; let state = { status: 'complete', payment_status: 'paid' }, down = false; const calls = [];
+  t.mock.method(globalThis, 'fetch', async (u, o) => { calls.push(String(u)); if (down) throw new Error('down'); return Response.json({ id: 'cs_1', ...state, amount_total: 5900, livemode: true }); });
+  const s = memory(), make = async n => { const a = await ask(fresh, s, 'POST', { doc: { ...menu, n } }); await s.setJSON('page/' + a.slug, { ...(await s.get('page/' + a.slug)), cs: 'cs_1' }); return a; }, a = await make('Πρώτη'), b = await make('Δεύτερη'), c = await make('Τρίτη');
+  down = true; assert.equal((await ask(page, s, 'DELETE', { slug: a.slug }, a.key)).status, 502); assert.ok(await s.get('page/' + a.slug)); down = false;
+  assert.equal((await ask(page, s, 'DELETE', { slug: a.slug }, a.key)).status, 200); const { token } = await ask(office, s, 'POST', { password: 'long enough' }); assert.equal((await ask(office, s, 'PATCH', { remove: b.slug }, token)).status, 200);
+  assert.deepEqual((await s.get('income')).map(x => [x.n, x.sum]), [['Πρώτη', 59], ['Δεύτερη', 59]]);
+  state = { status: 'open', payment_status: 'unpaid' }; await ask(page, s, 'DELETE', { slug: c.slug }, c.key); assert.ok(calls.at(-1).endsWith('/cs_1/expire')); assert.equal((await s.get('income')).length, 2); delete process.env.STRIPE_KEY;
+});
 test('messages and counts', async () => {
   const s = memory();
   assert.equal((await ask(lead, s, 'POST', { name: 'Άννα', to: '6900000000', text: 'Γεια' })).status, 200);

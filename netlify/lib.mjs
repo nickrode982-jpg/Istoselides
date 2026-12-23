@@ -35,7 +35,8 @@ export const update = async (store, name, change) => {
 };
 
 // a page goes with everything that belongs to it, except the record of money received, which the owner's books need
-export const erase = async (store, slug, rec) => {
+export const erase = async (store, slug) => {
+  const rec = await store.get('page/' + slug, { type: 'json' });
   if (rec?.pays?.length) await update(store, 'income', all => { const id = x => x.at + x.slug, had = new Set((all || []).map(id)); return [...(all || []), ...rec.pays.map(x => ({ ...x, slug, n: rec.doc.n, t: rec.doc.t })).filter(x => !had.has(id(x)))]; });
   await Promise.all(['page/', 'ical/', 'views/'].map(p => store.delete(p + slug)));
 };
