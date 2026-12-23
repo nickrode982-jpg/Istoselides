@@ -8,6 +8,8 @@ const { parse, find } = globalThis.DISHES;
 const flat = s => parse(s).map(g => `${g.n.el}: ${g.i.map(i => `${i.n.el} ${i.p}${i.kg ? 'kg' : ''}${i.d.el ? ` (${i.d.el})` : ''}`).join(' | ')}`);
 
 const CASES = [
+  ['numbered sections and dishes', '1) ΟΡΕΚΤΙΚΑ\n1.1 Τζατζίκι 4,00\n1.2 Τυροκαυτερή 4,50\n2) ΣΑΛΑΤΕΣ\n2.1 Χωριάτικη 8,00', ['Ορεκτικά: Τζατζίκι 4 | Τυροκαυτερή 4.5', 'Σαλάτες: Χωριάτικη 8']],
+  ['one price over a list, the old price in brackets, the price of the day in capitals', 'Κοκτέιλ 10€\nMojito\nAperol Spritz\n\nΨάρια\nΤσιπούρα 18€ (από 22€)\nΣαργός......ΤΙΜΗ ΗΜΕΡΑΣ', ['Κοκτέιλ: Mojito 10 | Aperol Spritz 10', 'Ψάρια: Τσιπούρα 18 | Σαργός null (ΤΙΜΗ ΗΜΕΡΑΣ)']],
   ['house wine by the size, no price lost', 'ΚΡΑΣΙΑ\nΧύμα κρασί μισόκιλο 5€ κιλό 9€\nΚρασί λευκό τέταρτο 3€ μισό 5€ κιλό 9€\nΡετσίνα μισό λίτρο 5€, ένα λίτρο 9€\nΡοζέ ένα κιλό 9€', ['Κρασιά: Χύμα κρασί (μισόκιλο) 5 | Χύμα κρασί (κιλό) 9 | Κρασί λευκό (τέταρτο) 3 | Κρασί λευκό (μισό) 5 | Κρασί λευκό (κιλό) 9 | Ρετσίνα (μισό λίτρο) 5 | Ρετσίνα (ένα λίτρο) 9 | Ροζέ 9kg']],
   ['the size of a bottle and a price without cents', 'ΜΠΥΡΕΣ\nΜΥΘΟΣ 0,5 4€\nΑΛΦΑ 0,33 3€\nFix 0,33/0,50 3€/4€\nΚάιζερ 0,33 3', ['Μπίρες: Μύθος 0,5lt 4 | Άλφα 0,33lt 3 | Fix (0,33lt) 3 | Fix (0,50lt) 4 | Κάιζερ 0,33lt 3']],
   ['from a photo: the letter O for a zero', 'ΟΡΕΚΤΙΚΑ\nΤζατζίκι 4,OO\nΦέτα 5,O0€', ['Ορεκτικά: Τζατζίκι 4 | Φέτα 5']],
@@ -82,6 +84,10 @@ test('what is in a dish is translated only when every word of it is known', () =
 });
 test('a section and a dish of the same name', () => {
   const [g] = parse('Σάντουιτς\nΣάντουιτς 4€'); assert.equal(g.n.en, 'Sandwiches'); assert.equal(g.i[0].n.en, 'Sandwich');
+});
+test('marks beside a name do not hide its translation, and the asterisk is explained to every guest', () => {
+  const g = parse('Μεζέδες\nΦάβα (vegan) 6€\nΧωριάτικη (1,7) 8€\nΚαλαμαράκια κτψ 9€\nΓαύρος* 8€\n*κατεψυγμένο'); assert.deepEqual(g[0].i.map(i => i.n.en.match(/\([^()]*\)$/)?.[0]), ['(vegan)', '(1,7)', '(frozen)', undefined]);
+  assert.match(g.note.en, /asterisk/); assert.equal(g[0].i[3].d.el, undefined); assert.equal(parse('Φάβα 6€').note, undefined); assert.ok(g[0].i.every(i => !i.al.length));
 });
 test('margherita is a pizza among the pizzas only', () => {
   const [a, b] = parse('Πίτσες\nΜαργαρίτα 8€\nΣπέσιαλ 9€\n\nΚοκτέιλ\nΜαργαρίτα 9€\nΜοχίτο 9€'); assert.equal(a.i[0].n.en, 'Pizza Margherita'); assert.equal(a.i[0].n.el, 'Μαργαρίτα'); assert.equal(b.i[0].n.en, undefined);

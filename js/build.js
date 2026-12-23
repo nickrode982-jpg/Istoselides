@@ -181,7 +181,7 @@ const act = {
   show: () => { cover(true); $('.back').focus(); }, hide: () => { cover(false); $('[data-a=show]').focus(); },
   fresh: () => { if (busy) return; go('~' + Date.now()); redraw(); $('[data-p=n]').focus(); },
   look(b) { D.look = b.dataset.i; part('look'); $(`[data-i=${D.look}]`).focus(); keep(); },
-  paste() { pasted = $('#paste').value; const g = DISHES.parse(pasted); if (!g.length) return wrong($('#paste'), 'Δεν βρήκα πιάτα. Μία γραμμή για κάθε πιάτο, με την τιμή στο τέλος.'); D.g = g; again = true; part('body'); part('look'); keep(); $('#read').focus(); },
+  paste() { pasted = $('#paste').value; const g = DISHES.parse(pasted); if (!g.length) return wrong($('#paste'), 'Δεν βρήκα πιάτα. Μία γραμμή για κάθε πιάτο, με την τιμή στο τέλος.'); D.g = g; if (g.note && !D.note.el) { D.note = g.note; part('base'); } again = true; part('body'); part('look'); keep(); $('#read').focus(); },
   again() { if (!confirm('Θα σβηστούν τα πιάτα που βλέπετε και θα ξαναδιαβαστεί το κείμενο. Να συνεχίσω;')) return; D.g = []; again = false; part('body'); keep(); $('#paste').value = pasted; $('#paste').focus(); },
   // the example fills what is still empty; its phone and address are nobody's, so they stay out
   demo() { const x = structuredClone(DEMO.menu); D.g = x.g; D.n ||= x.n; for (const k of ['s', 'h', 'note']) if (!D[k]?.el) D[k] = x[k] || {}; all(); keep(); $('#b-body').focus({ preventScroll: true }); },

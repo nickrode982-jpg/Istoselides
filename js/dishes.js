@@ -48,6 +48,7 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Σάντουιτς|Sandwiches|Sandwiches|Sandwichs
 Τοστ|Toasted sandwiches|Toasts|Croques
 Μπέργκερ|Burgers|Burger|Burgers
+Φρέσκα ψάρια|Fresh fish|Frischer Fisch|Poisson frais
 Βάφλες|Waffles|Waffeln|Gaufres
 Κρύα ροφήματα|Cold drinks|Kalte Getränke|Boissons fraîches
 Ζεστά ροφήματα|Hot drinks|Heiße Getränke|Boissons chaudes
@@ -597,6 +598,9 @@ const ALONE = new RegExp(`^(?:€\\s*${N}|${N}\\s*${EUR}|\\d{1,3}[.,]\\d{1,2})\\
 // «Νερό 1,5lt», «Αστακομακαρονάδα (για 2 άτομα)»: the quantity goes along with the translation
 const QTY = /^(.*\S)\s+\(?(\d[\d.,]*)\s?(ml|lt|l|λτ|cl|kg|gr|g|γρ|τεμ(?:άχια)?)\.?\)?$/i, FOR = /^(.*\S)\s+\(?για (\d) άτομα\)?$/i;
 const look = (el, section) => { const d = find(el, section); if (d) return d; const q = el.match(QTY), f = !q && el.match(FOR), b = (q || f) && find((q || f)[1]);
+  // «Χωριάτικη (7)», «Φάβα (vegan)», «Τσιπούρα (400-600γρ)», «Καλαμαράκια κτψ»: the mark goes along as it is. The numbers are not ticked as allergens: every menu counts them its own way
+  if (!b) { const k = el.match(/^(.*\S)\s+(?:([(\[](?:[\d\s.,\-–]+(?:γρ\.?|gr?|kg|ml|lt)?|v|vg|gf|vegan|vegetarian)[)\]])|\(?(κτψ|κατ|κατεψ|κατεψυγμέν(?:ο|α|η|ες|ος|οι))\.?\)?)$/i), n = k && find(k[1]);
+    if (n) return { el, ...Object.fromEntries([['en', 'frozen'], ['de', 'tiefgekühlt'], ['fr', 'surgelé']].map(([l, f]) => [l, `${n[l]} ${k[2]?.replace(/γρ\.?/i, 'g') ?? `(${f})`}`])) }; }
   // «Ούζο καραφάκι»: the dish and its size
   if (!b) { const z = el.match(/^(.*?\S)\s+\(?((?:μισ[όο]|ένα)\s?(?:κιλ[όο]|λίτρο)|[^\s()]+)\)?$/i), of = z && SIZE.find(x => x[0].test(z[2])), n = of && find(z[1]); return n && { el, en: `${n.en} (${of[1]})`, de: `${n.de} (${of[2]})`, fr: `${n.fr} (${of[3]})` }; }
   const u = q && ({ lt: 'l', λτ: 'l', gr: 'g', γρ: 'g' }[q[3].toLowerCase()] ?? q[3]), t = l => (f ? ` (${{ en: 'for', de: 'für', fr: 'pour' }[l]} ${f[2]}${l === 'de' ? ' Personen' : ''})` : /^τεμ/i.test(u) ? ` (${q[2]} ${{ en: 'pieces', de: 'Stück', fr: 'pièces' }[l]})` : ` ${l === 'en' ? q[2].replace(',', '.') : q[2].replace('.', ',')} ${u}`);
@@ -636,7 +640,7 @@ const SZ = '(?:μικρ(?:[όήο]ς?|[έε]ς|[άα])|μεγάλ(?:[οηό]ς?|
 const FIRST = new RegExp(`^(€\\s*${N}|${N}\\s*${EUR}|\\d{1,3}[.,]\\d{2})[\\s:.\\-–—]*([Α-ΩΆ-ΏA-Z].*)$`, 'i'), EACH = new RegExp(`(^|\\s)(${SZ})\\s+(${N})(?=\\s*(?:[/,|]|$|\\s${SZ}\\s))`, 'gi');
 const ONE = new RegExp(`(\\S\\s+)(${N})(?=\\s*[/,|]\\s*${SZ}\\s+${N})`, 'i');
 // what stands at the foot of a printed menu and is no dish: the network and its password, the phone, the lines the law asks for
-const FOOT = /^(?:wi-?fi|password|τηλ[.:έ\s]|κιν[.:]|(?:οι |στις )?τιμές |αγορανομικ|υπεύθυνος|ο καταναλωτής|καλή όρεξη|(?:σας )?ευχαριστούμε|το κατάστημα (?:διαθέτει|υποχρεούται)|the consumer|οδός |διεύθυνση|delivery|instagram|facebook|www\.)|^(?=(?:\D*\d){10})[\d\s+()/\-]+$/i;
+const FOOT = /^(?:[(*)\s:=]*(?:τα\s+)?κατεψυγμέν(?:ο|α)(?:\s+προϊόν(?:τα)?)?\.?$|wi-?fi|password|τηλ[.:έ\s]|κιν[.:]|(?:οι |στις )?τιμές |αγορανομικ|υπεύθυνος|ο καταναλωτής|καλή όρεξη|(?:σας )?ευχαριστούμε|το κατάστημα (?:διαθέτει|υποχρεούται)|the consumer|οδός |διεύθυνση|delivery|instagram|facebook|www\.)|^(?=(?:\D*\d){10})[\d\s+()/\-]+$/i;
 // tables with a column for each size, a price written first, sizes with bare numbers: all become the line that priced() reads
 const TRAIL = new RegExp(`(${N})\\s*${EUR}\\s*\\(?(?:η |το |ανά )?(${SZ})\\)?(?=\\s*(?:[/,|+\\-–]|$))`, 'gi');
 const V = '(0[.,](?:1|2|20|25|3|33|330|4|40|5|50|500|7|70|75|750|187|375))', LT = '\\s*(?:lt?|λτ)?\\.?', EU = '(\\d{1,3}(?:[.,]\\d{1,2})?)\\s*€?', BOTTLE = new RegExp(`\\s${V}${LT}(?=\\s+${EU}\\s*$)`, 'i'), BOTH = new RegExp(`\\s${V}${LT}\\s*/\\s*${V}${LT}\\s+${EU}\\s*/\\s*${EU}\\s*$`, 'i');
@@ -644,7 +648,9 @@ const V = '(0[.,](?:1|2|20|25|3|33|330|4|40|5|50|500|7|70|75|750|187|375))', LT 
 // a menu copied from a post has pictures and arrows between the words, and one from a photo has Latin letters inside Greek ones
 const PICS = /\s*(?:\d\ufe0f?\u20e3|[\p{Extended_Pictographic}\u{1f1e6}-\u{1f1ff}\u{1f3fb}-\u{1f3ff}\ufe0f\u200d\u2190-\u21ff\u25a0-\u27ff\u2b00-\u2bff])+[^\S\t]*/gu, LATIN = 'ABEZHIKMNOPTYXaoikpvxu', GREEK = 'ΑΒΕΖΗΙΚΜΝΟΡΤΥΧαοικρνχυ';
 const oneScript = w => { if (!/[α-ωά-ώ]/i.test(w) || !/[a-z]/i.test(w)) return w; const x = w.replace(/[a-z]/gi, c => GREEK[LATIN.indexOf(c)] ?? c); return /[a-z]/i.test(x) ? w : x; };
-const tidy = s => { let cols = []; return s.split('\n').map(was => {
+const tidy = s => { let cols = []; const lines = s.split('\n'), numbered = lines.filter(l => /^\s*[1-9]\d?\.\d{1,2}\.?\s+[Α-ΩΆ-ΏA-Z]/.test(l)).length > 1; return lines.map(was => {
+  // «1) ΟΡΕΚΤΙΚΑ», «1.1 Τζατζίκι», and the old price in «10€ (από 12€)»
+  was = was.replace(/^\s*\d{1,2}[.)]\s+(?=[Α-ΩΆ-ΏA-Z])/, '').replace(numbered ? /^\s*[1-9]\d?\.\d{1,2}\.?\s+(?=[Α-ΩΆ-ΏA-Z])/ : /^$/, '').replace(/(€.*?)\s*\((?:από|αρχικ[ήη]|ήταν)\s+€?\s*\d{1,3}(?:[.,]\d{1,2})?\s*€?\)\s*$/i, '$1');
   // *bold* as messages write it, «Φέτα -> 5€», «Φέτα5€», 4'50, and the «από 4,50 €» of the delivery apps
   const line = was.replace(PICS, ' ').replace(/^\s*#+\s+|\*{2,}|__/g, '').replace(/^(\s*(?:[-•]\s*)?)\*([^*]+)\*/, '$1$2').replace(/\s*(?:[=\-–—]*>|=+)\s*(?=€?\s*\d)/, ' ').replace(/([α-ωά-ώa-z)]{2})(\d{1,3}(?:[.,]\d{1,2})?\s*€\s*)$/i, '$1 $2').replace(/(\d)['’](\d\d)(?=\s*(?:€|$))/g, '$1,$2').replace(/(^|\s)από\s+(?=€?\s*\d{1,3}(?:[.,]\d{1,2})?\s*€?\s*$)/i, '$1').replace(/[\p{L}\u0301]+/gu, oneScript).replace(/(μισ[όο])?\s(?:το |ανά |ένα |1 )?κιλ[όο]\s+(\d{1,3}(?:[.,]\d{1,2})?)\s*€?\s*$/i, (m, half, p, at, all) => (half || /\d\s*€|\d[.,]\d|\d\s*$/.test(all.slice(0, at)) ? m : ` ${p}€ το κιλό`));
   // «10, 00€», as a photo turned to text often has it. Only with the cents prices end in: «6, 12€» is six pieces for twelve
@@ -668,7 +674,7 @@ const tidy = s => { let cols = []; return s.split('\n').map(was => {
   if (ONE.test(l)) return l.replace(ONE, '$1$2€');
   return plainRow; }).join('\n'); };
 // «Τιμή» in words: the dish stays, without a price
-const ASK = /^([Α-ΩΆ-ΏA-Z].*?)\s*(?:[:\-–—(|]|[.…]{2,}|\s{2,})\s*((?:ρωτήστε|κατόπιν|τιμή ημέρας|ανάλογα)[^()\d]*)\)?$/i;
+const ASK = /^([Α-ΩΆ-ΏA-Z].*?)\s*(?:[:\-–—(|]|[.…]{2,}|\s{2,})\s*((?:ρωτ[ήη]στε|κατ[όο]πιν|τιμ[ήη] ημ[έε]ρας|αν[άα]λογα)[^()\d]*)\)?$/i;
 // «Tzatziki / Τζατζίκι»: two names for one dish. Only where the foreign ones say what the list says, so that «Μπύρα - Heineken» stays whole
 const pair = x => { const b = x.match(/^([^()]+?)\s*\(([^()]+)\)$/), p = b ? b.slice(1) : x.split(/\s+[-–—/|]\s+|\s*\|\s*/); if (p.length > 2 && p.every((y, i) => /[α-ωά-ώ]/i.test(y) === !i)) p.length = 2; if (p.length !== 2) return null; const gr = p.map(y => /[α-ωά-ώ]/i.test(y)), la = p.map(y => /[a-z]{3}/i.test(y)); return gr[0] !== gr[1] && la[+gr[0]] && !la[+gr[1]] ? [p[+gr[1]], p[+gr[0]]] : null; };
 // the few words that stand beside a dish on every menu
@@ -790,14 +796,14 @@ const twoNames = g => { const all = [...g.map(o => [o, pair(o.n.el), true]), ...
   if (all.filter(x => x[4]).length > 1) for (const [o, el, en, sec, sure] of all) o.n = sure ? { ...named(calm(el), '', sec), en } : { ...o.n, en }; return g; };
 const ALL = new RegExp(`^(.*\\S)\\s*[(\\-–:]\\s*(?:όλα|όλες|όλοι)\\s+(?:από\\s+|στα\\s+)?(${N})\\s*${EUR}?\\)?$`, 'i');
 const MANY = /^(?:\d{1,3}[.,]\d{1,2}\s*€?\s+)+\d{1,3}[.,]\d{1,2}\s*€?$/;
-const parse = s => {
-  s = tidy(s);
-  const known = l => { const k = norm(l.replace(/\s*\([^)]*\)$|:$/g, '')); return groups.some((x, i) => norm(x.el) === k || (!i && x.i.some(d => norm(d.el) === k))); };
+const parse = raw => {
+  const s = tidy(raw), stars = /^\s*\(?\*+\)?\s*[:=]?\s*(?:τα\s+)?κατεψ/im.test(DOC.plain(raw));
+  const known = l => { const k = norm(l.replace(/\s*\([^)]*\)$|:$/g, '')); return groups.some((x, i) => norm(x.el) === k || (!i && x.i.some(d => d.en.toLowerCase() === k)) || (!i && x.i.some(d => norm(d.el) === k))); };
   let gap = false; const L = [];
   for (const raw of s.split('\n')) { const l = raw.replace(/\s+/g, ' ').trim(); if (l && !FOOT.test(l)) { const m = l.match(/^([^:\d]{3,40}):\s+(.*[α-ωά-ώa-z]{3}.*\d.*)$/i); if (m && known(m[1])) L.push({ l: m[1] + ':', gap }, { l: m[2], gap: false }); else L.push({ l, gap }); } gap = !l; }
   const low = l => /^[(a-zα-ωά-ώ]/.test(l);
   // «Μεζέδες (όλα 5€)»: the same price for every name under it
-  L.forEach((x, i) => { const m = x.l.match(ALL); if (!m) return; let k = i + 1; for (; L[k] && !L[k].gap && !low(L[k].l) && !known(L[k].l) && !priced(L[k].l); k++) L[k].l += ` ${m[2]}€`; if (k > i + 1) x.l = m[1] + ':'; });
+  L.forEach((x, i) => { const own = priced(x.l), m = x.l.match(ALL) || (own?.length === 1 && known(own[0].n.el) && L[i + 2] && [1, 2].every(n => !L[i + n].gap && !low(L[i + n].l) && !known(L[i + n].l) && !/\d/.test(L[i + n].l)) && [0, own[0].n.el, own[0].p]); if (!m) return; let k = i + 1; for (; L[k] && !L[k].gap && !low(L[k].l) && !known(L[k].l) && !priced(L[k].l); k++) L[k].l += ` ${m[2]}€`; if (k > i + 1) x.l = m[1] + ':'; });
   // the names over line i that still wait for a price, up to the section they are in
   const wait = i => { const a = []; for (let k = i - 1; k >= 0 && !priced(L[k].l) && !ALONE.test(L[k].l); k--) { if (known(L[k].l)) return a; if (!low(L[k].l) && !/,|^(?:Με|Σε|Από|Και) /.test(L[k].l)) a.unshift(L[k]); } return Object.assign(a, { loose: true }); };
   for (let i = L.length - 1; i > 0; i--) { const p = L[i].l.match(MANY) && L[i].l.match(/\d{1,3}[.,]\d{1,2}/g); if (p && wait(i).length === p.length) L.splice(i, 1, ...p.map(l => ({ l, gap: false }))); }
@@ -809,7 +815,7 @@ const parse = s => {
   const about = k => low(L[k].l) || ((/,/.test(L[k].l) || /^(?:Με|Σε|Από|Και) /.test(L[k].l)) && !known(L[k - 1].l) && (L[k - 1].l !== L[k - 1].l.toUpperCase() || L[k].l === L[k].l.toUpperCase()));
   for (let i = L.length - 1; i > 0; i--) if (ALONE.test(L[i].l)) { const k = i > 1 && about(i - 1) && !priced(L[i - 2].l) ? i - 2 : i - 1; if (!priced(L[k].l)) { L[k].l += ' ' + L[i].l; L.splice(i, 1); } }
   // empty lines mean something only where they are not between all the lines
-  const blanks = L.filter(x => x.gap).length, spaced = blanks > 0 && blanks < L.length * .6, rows = L.map(x => (x.open ? [{ n: named(x.l.slice(0, 100)), d: {}, p: null, al: [] }] : priced(x.l)) || (ASK.test(x.l) && !low(x.l) ? (([, a, b]) => [{ n: named(calm(a)), d: { el: b.trim() }, p: null, al: [] }])(x.l.match(ASK)) : null) || (/\d\s*€|€\s*\d/.test(x.l) && !low(x.l) ? [{ n: named(x.l.slice(0, 100)), d: {}, p: null, al: [] }] : null)), g = [];
+  const blanks = L.filter(x => x.gap).length, spaced = blanks > 0 && blanks < L.length * .6, rows = L.map(x => (x.open ? [{ n: named(x.l.slice(0, 100)), d: {}, p: null, al: [] }] : priced(x.l)) || (ASK.test(x.l) && !low(x.l) && !known(x.l) ? (([, a, b]) => [{ n: named(calm(a)), d: { el: b.trim() }, p: null, al: [] }])(x.l.match(ASK)) : null) || (/\d\s*€|€\s*\d/.test(x.l) && !low(x.l) ? [{ n: named(x.l.slice(0, 100)), d: {}, p: null, al: [] }] : null)), g = [];
   // a line with a price that could not be read stays a dish without one, for the owner to see and fix
   L.forEach(({ l, gap }, i) => { const last = g.at(-1);
     if (rows[i]) { if (!last) g.push({ n: named('Κατάλογος'), i: [] }); g.at(-1).i.push(...rows[i]); return; }
@@ -825,7 +831,7 @@ const parse = s => {
   // «Burger - μπιφτέκι, τσένταρ, μαρούλι - 9,50»: what comes after the dash is what is in it
   for (const i of g.flatMap(x => x.i)) { const m = !i.d.el && i.n.el.match(/^(.{3,60}?)\s[-–—]\s([α-ωά-ώa-z][^,]*,.+)$/); if (m) { i.n = named(m[1]); i.d.el = m[2].slice(0, 220); } }
   for (const { d } of g.flatMap(x => x.i)) if (d.el) Object.assign(d, beside(d.el));
-  return twoNames(g.filter(x => x.i.length));
+  const out = twoNames(g.filter(x => x.i.length)); if (stars) out.note = { el: 'Τα κατεψυγμένα σημειώνονται με αστερίσκο.', en: 'Frozen products are marked with an asterisk.', de: 'Tiefgekühlte Produkte sind mit einem Sternchen gekennzeichnet.', fr: 'Les produits surgelés sont signalés par un astérisque.' }; return out;
 };
 return { groups, find, look, beside, parse };
 })();
