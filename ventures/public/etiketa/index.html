@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ετικέτα: για λάδι, μέλι και ό,τι φτιάχνεις</title>
+<meta name="description" content="Φτιάξε την ετικέτα του λαδιού, του μελιού ή της μαρμελάδας σου. Τη βλέπεις στο μπουκάλι σε 3D, με τις υποχρεωτικές ενδείξεις στη θέση τους, και παίρνεις αρχείο για τον τυπογράφο. 59 €.">
+<meta property="og:title" content="Ετικέτα: για λάδι, μέλι και ό,τι φτιάχνεις">
+<meta property="og:description" content="Τη βλέπεις στο μπουκάλι την ώρα που τη φτιάχνεις, με τις υποχρεωτικές ενδείξεις στη θέση τους.">
+<meta property="og:image" content="/etiketa/share.png">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="split">
+<div class="stage"><canvas id="b3" tabindex="0" role="img" aria-label="Η ετικέτα πάνω στη συσκευασία. Με τα βελάκια γυρίζει."></canvas><div id="flat" hidden></div>
+<div class="turn" role="group" aria-label="Προβολή"><button type="button" data-t="0" aria-pressed="false">Μπροστά</button><button type="button" data-t="info" aria-pressed="false">Ενδείξεις</button><button type="button" data-t="story" aria-pressed="false">Ιστορία</button><button type="button" data-t="flat" aria-pressed="false">Απλωμένη</button></div></div>
+<main>
+<header><a class="brand" href="./">Ετικέτα</a><a href="#timi">59 €</a></header>
+<h1 id="h">Το λάδι σου είναι καλό. Δείξ’ το.</h1>
+<p class="lead">Διάλεξε ζωγραφιά, γράψε δυο λόγια και δες την ετικέτα πάνω στο μπουκάλι. Οι ενδείξεις που ζητά ο νόμος μπαίνουν στη θέση τους και στο σωστό μέγεθος.</p>
+<form id="f" novalidate>
+<section><h2>Τι βάζεις μέσα;</h2><div class="pick" id="k" role="group" aria-label="Προϊόν"></div><div class="pick" id="fmt" role="group" aria-label="Συσκευασία"></div></section>
+<section><h2>Διάλεξε ζωγραφιά</h2><div class="arts" id="arts" role="group" aria-label="Ζωγραφιά"></div><div class="dyes" id="dyes" role="group" aria-label="Χρώματα"></div><div class="pick" id="fonts" role="group" aria-label="Γράμματα"></div><button type="button" id="luck">Κάνε μου έκπληξη</button></section>
+<section><h2>Πώς το λένε;</h2>
+<label>Όνομα στην ετικέτα<input id="name" maxlength="28"></label>
+<label>Παραγωγός ή μάρκα<input id="brand" maxlength="32"></label>
+<label>Η ιστορία του, με δικά σου λόγια<textarea id="story" rows="4" maxlength="320"></textarea></label></section>
+<section><h2>Τι ζητά ο νόμος</h2>
+<label>Ονομασία του τροφίμου<input id="legal" maxlength="60" list="legals"><datalist id="legals"></datalist></label>
+<div class="two"><label>Καθαρή ποσότητα<input id="net" inputmode="decimal" maxlength="6"></label><label>Μονάδα<select id="unit"><option>ml</option><option>L</option><option>g</option><option>kg</option></select></label></div>
+<label id="lo"><span>Προέλευση</span><input id="origin" maxlength="160"></label>
+<label id="li">Συστατικά<textarea id="ing" rows="2" maxlength="400" placeholder="Βερίκοκα 60 %, ζάχαρη, χυμός λεμονιού, *αμύγδαλα*"></textarea></label>
+<label>Φύλαξη<input id="store" maxlength="160"></label>
+<label>Ποιος το συσκευάζει, με πλήρη διεύθυνση<input id="who" maxlength="160" placeholder="Όνομα, οδός, Τ.Κ., τόπος"></label>
+<div class="two"><label>Ανάλωση έως το τέλος<input id="bb" maxlength="14" placeholder="κενό, για σφραγίδα"></label><label>Παρτίδα<input id="lot" maxlength="16" placeholder="κενό, για σφραγίδα"></label></div>
+<label>Γραμμωτός κώδικας EAN-13, αν έχεις<input id="ean" inputmode="numeric" maxlength="13"></label><p class="note" id="eh" role="status"></p>
+<fieldset id="nus"><legend>Διατροφική δήλωση ανά 100</legend><div class="nu"><label>Λιπαρά, g<input data-n="fat" inputmode="decimal"></label><label>Κορεσμένα, g<input data-n="sat" inputmode="decimal"></label><label>Υδατάνθρακες, g<input data-n="carb" inputmode="decimal"></label><label>Σάκχαρα, g<input data-n="sug" inputmode="decimal"></label><label>Πρωτεΐνες, g<input data-n="pro" inputmode="decimal"></label><label>Αλάτι, g<input data-n="salt" inputmode="decimal"></label></div><p class="note" id="en">Γράψε τις τιμές της ανάλυσής σου. Τα kJ και τα kcal τα υπολογίζουμε εμείς.</p>
+<label class="tick"><input type="checkbox" id="dir"><span>Πουλάω μικρές ποσότητες απευθείας ή σε τοπικά μαγαζιά και εξαιρούμαι.</span></label></fieldset>
+</section>
+<section class="law"><h2>Λείπει κάτι;</h2><ul id="law"></ul><p class="note">Ο έλεγχος καλύπτει τις βασικές ενδείξεις και δεν είναι νομική συμβουλή. Πριν τυπώσεις πολλά, δείξε την ετικέτα στον ΕΦΕΤ ή στη ΔΑΟΚ της περιοχής σου. Δεν κάνουμε ετικέτες για κρασί, ποτά, καλλυντικά και συμπληρώματα, που έχουν δικούς τους κανόνες.</p></section>
+<section id="timi"><h2>59 € η ετικέτα</h2>
+<p>Μία φορά, χωρίς συνδρομή. Παίρνεις:</p>
+<ul class="get"><li>PDF για τον τυπογράφο, στο ακριβές μέγεθος, με 3 χιλιοστά ξάκρισμα και τα γράμματα σε καμπύλες</li><li>PDF για δοκιμή στον εκτυπωτή σου: κόβεις, τυλίγεις, βλέπεις αν κάθεται</li><li>Αλλαγές για έναν χρόνο: καινούργια σοδειά, άλλη ποσότητα, άλλη συσκευασία</li></ul>
+<div id="buy"><label class="tick"><input type="checkbox" id="agree"><span>Θέλω τα αρχεία αμέσως. Ξέρω ότι μόλις τα πάρω δεν μπορώ να υπαναχωρήσω, όπως ισχύει για το ψηφιακό περιεχόμενο. <a href="../oroi/">Όροι</a></span></label><button type="button" class="big" id="go">Πάρε την ετικέτα, 59 €</button></div>
+<p class="bad" id="bad" role="alert"></p><div id="done" tabindex="-1" hidden></div></section>
+</form>
+<section class="faq"><h2>Πριν ρωτήσεις</h2><dl><dt>Ποιος την τυπώνει;</dt><dd>Όποιος θέλεις. Κάθε τυπογραφείο αυτοκόλλητων ετικετών δέχεται το PDF. Ζήτα χαρτί που αντέχει το λάδι και την υγρασία, και πες τους το μέγεθος που γράφουμε στο αρχείο.</dd><dt>Κι αν το μπουκάλι μου είναι αλλιώτικο;</dt><dd>Οι τέσσερις συσκευασίες καλύπτουν τις συνηθισμένες στρογγυλές. Τύπωσε πρώτα τη δοκιμή στον εκτυπωτή σου και μέτρα πάνω στο δικό σου μπουκάλι.</dd><dt>Μπορώ να έχω σειρά προϊόντων;</dt><dd>Ναι. Κράτα ίδια γράμματα και άλλαξε ζωγραφιά και χρώμα. Κάθε προϊόν είναι ξεχωριστή ετικέτα.</dd></dl></section>
+<footer><a href="../oroi/">Όροι και προσωπικά δεδομένα</a><span id="cwho"></span></footer>
+</main></div>
+<script src="../products.js"></script><script src="../me.js"></script><script src="../api.js"></script><script src="../ink.js"></script><script src="label.js"></script><script src="bottle.js"></script><script src="../shop.js"></script><script src="app.js"></script>
+</body>
+</html>

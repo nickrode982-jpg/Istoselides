@@ -1,12 +1,12 @@
 // The guests' answers. POST {slug, id?, n, yes, ad, ch, note}: anyone with the invitation; the id that comes back changes the same answer later.
 // GET ?s=slug with the hosts' key: {all}. DELETE {slug, id} with the key.
-import { get, json, live, open, owns, read, word } from '../lib/lib.mjs';
+import { get, json, live, open, owns, read, word, safe } from '../lib/lib.mjs';
 
 const line = (x, n) => (typeof x === 'string' ? x.replace(/[\u0000-\u001f\u007f\u202a-\u202e\u2066-\u2069]+/g, ' ').trim().slice(0, n) : '');
 const count = (x, max) => (Number.isInteger(x) ? Math.min(Math.max(x, 0), max) : 0);
 // what a trial takes, enough to see it work with one's own family; and a ceiling no party reaches, against robots
 export const TRY = 5, MOST = 1500;
-export default async (req, context, store = open()) => {
+export default safe(async (req, context, store = open()) => {
   if (req.method === 'GET') {
     const s = new URL(req.url).searchParams.get('s'), rec = await get(store, 'kalesma', s);
     if (!rec) return json({ error: 'not found' }, 404);
@@ -35,5 +35,5 @@ export default async (req, context, store = open()) => {
   const id = again ? b.id : word(12), ad = b.yes ? Math.max(1, count(b.ad, 20)) : 0;
   await store.setJSON(base + id, { n, yes: b.yes, ad, ch: b.yes && rec.doc.kids ? count(b.ch, 20) : 0, note: line(b.note, 300), at: again?.at || new Date().toISOString(), ...(again && { changed: new Date().toISOString() }), ...(mine && { hand: true }) });
   return json({ id }, again ? 200 : 201);
-};
+});
 export const config = { path: '/api/rsvp', rateLimit: { windowLimit: 20, windowSize: 60, aggregateBy: ['ip', 'domain'] } };

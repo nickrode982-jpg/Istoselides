@@ -1,8 +1,8 @@
 // Card, Apple Pay and Google Pay on Stripe's own page; no card number ever reaches this site. Needs STRIPE_KEY in Netlify (a test key works and moves no money).
 // Without it the pages offer IRIS or bank transfer and the owner notes the payment in the office.
 // GET: {card: '' | 'test' | 'live'}, also how a page finds out whether it runs with these functions at all. POST {kind, slug} with the key: {url} of Stripe's page.
-import { PRODUCTS, bearer, extend, get, json, open, owns, read, title, today, update } from '../lib/lib.mjs';
-import { mailOn, send, tell } from '../lib/mail.mjs';
+import { DAY, PRODUCTS, bearer, extend, get, json, open, owns, read, title, today, update, safe } from '../lib/lib.mjs';
+import { address, mailOn, send, tell } from '../lib/mail.mjs';
 
 const secret = () => (process.env.STRIPE_KEY || '').trim();
 export const card = () => secret().match(/^[sr]k_(live|test)_/)?.[1] ?? '';
@@ -23,20 +23,21 @@ export const settle = async (store, kind, slug, rec) => {
     if (!r) return null;
     const { cs, back, ...rest } = r; fresh = cs === rec.cs && s.payment_status === 'paid';
     if (cs !== rec.cs) return r;
-    return fresh ? { ...extend(kind, rest), pays: [...(r.pays || []), { at: new Date().toISOString(), sum: s.amount_total / 100, ...(s.livemode ? {} : { test: true }) }] } : rest;
+    // money of a test key is not money: it opens the product only for as long as a trial lasts
+    return fresh ? { ...(s.livemode ? extend(kind, rest) : { ...rest, paid: today(), until: today(Date.now() + PRODUCTS[kind].trial * DAY) }), pays: [...(r.pays || []), { at: new Date().toISOString(), sum: s.amount_total / 100, ...(s.livemode ? {} : { test: true }) }] } : rest;
   });
   if (fresh) {
     const p = PRODUCTS[kind], to = s.customer_details?.email, en = next.doc.lang === 'en';
     await tell(`${s.livemode ? 'Πληρωμή' : 'ΔΟΚΙΜΗ πληρωμής'}: ${s.amount_total / 100} €, ${p.brand}`, `${p.brand}: ${title(next.doc)}\nΕμφανίζεται έως ${next.until}\nEmail πελάτη: ${to ?? '–'}\nΘυμηθείτε το παραστατικό.`);
     // the customer's own link, the only way back in, reaches the mailbox they paid with
-    if (to && mailOn() && rec.back) await send({ to, name: p.brand, subject: en ? 'Your poster is ready' : `${p.brand}: ο σύνδεσμός σας`, text: en ? `Thank you.\n\nYour poster files are here, and you can still change the words and the colour:\n${rec.back}\n\nKeep this message: the link opens your order without a password until ${next.until}.` : `Σας ευχαριστούμε.\n\nΑπό εδώ ανοίγετε ό,τι φτιάξατε:\n${rec.back}\n\nΚρατήστε το μήνυμα: ο σύνδεσμος ανοίγει χωρίς κωδικό, γι' αυτό μην τον δίνετε σε άλλους.` }).catch(e => console.error('mail', e.message));
+    if (to && address(to) && mailOn() && rec.back) await send({ to, name: p.brand, subject: en ? 'Your files are ready' : `${p.brand}: ο σύνδεσμός σας`, text: en ? `Thank you.\n\nYour files are here, and you can still change the words and the colours:\n${rec.back}\n\nKeep this message: the link opens your order without a password until ${next.until}.` : `Σας ευχαριστούμε.\n\nΑπό εδώ ανοίγετε ό,τι φτιάξατε:\n${rec.back}\n\nΚρατήστε το μήνυμα: ο σύνδεσμος ανοίγει χωρίς κωδικό, γι' αυτό μην τον δίνετε σε άλλους.` }).catch(e => console.error('mail', e.message));
   }
   return next;
 };
 // before something is deleted: money already paid is noted and an open payment page is closed, so nobody pays for what is gone
 export const finish = async (store, kind, slug, rec) => { const r = await settle(store, kind, slug, rec); if (r?.cs && card()) await stripe(`/${r.cs}/expire`, {}); };
 
-export default async (req, context, store = open()) => {
+export default safe(async (req, context, store = open()) => {
   if (req.method === 'GET') return json({ card: card() });
   if (req.method !== 'POST') return json({ error: 'method not allowed' }, 405);
   if (!card()) return json({ error: 'not set up' }, 503);
@@ -53,7 +54,7 @@ export default async (req, context, store = open()) => {
     const en = rec.doc.lang === 'en', page = new URL(req.url).origin + p.own + (en ? 'en/' : '') + '?' + b.slug;
     const s = await stripe('', {
       'payment_method_types[0]': 'card', mode: 'payment', locale: en ? 'en' : 'el', client_reference_id: name.replace('/', '_'), 'line_items[0][quantity]': 1, 'line_items[0][price_data][currency]': 'eur', 'line_items[0][price_data][unit_amount]': p.price * 100,
-      'line_items[0][price_data][product_data][name]': en ? 'Star poster, print files' : `${p.brand}: ${title(rec.doc)}`.slice(0, 200), 'line_items[0][price_data][product_data][description]': en ? 'One payment. Files to download and print.' : p.years ? 'Για έναν χρόνο. Δεν ανανεώνεται μόνο του.' : 'Μία φορά, χωρίς συνδρομή.',
+      'line_items[0][price_data][product_data][name]': en ? 'The sky of one night, print files' : `${p.brand}: ${title(rec.doc)}`.slice(0, 200), 'line_items[0][price_data][product_data][description]': en ? 'One payment. Files to download and print.' : p.years ? 'Για έναν χρόνο. Δεν ανανεώνεται μόνο του.' : 'Μία φορά, χωρίς συνδρομή.',
       ...(b.kind === 'dekatos' && { 'tax_id_collection[enabled]': 'true' }), customer_creation: 'always', billing_address_collection: 'required',
       success_url: page + '&paid', cancel_url: page,
     });
@@ -61,5 +62,5 @@ export default async (req, context, store = open()) => {
     if (!await update(store, name, r => r && !r.cs ? { ...r, cs: s.id, back: `${page}#${bearer(req)}` } : null)) return json({ error: 'try again' }, 409);
     return json({ url: s.url });
   } catch (e) { console.error('pay', e.message); return json({ error: 'stripe' }, 502); }
-};
+});
 export const config = { path: '/api/pay', rateLimit: { windowLimit: 30, windowSize: 60, aggregateBy: ['ip', 'domain'] } };
