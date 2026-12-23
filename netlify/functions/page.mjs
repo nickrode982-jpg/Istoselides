@@ -2,10 +2,11 @@
 // GET ?s=slug, public: {doc, live, mark}. A calendar comes with its nights closed (the owner's own and those from Booking.com or Airbnb) and never with the calendar links themselves.
 // GET ?s=slug&feeds with the key: for each room, how many nights its Booking.com or Airbnb calendar closed and whether it could be read.
 // GET ?s=slug&k with "Authorization: Bearer <key>", another address than the public one so that no cache mixes them up: also {until, paid, views}, and the whole document.
-// New pages are made in new.mjs. PUT {slug, doc, rev}: rev is the version the change started from; 409 if the page has changed since, from another device or tab. DELETE {slug} and POST {slug, code} (a partner's code) need the key.
+// New pages are made in new.mjs. PUT {slug, doc, rev}: rev is the version the change started from; 409 if the page has changed since, from another device or tab. DELETE {slug}, POST {slug, code} (a partner's code) and POST {slug, mail} (where to send a reminder before the time ends; empty for none) need the key.
 import '../../js/doc.js';
 import { DAY, PRODUCTS, bearer, hash, isSlug, json, open, read, same, today, update } from '../lib.mjs';
 import { settle } from './pay.mjs';
+import { address } from '../mail.mjs';
 
 const { clean, feed } = globalThis.DOC;
 export const key = (rec, req) => !!rec && !!bearer(req) && same(hash(bearer(req)), rec.key);
@@ -58,7 +59,7 @@ export default async (req, context, store = open()) => {
     if (rec?.cs) rec = await settle(store, s, rec).catch(() => rec);
     if (!rec) return json({ error: 'not found' }, 404);
     if (q.has('feeds')) { if (!key(rec, req)) return json({ error: 'wrong key' }, 401); if (rec.doc.t !== 'cal') return json({ feeds: [] }); const x = await synced(store, s, rec); return json({ feeds: rec.doc.rooms.map(r => r.ical ? { name: r.n.el || '', n: (x.nights[hash(r.ical)] || []).length, bad: !!x.bad?.includes(hash(r.ical)) } : null) }); }
-    if (bearer(req)) return key(rec, req) ? json({ doc: rec.doc, rev: rec.rev || 0, until: rec.until, paid: !!rec.paid, live: live(rec), by: rec.by, views: (await store.get('views/' + s, { type: 'json' })) || {} }) : json({ error: 'wrong key' }, 401);
+    if (bearer(req)) return key(rec, req) ? json({ doc: rec.doc, rev: rec.rev || 0, until: rec.until, paid: !!rec.paid, live: live(rec), by: rec.by, mail: rec.mail || '', views: (await store.get('views/' + s, { type: 'json' })) || {} }) : json({ error: 'wrong key' }, 401);
     if (!live(rec)) return json({ error: 'ended', name: rec.doc.n, t: rec.doc.t }, 410);
     return json({ doc: await shown(store, s, rec), mark: !rec.paid, by: rec.by }, 200, { 'cache-control': 'public, max-age=0, must-revalidate', 'netlify-cdn-cache-control': 'public, max-age=60' });
   }
@@ -79,6 +80,10 @@ export default async (req, context, store = open()) => {
   if (req.method === 'DELETE') {
     await Promise.all([store.delete(name), store.delete('ical/' + body.slug), store.delete('views/' + body.slug)]);
     return json({ ok: true });
+  }
+  if (req.method === 'POST' && typeof body.mail === 'string') {
+    const mail = body.mail.trim(); if (mail && (mail.length > 120 || !address(mail))) return json({ error: 'bad mail' }, 400);
+    return await update(store, name, r => { if (!r) return null; const { mail: old, ...rest } = r; return mail ? { ...rest, mail } : rest; }) ? json({ mail }) : json({ error: 'not found' }, 404);
   }
   if (req.method === 'POST') {
     const c = String(body.code).toLowerCase().replace(/[^a-z0-9]/g, '');

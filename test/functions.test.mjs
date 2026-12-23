@@ -136,6 +136,17 @@ test('the night job keeps what /oroi/ promises', async () => {
   assert.match(mail, /^Λήγουν σύντομα: 1Ταβέρνα Το Κύμα[^]*22850 1[^]*\?ends$/);
   assert.deepEqual([...s.m.keys()].filter(k => k.startsWith('page/')).sort(), ['page/ends', 'page/new-trial', 'page/paid']); assert.deepEqual((await s.get('leads')).map(x => x.id), ['b']);
 });
+test('a reminder goes to whoever asked, once, and their address stays private', async () => {
+  const s = memory(), a = await ask(fresh, s, 'POST', { doc: menu }), name = 'page/' + a.slug, put = (mail, k = a.key) => ask(page, s, 'POST', { slug: a.slug, mail }, k);
+  assert.equal((await put('x@y.gr', 'wrong')).status, 401); for (const bad of ['x', 'a@b.gr\r\nBcc: c@d.gr', 'a@b.gr,c@d.gr', 'a'.repeat(120) + '@b.gr']) assert.equal((await put(bad)).status, 400);
+  assert.equal((await put(' owner@taverna.gr ')).mail, 'owner@taverna.gr'); assert.equal((await ask(page, s, 'GET', null, a.key, `?s=${a.slug}&k`)).mail, 'owner@taverna.gr');
+  assert.ok(!JSON.stringify(await ask(page, s, 'GET', null, null, '?s=' + a.slug)).includes('owner@'));
+  const sent = [], night = async () => { let told = ''; await clean(null, {}, s, async (t, x) => { told = x; }, async m => { sent.push(m); }); return told; };
+  await night(); assert.equal(sent.length, 0, 'not before its day');
+  await s.setJSON(name, { ...(await s.get(name)), until: today(Date.now() + 3 * DAY) }); assert.match(await night(), /υπενθύμιση με email/);
+  assert.equal(sent.length, 1); assert.equal(sent[0].to, 'owner@taverna.gr'); assert.match(sent[0].subject, /^Η δοκιμή για «Ταβέρνα Το Κύμα» τελειώνει στις /); assert.match(sent[0].text, /59 € για έναν χρόνο[^]*\/katalogos\//);
+  assert.equal((await put('')).mail, ''); assert.equal((await s.get(name)).mail, undefined); await night(); assert.equal(sent.length, 1);
+});
 test('messages and counts', async () => {
   const s = memory();
   assert.equal((await ask(lead, s, 'POST', { name: 'Άννα', to: '6900000000', text: 'Γεια' })).status, 200);
