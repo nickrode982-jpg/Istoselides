@@ -865,14 +865,15 @@ const isDish = l => { const k = norm(l); return /[α-ω]/.test(DOC.plain(l)) && 
 // what stands after the price in a line, put the way priced() reads it. Longer lines are no dishes and are left alone, so nothing here can be slow
 // «Μουσακάς 9 (1,3,7)», «9,00€ 1,3,7», «9 (Α,Γ)»: codes of allergens, not a second price, and they go. «Σοκολάτα 3,5 (ζεστή)», «Καφές 2,5 με γάλα»: the number before the words is the price. «Μαργαρίτα 8/10/12»: three sizes
 const ends = raw => {
-  const few = t => t.split(/[\s,.·-]+/).filter(Boolean).every(x => +x > 0 && +x < 15), codes = t => (/^[\d\s,.·-]+$/.test(t) && few(t)) || /^[A-ZΑ-Ω](?:[\s,.·-]+[A-ZΑ-Ω])*$/.test(t);
-  const sure = a => /\d[.,]\d{1,2}(?:\s?(?:€|ευρ[ώω]))?$|\d\s?(?:€|ευρ[ώω])$|€\s?\d{1,3}$/.test(a), plain = a => /[a-zα-ωά-ώ)]\s+[1-9]\d{0,2}$/i.test(a) && !/\d.*\s\d/.test(a), euro = a => /€|ευρ[ώω]$/.test(a) ? a : a + '€';
+  const few = t => t.split(/(?:και|[\s,.·&-])+/).filter(Boolean).every(x => +x > 0 && +x < 15), abc = '[A-ZΑ-Ω](?:[\\s,.·-]+[A-ZΑ-Ω])', lettered = new RegExp(`\\d\\s?€?\\s*[([]${abc}+[)\\]]`).test(raw), codes = t => (/^\d(?:και|[\d\s,.·&-])*$/.test(t) && few(t)) || new RegExp(`^${abc}${lettered ? '*' : '+'}$`).test(t);
+  const sure = a => /\d[.,]\d{1,2}(?:\s?(?:€|ευρ[ώω]))?$|\d\s?(?:€|ευρ[ώω])$|€\s?\d{1,3}$/.test(a), plain = a => /[a-zα-ωά-ώ)]\s+(?:[1-9]\d?|1\d\d)$/i.test(a) && !/\d.*\s\d/.test(a), euro = a => /€|ευρ[ώω]$/.test(a) ? a : a + '€';
   const list = l => { const m = l.match(/^(.*[^\s,])\s+((?:1?\d,\s?)*1?\d)$/); return m && few(m[2]) && (sure(m[1]) || plain(m[1])) ? [m[1], m[2]] : null; };
   const rows = raw.split('\n').map(l => l.trimEnd()), coded = rows.some(l => l.length < 200 && /,.*,/.test(list(l)?.[1] || ''));
   return rows.map(was => { if (was.length >= 200 || !/[a-zα-ωά-ώ].*\d/i.test(was)) return was;
     const star = was.match(/\s*\*+$/)?.[0] || '', l = was.slice(0, was.length - star.length), m = l.match(/^([^()[\]]*(?:\([^()]*\)[^()[\]]*)?)[([]([^()[\]]*)[)\]]\s*([^()[\]]*)$/), a = m?.[1].trimEnd(), b = m?.[2].trim();
     if (m && (sure(a) || plain(a) || /\d$/.test(a))) {
       if (codes(b)) return !m[3] ? a + star : /\d/.test(m[3]) ? was : `${euro(a)} (${m[3]})${star}`;
+      if (!m[3] && /€\s?\d{1,3}(?:[.,]\d{1,2})?$/.test(a)) return `${a.replace(/€\s?([\d.,]+)$/, '$1€')} (${b})${star}`;
       return !m[3] && /[a-zα-ωά-ώ]/i.test(b) && !/^(?:lt|ml|cl|λίτρ|κιλ|gr|γρ|kg|άτομ|ατόμ|τεμ)/i.test(b) && (/[a-zα-ωά-ώ)]\s+[1-9]\d{0,2}[.,]\d{1,2}$/i.test(a) || (plain(a) && !/\s1$/.test(a))) && !/\d.*\s\d/.test(a) ? `${a}€ (${b})${star}` : was;
     }
     const w = l.match(/^([^\d]+\s[1-9]\d{0,2}(?:[.,]\d{1,2})?\s?€?) (με [^\d]+)$/i); if (w) return `${euro(w[1])} (${w[2]})${star}`;

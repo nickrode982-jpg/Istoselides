@@ -57,15 +57,16 @@ if ($('cost-f')) {
   };
   const fill = d => { F.forEach(k => { $('k-' + k).value = d[k]; }); box.replaceChildren(); d.l.forEach(r => add(r)); if (!box.children.length) add(); };
   // follow: another window saved. This one only draws, or the two would answer each other for ever
+  const form = () => ({ id, ...Object.fromEntries(F.map(k => [k, $('k-' + k).value])), l: rows().map(of) }); let kept = true;
   const run = follow => {
-    const d = { id, ...Object.fromEntries(F.map(k => [k, $('k-' + k).value])), l: rows().map(of) }, { each, sum, port, waste, vat, cost, price, now } = calc(d), most = each.indexOf(Math.max(...each)); all = all.map(x => x.id === id ? d : x);
+    const d = form(), { each, sum, port, waste, vat, cost, price, now } = calc(d), most = each.indexOf(Math.max(...each)); all = all.map(x => x.id === id ? d : x);
     rows().forEach((li, k) => { const [n, , u] = d.l[k]; li.querySelector('span').textContent = U[u][2]; li.querySelector('output').textContent = each[k] ? money(each[k]) : '–'; li.querySelector('button').setAttribute('aria-label', `Αφαίρεση: ${n.trim() || 'υλικό χωρίς όνομα'}`); });
     $('k-cost').textContent = sum ? money(cost) : '–'; $('k-most').textContent = sum ? `Το πιο ακριβό: ${d.l[most][0].trim() || 'ένα υλικό'}, ${pct(each[most] / sum * 100)} του κόστους.` : 'Γράψτε ποσότητα και τιμή σε ένα υλικό.'; $('k-price').textContent = sum ? money(price) : '–';
     $('k-left').textContent = sum ? `Τα υλικά είναι ${pct(cost / (price / vat) * 100)} της τιμής χωρίς ΦΠΑ. Μένουν ${money(price / vat - cost)} σε κάθε μερίδα.` : '';
     const net = now / vat; $('k-now').textContent = sum && now ? net > cost ? `Τώρα, με ${money(now)}: υλικά ${pct(cost / net * 100)}, μένουν ${money(net - cost)} σε κάθε μερίδα.` : `Τώρα, με ${money(now)}, χάνετε ${money(cost - net)} σε κάθε μερίδα.` : '';
     $('k-peek').innerHTML = `<span>Η μερίδα <b>${$('k-cost').textContent}</b></span><span>Στον κατάλογο <b>${$('k-price').textContent}</b></span>`;
     said = [`${d.n.trim() || 'Πιάτο'}, ${port.toLocaleString('el-GR')} ${port === 1 ? 'μερίδα' : 'μερίδες'}`, ...d.l.map(([n, q, u, c], k) => each[k] ? `- ${n.trim() || 'Υλικό'}: ${q} ${q.trim() === '1' && ONE[u] || U[u][0]} × ${c} € = ${money(each[k])}` : '').filter(Boolean), '', `Κόστος μερίδας: ${$('k-cost').textContent}${waste ? ` (με φύρα ${pct(waste)})` : ''}`, `Τιμή στον κατάλογο: ${$('k-price').textContent}`, $('k-left').textContent, $('k-now').textContent].join('\n').trim();
-    $('k-a').disabled = rows().length >= 60; if (follow !== true) SITE.store.set('kostos', { id, all }); table();
+    $('k-a').disabled = rows().length >= 60; if (follow !== true) { kept = SITE.store.set('kostos', { id, all }); $('k-bad').textContent = kept ? '' : 'Δεν αποθηκεύεται: η συσκευή δεν έχει χώρο ή είστε σε ανώνυμη περιήγηση. Αντιγράψτε ό,τι θέλετε πριν κλείσετε τη σελίδα.'; } table();
   };
   const sums = () => all.map(d => { const c = calc(d), p = c.now || c.price; return { d, ...c, p, part: c.sum && p ? c.cost / (p / c.vat) * 100 : 0 }; });
   const table = () => {
@@ -77,8 +78,8 @@ if ($('cost-f')) {
     $('k-odd').replaceChildren(...odd.map(([k, r, n]) => { const p = el('p', `${r[0].trim()}: άλλη τιμή ${n === 1 ? 'σε ένα ακόμα πιάτο' : `σε ${n} ακόμα πιάτα`}. `), b = el('button', `Βάλτε παντού ${r[3].trim()} €`); p.className = 'gaps'; b.type = 'button'; b.className = 'lnk'; b.dataset.same = k; p.append(b); return p; }));
   };
   $('cost-f').oninput = run;
-  // what is written in the box is what the sum uses
-  $('cost-f').onchange = () => { for (const [i, lo, hi] of LIMITS) { const b = $('k-' + i), v = read(b.value); if (/\d/.test(b.value) && (v < lo || v > hi || b.value.includes('-'))) b.value = String(Math.min(hi, Math.max(lo, v))); } run(); };
+  // what is written in the box is what the sum uses. Nothing is drawn again when nothing changed: leaving a box by pressing a button would take the button away before the press lands on it
+  $('cost-f').onchange = () => { for (const [i, lo, hi] of LIMITS) { const b = $('k-' + i), v = read(b.value); if (/\d/.test(b.value) && (v < lo || v > hi || b.value.includes('-'))) b.value = String(Math.min(hi, Math.max(lo, v))); } if (JSON.stringify(form()) !== JSON.stringify(here())) run(); };
   $('cost-f').onsubmit = e => e.preventDefault();
   $('k-a').onclick = () => { if (rows().length >= 60) return; const li = add(); run(); li.querySelector('input').focus(); };
   box.onclick = e => { const b = e.target.closest('button'); if (!b) return; const li = b.parentNode, next = li.nextElementSibling || li.previousElementSibling; li.remove(); (next || add()).querySelector('input').focus({ preventScroll: true }); run(); };
@@ -89,12 +90,12 @@ if ($('cost-f')) {
   $('k-0').onclick = () => { if (all.length >= MAX) return alert(`Χωράνε ως ${MAX} πιάτα.`); const d = dish({ m: '1', w: $('k-w').value, t: $('k-t').value, v: $('k-v').value }); all = [...all.filter(x => !isDemo(x)), d]; show(d.id); $('k-n').focus(); };
   $('k-all').onclick = e => { const b = e.target.closest('button'), d = b?.dataset; if (!b) return;
     if (d.open) { show(d.open); $('k-n').focus({ preventScroll: true }); $('cost-f').scrollIntoView(); }
-    if (d.gone) { const x = all.find(x => x.id === d.gone), k = all.indexOf(x); if (!confirm(`Να διαγραφεί: ${named(x)};`)) return; all.splice(k, 1); if (x.id === id) show(all[Math.min(k, all.length - 1)].id); else run(); ($('k-rows').children[Math.min(k, all.length - 1)]?.querySelector('button') || $('k-n')).focus(); }
-    if (d.same) { const r = here().l.find(r => same(r) === d.same); for (const x of all) if (x.id !== id) x.l.forEach(o => { if (same(o) === d.same) o[3] = r[3]; }); run(); $('k-odd').querySelector('button')?.focus() ?? $('k-all').querySelector('h2').focus(); } };
+    if (d.gone) { const x = all.find(x => x.id === d.gone), k = all.indexOf(x); if (!confirm(`Να διαγραφεί: ${named(x)};`)) return; all.splice(k, 1); if (x.id === id) show(all[Math.min(k, all.length - 1)].id); else run(); ((all.length > 1 && $('k-rows').children[Math.min(k, all.length - 1)]?.querySelector('button')) || $('k-n')).focus(); }
+    if (d.same) { const r = here().l.filter(r => same(r) === d.same && read(r[3], '€')).pop(); for (const x of all) if (x.id !== id) x.l.forEach(o => { if (same(o) === d.same) o[3] = r[3]; }); run(); ($('k-odd').querySelector('button') || $('k-all').querySelector('h2')).focus(); } };
   // a thing already priced in another dish brings its price along
   box.addEventListener('change', e => { if (e.target.dataset.k !== 'n' || !e.target.value.trim()) return; const li = e.target.closest('li'), at = k => li.querySelector(`[data-k=${k}]`); if (at('c').value.trim() || at('q').value.trim()) return; const o = all.filter(d => d.id !== id).flatMap(d => d.l).find(o => DOC.plain(o[0].trim()) === DOC.plain(e.target.value.trim()) && read(o[3], '€')); if (o) { at('u').value = o[2]; at('c').value = o[3]; } });
   // a second window with the same dishes: the one shown here is drawn again only if it changed there
-  const again = () => { const was = JSON.stringify(here()); load(); if (JSON.stringify(here()) !== was) fill(here()); run(true); };
+  const again = () => { if (!kept) return; const was = JSON.stringify(here()); load(); if (JSON.stringify(here()) !== was) fill(here()); run(true); };
   addEventListener('storage', e => { if (e.key === 'kato-kostos' || e.key === null) again(); }); addEventListener('pageshow', e => { if (e.persisted) again(); });
   load(); fill(here()); run(); copier('k-c', () => said);
   copier('k-tsv', () => [['Πιάτο', 'Κόστος μερίδας', 'Τιμή', 'Υλικά %'], ...sums().map(x => [named(x.d), ...[x.cost, x.p, x.part].map(n => n.toFixed(2).replace('.', ','))])].map(r => r.join('\t')).join('\n'));
