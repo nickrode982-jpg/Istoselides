@@ -4,8 +4,8 @@ const { svg, order, hit, eur, store } = SITE, $ = i => document.getElementById(i
 const TXT = {
   menu: { t: 'Σταντ καταλόγου', h: ['Ο κατάλογος', 'Menu'], b: ['Σκανάρετε με το κινητό σας', 'Scan with your phone · Mit dem Handy scannen · Scannez avec votre téléphone'], per: 4, n: 10, price: 35, unit: 'σταντ' },
   wifi: { t: 'Κάρτα Wi-Fi', h: ['Wi-Fi', ''], b: ['Σκανάρετε και συνδέεστε', 'Scan to connect · Scannen und verbinden · Scannez pour vous connecter'], per: 8, n: 50, price: 29, unit: 'κάρτες' },
-  direct: { t: 'Κάρτα «Την επόμενη φορά»', h: ['Την επόμενη φορά, απευθείας', 'Next time, book direct'], b: ['Γράψτε μας κατευθείαν για να βρούμε τις μέρες σας.', 'Write to us directly and we will find your dates.'], per: 8, n: 50, price: 29, unit: 'κάρτες' },
-  review: { t: 'Κάρτα για κριτική', h: ['Πώς περάσατε;', 'How was it?'], b: ['Δυο λόγια στη Google μάς βοηθούν πολύ.', 'A few words on Google help us a lot.'], per: 8, n: 50, price: 29, unit: 'κάρτες' },
+  direct: { t: 'Κάρτα «Την επόμενη φορά»', h: ['Την επόμενη φορά, απευθείας', 'Next time, book direct'], b: ['Γράψτε μας για να βρούμε τις μέρες σας.', 'Nächstes Mal direkt buchen · La prochaine fois, réservez en direct'], per: 8, n: 50, price: 29, unit: 'κάρτες' },
+  review: { t: 'Κάρτα για κριτική', h: ['Πώς περάσατε;', 'How was it?'], b: ['Δυο λόγια στη Google μάς βοηθούν πολύ.', 'A few words on Google help us · Ein paar Worte auf Google helfen uns · Quelques mots sur Google nous aident'], per: 8, n: 50, price: 29, unit: 'κάρτες' },
 };
 const LOOK = { thalassa: ['#143f63', '#fff'], avli: ['#2c4a34', '#fff'], melani: ['#15171b', '#f4c871'], touvlo: ['#a8361d', '#fff'], lemoni: ['#ffd23f', '#15130a'] };
 const val = n => F.elements[n]?.value.trim() ?? '', kind = () => F.elements.k.value;

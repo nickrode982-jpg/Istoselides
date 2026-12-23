@@ -54,7 +54,7 @@ test('a dish is never taken for another', () => {
   assert.ok(parse('| 1 € € 1 ( 12,5 | η μερίδα ) 12,5\n€12,5τεμ½/½....€1').every(g => g.i.every(i => i.n.el)));
   assert.equal(en('Σουπιές'), 'Cuttlefish'); assert.equal(globalThis.DISHES.beside('6 τεμ.').en, '6 pieces'); assert.equal(globalThis.DISHES.beside('ή 20 € το κιλό').de, 'oder 20 € pro Kilo');
   for (const s of ['', ' ', 'σπιτικό', 'μας', '-']) assert.equal(en(s), null, `«${s}» is nothing`);
-  assert.equal(en('Καλαμάρι'), 'Grilled squid'); assert.equal(en('Καλαμάκι'), 'Souvlaki skewer'); assert.equal(en('Τσίπουρο').startsWith('Tsipouro'), true); assert.equal(en('Τσιπούρα'), 'Sea bream'); assert.equal(en('Σαλάτα με μουσακά'), null);
+  assert.equal(en('Καλαμάρι'), 'Squid'); assert.equal(en('Καλαμάκι'), 'Souvlaki skewer'); assert.equal(en('Τσίπουρο').startsWith('Tsipouro'), true); assert.equal(en('Τσιπούρα'), 'Sea bream'); assert.equal(en('Σαλάτα με μουσακά'), null);
   for (const d of ['Κοτόπουλο σχάρας', 'Μπριζόλα', 'Μπιφτέκια', 'Λουκάνικο', 'Σνίτσελ', 'Αστακός', 'Γαρίδες', 'Σαρδέλες', 'Μαρίδες', 'Μακαρόνια', 'Μπύρα', 'Κουβέρ', 'Ντολμάδες', 'Σουτζουκάκια σμυρναίικα', 'Φάβα Σαντορίνης', 'Μουσακάς σπιτικός']) assert.ok(en(d), d);
 });
 test('words after the price stay with their dish', () => {
