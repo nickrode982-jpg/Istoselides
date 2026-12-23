@@ -50,6 +50,7 @@ test('paste: quantities and ready words are translated, the owner’s own Englis
 test('a long line of anything is read quickly', () => { const t = Date.now(); for (const c of ['.', ' ', 'α ', '1 ', '1€ ', '- ', '\t1', 'μεγ. 1 ', 'a / ', '   4']) parse(c.repeat(4000) + '!'); assert.ok(Date.now() - t < 2000, `${Date.now() - t} ms`); });
 test('a dish is never taken for another', () => {
   const en = s => find(s)?.en ?? null;
+  assert.ok(parse('| 1 € € 1 ( 12,5 | η μερίδα ) 12,5\n€12,5τεμ½/½....€1').every(g => g.i.every(i => i.n.el)));
   assert.equal(en('Σουπιές'), 'Cuttlefish'); assert.equal(globalThis.DISHES.beside('6 τεμ.').en, '6 pieces'); assert.equal(globalThis.DISHES.beside('ή 20 € το κιλό').de, 'oder 20 € pro Kilo');
   for (const s of ['', ' ', 'σπιτικό', 'μας', '-']) assert.equal(en(s), null, `«${s}» is nothing`);
   assert.equal(en('Καλαμάρι'), 'Grilled squid'); assert.equal(en('Καλαμάκι'), 'Souvlaki skewer'); assert.equal(en('Τσίπουρο').startsWith('Tsipouro'), true); assert.equal(en('Τσιπούρα'), 'Sea bream'); assert.equal(en('Σαλάτα με μουσακά'), null);
