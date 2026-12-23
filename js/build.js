@@ -112,7 +112,7 @@ const unpublish = () => { store.set('pages', store.get('pages', []).filter(p => 
 const refresh = async () => { if (!P || !srv) return; const p = P, r = await call(`page?s=${p.slug}&k`, { key: p.key }); if (P !== p || busy) return;
   // gone from the server: what was written stays as a draft, and nothing here speaks of an address any more
   if (r.status === 404) { unpublish(); return note('Η σελίδα έχει διαγραφεί. Ό,τι γράψατε έμεινε εδώ, και μπορείτε να τη δημοσιεύσετε ξανά.'); }
-  if (r.status === 401) { shut = { s: 401, slug: p.slug }; mine(); part('pub'); }
+  if (r.status === 401) { shut = { s: 401, slug: p.slug }; mine(); return part('pub'); }
   if (!r.ok) return note(why(r)); info = r.data; if (dirty) { if (r.data.rev !== P.rev) clash = 1; part('pub'); warn(); } else { D = fill(r.data.doc) || D; P.rev = r.data.rev; clash = 0; save(); redraw(); } feeds(); };
 // what would not go up as it is written: said before anything is sent
 const lost = () => {
@@ -220,7 +220,7 @@ root.addEventListener('change', e => { const x = e.target, d = x.dataset;
 const openPage = async (slug, key) => {
   if (busy) return; const local = () => store.get(slot(slug))?.dirty, back = async () => { go(slug); P = { ...P, key }; remember(); redraw(); await refresh(); if (P?.slug === slug && !$('#b-msg')?.textContent) note('Εδώ είναι οι αλλαγές που δεν είχαν ανέβει.'); };
   if (local()) return back();
-  note('Ανοίγει…'); const r = await call(`page?s=${slug}&k`, { key }), doc = r.ok && fill(r.data.doc); if (!doc || doc.t !== t) { mine(); note(r.ok ? 'Αυτή η σελίδα είναι άλλου είδους.' : why(r)); return r; }
+  note('Ανοίγει…'); const r = await call(`page?s=${slug}&k`, { key }), doc = r.ok && fill(r.data.doc); if (!doc || doc.t !== t) { shut = { s: r.status, slug }; mine(); note(''); return r; }
   if (local()) return back(); // typed while it was opening
   go(slug); D = doc; P = { slug, key, until: r.data.until, rev: r.data.rev }; dirty = false; info = r.data; save(); remember(); redraw(); feeds();
 };
@@ -234,7 +234,7 @@ const start = async () => {
   const e = location.hash.match(/^#e=([a-z0-9-]+)\.([a-z0-9]+)/), paid = new URLSearchParams(location.search).get('paid');
   if (e && srv) {
     // without an answer the key stays in the address, so that trying again can work
-    const no = await openPage(e[1], e[2]); if (no) shut = { s: no.status, slug: e[1] }; if (!no || no.ok || no.status === 401 || no.status === 404) history.replaceState(null, '', location.pathname); if (no) mine(); root.scrollIntoView();
+    const no = await openPage(e[1], e[2]); if (!no || no.ok || no.status === 401 || no.status === 404) history.replaceState(null, '', location.pathname); root.scrollIntoView();
   }
   else if (srv && location.hash.startsWith('#e=')) { shut = { s: 'cut', slug: location.hash.match(/^#e=([a-z0-9-]+)/)?.[1] || '' }; history.replaceState(null, '', location.pathname); mine(); root.scrollIntoView(); }
   else if (paid && srv) {
