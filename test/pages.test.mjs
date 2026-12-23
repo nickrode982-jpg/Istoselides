@@ -125,3 +125,7 @@ test('every page and action that is counted is let in by the server and has a na
 test('every script of the pages can be read by a browser', () => {
   for (const f of ['me.js', 'p/view.js', 'imerologio/embed.js', ...readdirSync(join(root, 'js')).map(f => 'js/' + f)]) assert.doesNotThrow(() => new Function(text(f)), f);
 });
+
+test('a tool says so when it cannot work without JavaScript', () => {
+  for (const f of ['katalogos', 'odigos', 'imerologio', 'minymata', 'kostos', 'telos', 'climate-fee', 'qr', 'allergiogona', 'kritikes', 'ektyposi', 'elegxos']) assert.match(text(`${f}/index.html`), /<noscript><p[^>]*>[^<]*JavaScript/, f);
+});
