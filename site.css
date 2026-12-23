@@ -104,7 +104,7 @@ details p{padding:0 0 20px;max-width:62ch;color:var(--soft)}
 /* the light: a circle on the dark parts, and the edge of every card near the mouse */
 @property --x{syntax:"<length>";inherits:false;initial-value:-999px}
 @property --y{syntax:"<length>";inherits:false;initial-value:-999px}
-.glow.glow{background-image:radial-gradient(440px circle at var(--x,-999px) var(--y,-999px),#f4c87126,#f4c8710d 45%,transparent 72%)}
+.glow.glow{background-image:radial-gradient(440px circle at var(--x,-999px) var(--y,-999px),#f4c87126,#f4c8710d 45%,transparent 72%)!important}
 .lit{position:relative}.lit::before{content:"";position:absolute;inset:0;z-index:1;--x:inherit;--y:inherit;padding:2px;border-radius:inherit;pointer-events:none;background:radial-gradient(240px circle at var(--x,-999px) var(--y,-999px),var(--edge,#f4c871),transparent 75%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
 .leans{transition:transform .35s cubic-bezier(.2,.8,.3,1)}
 .ring{position:fixed;left:-18px;top:-18px;z-index:30;display:grid;place-items:center;width:36px;height:36px;border:2px solid var(--lamp);border-radius:50%;box-shadow:0 0 0 1px #13263d80,inset 0 0 0 1px #13263d80;color:#22190a;font-weight:600;font-size:1rem;line-height:1.1;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s,width .3s var(--ease),height .3s var(--ease),margin .3s var(--ease),background-color .2s}

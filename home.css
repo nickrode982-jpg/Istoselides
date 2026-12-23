@@ -155,7 +155,7 @@
 .dos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin-top:clamp(28px,3vw,40px);border-radius:var(--r);overflow:hidden;color:#fff;--focus:#fff}
 .do{position:relative;isolation:isolate;display:grid;grid-template-rows:auto 1fr auto auto;justify-items:start;padding:clamp(20px,2.6vw,36px) clamp(18px,2.6vw,36px) 0;background:var(--night)}.do:nth-child(2){background:#1c3857}.do:nth-child(3){background:#284b72}
 .do p{margin-top:8px;color:#e3e9f0;max-width:30ch}.do em{margin-top:14px;font-style:normal;font-size:1.375rem;font-weight:600;font-variant-numeric:lining-nums}
-.do .btn{margin-top:14px;background:#fff;color:var(--night)}.do .btn::after{content:"";position:absolute;inset:0}
+.do .btn{margin-top:14px;background:#fff;color:var(--night)}.do .btn::after{content:"";position:absolute;inset:0}/* the link covers the whole card, and a button that shrinks while pressed would pull it in from under the finger */.do .btn:active{transform:none}
 @media(hover:hover){.do:hover .btn{background:#e3e9f0}}
 .do .ph{z-index:-1;justify-self:center;width:min(100%,230px);height:270px;margin-top:30px;padding-bottom:0;border-radius:32px 32px 0 0;overflow:hidden;box-shadow:0 0 0 1px #3d4650}.do .ph img{border-radius:25px 25px 0 0}
 @media(max-width:860px){.dos{grid-template-columns:minmax(0,1fr)}.do{grid-template-columns:minmax(0,1fr) 112px;grid-template-rows:auto auto auto 1fr;column-gap:16px}.do .btn{align-self:start;margin-bottom:24px;padding-inline:14px;font-size:1rem}.do .ph{grid-area:1/2/5/3;align-self:end;width:112px;height:200px;margin:0;padding:5px 5px 0;border-radius:18px 18px 0 0}.do .ph img{border-radius:14px 14px 0 0}}

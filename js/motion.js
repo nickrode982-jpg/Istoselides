@@ -49,13 +49,16 @@ if (!still && mouse) {
   }, { passive: true });
   addEventListener('scroll', () => { if (rx !== undefined) ask(); }, { passive: true });
   root.addEventListener('pointerleave', () => { over = null; ring.classList.remove('on'); });
+  // inside a frame the mouse belongs to the other page, so the ring would stay behind at its edge
+  root.addEventListener('pointerout', e => { if (e.relatedTarget?.tagName === 'IFRAME') { over = null; ring.classList.remove('on'); } });
 
-  // the wheel glides; keys, links and touch stay the browser's own
+  // the wheel glides; keys, links and touch stay the browser's own, and so does the wheel while the page is pinched larger
   const s = document.createElement('script'); s.src = SITE.base + 'js/lenis.min.js';
   s.onload = () => {
-    const l = new Lenis({ autoRaf: true, lerp: .14, allowNestedScroll: true }), rest = () => l.reset();
+    const l = new Lenis({ autoRaf: true, lerp: .14, allowNestedScroll: true, virtualScroll: () => visualViewport.scale === 1 }), rest = () => l.reset();
     // a glide that is still going would fight with a jump to another place
-    addEventListener('click', rest, true); addEventListener('keydown', rest, true);
+    addEventListener('click', rest, true); addEventListener('keydown', rest, true); addEventListener('focusin', rest, true);
+    const go = Element.prototype.scrollIntoView; Element.prototype.scrollIntoView = function (...a) { rest(); return go.apply(this, a); };
   };
   document.head.append(s);
 }
