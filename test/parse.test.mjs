@@ -8,6 +8,7 @@ const { parse, find } = globalThis.DISHES;
 const flat = s => parse(s).map(g => `${g.n.el}: ${g.i.map(i => `${i.n.el} ${i.p}${i.kg ? 'kg' : ''}${i.d.el ? ` (${i.d.el})` : ''}`).join(' | ')}`);
 
 const CASES = [
+  ['prices in words under names in two alphabets', 'ΠΟΤΑ\nΝερό\n1 ευρώ\nMythos\n4 ευρώ\nΚρασί\n6 ευρώ\nCorona\n5 ευρώ', ['Ποτά: Νερό 1 | Mythos 4 | Κρασί 6 | Corona 5']],
   ['a menu in a message, with its greeting', 'καλησπερα σας στελνω τον καταλογο\nτζατζικι 4 ευρω\nφετα 4 ευρω\nευχαριστω', ['Κατάλογος: τζατζικι 4 | φετα 4']],
   ['two prices without a word for each', 'ΚΑΦΕΔΕΣ\nEspresso 2 / 2,5\nCappuccino 3/3,5', ['Καφέδες: Espresso 2 (ή 2,5 €) | Cappuccino 3 (ή 3,5 €)']],
   ['a line said of all the dishes above it', 'ΤΥΛΙΧΤΑ\nΧαλούμι 4,00\n(όλα τα τυλιχτά με ντομάτα και τζατζίκι)\nEXTRA\n+ έξτρα αυγό 1,5€', ['Τυλιχτά: Χαλούμι 4', 'Extra: έξτρα αυγό 1.5']],
