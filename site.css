@@ -34,7 +34,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .nav .nav-cta{min-height:44px;padding:6px 18px}
 .burger{display:none;min-height:44px;padding:0 14px;border:1px solid #ffffff8c;border-radius:10px;background:none;color:inherit;cursor:pointer;font-weight:600}
 @media(max-width:1100px){.nav{gap:8px}.burger{display:block}
- .links{display:none;position:absolute;top:100%;left:0;right:0;max-height:calc(100vh - var(--nav));overflow:auto;padding:4px var(--gut) 20px;background:var(--night);border-top:1px solid #ffffff2e;box-shadow:0 24px 32px -16px #0008}.links.open{display:grid}.links a{min-height:54px;border-bottom:1px solid #ffffff2e;font-size:1.125rem;font-weight:600}}
+ .links{display:none;position:absolute;top:100%;left:0;right:0;max-height:calc(100vh - var(--nav));overflow:auto;background:var(--night);border-top:1px solid #ffffff2e;box-shadow:0 24px 32px -16px #0008}/* make.css has an .open of its own */.links.open{display:grid;gap:0;max-width:none;margin:0;padding:4px var(--gut) 20px}.links a{min-height:54px;border-bottom:1px solid #ffffff2e;font-size:1.125rem;font-weight:600}}
 @media(max-width:400px){.nav{gap:6px;padding-inline:14px;font-size:.9375rem}.brand{gap:7px;font-size:1.125rem}.brand img{width:26px;height:26px}.nav .nav-cta{padding-inline:10px}.burger{padding-inline:9px}}
 @media(hover:hover){.links a:hover{text-decoration:underline}}
 @media print{body{padding-top:0}.nav{position:static}}
