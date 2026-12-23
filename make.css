@@ -87,4 +87,4 @@ h2.s,.form h2,.prose h2{font-size:clamp(36px,3.8vw,56px)}
 /* the owner's office */
 .stat{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:30px}.stat b{display:block;font:400 clamp(34px,4vw,56px)/1 var(--head);font-variant-numeric:lining-nums;margin-top:4px}.stat span{color:var(--soft);font-size:17px}
 @media(max-width:860px){.stat{grid-template-columns:repeat(2,minmax(0,1fr))}}
-.rows{list-style:none;margin:20px 0 0;padding:0}.rows li{padding:18px 0;border-top:1px solid var(--line)}.rows h3{font-size:25px}.rows p{color:var(--soft);font-size:18px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}.rows .acts{margin-top:8px;gap:4px 16px}.rows .done{opacity:.55}
+.rows{list-style:none;margin:20px 0 0;padding:0}.rows li{padding:18px 0;border-top:1px solid var(--line)}.rows h3{font-size:25px}.rows p{color:var(--soft);font-size:18px;line-height:1.45;white-space:pre-line;overflow-wrap:anywhere}.rows .acts{margin-top:8px;gap:4px 16px}.rows .done{opacity:.72}
