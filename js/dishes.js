@@ -670,7 +670,7 @@ const SZ = '(?:μικρ(?:[όήο]ς?|[έε]ς|[άα])|μεγάλ(?:[οηό]ς?|
 const FIRST = new RegExp(`^(€\\s*${N}|${N}\\s*${EUR}|\\d{1,3}[.,]\\d{2})[\\s:.\\-–—]*([Α-ΩΆ-ΏA-Z].*)$`, 'i'), EACH = new RegExp(`(^|\\s)(${SZ})\\s+(${N})(?=\\s*(?:[/|]|,(?!\\d)|$|\\s${SZ}\\s))`, 'gi');
 const ONE = new RegExp(`(\\S\\s+)(${N})(?=\\s*[/,|]\\s*${SZ}\\s+${N})`, 'i');
 // what stands at the foot of a printed menu and is no dish: the network and its password, the phone, the lines the law asks for
-const FOOT = /^(?:(?:καλησπέρα|καλημέρα|καλησπερα|καλημερα|γεια σ|ευχαριστ[ώω](?![α-ωά-ώ]))|[(*)\s:=]*(?:τα\s+)?κατεψυγμέν(?:ο|α)(?:\s+προϊόν(?:τα)?)?\.?$|wi-?fi|password|τηλ[.:έ\s]|κιν[.:]|(?:οι |στις )?τιμές |αγορανομικ|υπεύθυνος|ο καταναλωτής|καλή όρεξη|(?:σας )?ευχαριστούμε|το κατάστημα (?:διαθέτει|υποχρεούται)|the consumer|οδός |διεύθυνση|delivery|instagram|facebook|www\.)|^(?=(?:\D*\d){10})[\d\s+()/\-]+$/i;
+const FOOT = /^(?:καλή (?:σας )?όρεξη|(?:καλησπέρα|καλημέρα|καλησπερα|καλημερα|γεια σ|ευχαριστ[ώω](?![α-ωά-ώ]))|[(*)\s:=]*(?:τα\s+)?κατεψυγμέν(?:ο|α)(?:\s+προϊόν(?:τα)?)?\.?$|wi-?fi|password|τηλ[.:έ\s]|κιν[.:]|(?:οι |στις )?τιμές |αγορανομικ|υπεύθυνος|ο καταναλωτής|καλή όρεξη|(?:σας )?ευχαριστούμε|το κατάστημα (?:διαθέτει|υποχρεούται)|the consumer|οδός |διεύθυνση|delivery|instagram|facebook|www\.)|^(?=(?:\D*\d){10})[\d\s+()/\-]+$/i;
 // tables with a column for each size, a price written first, sizes with bare numbers: all become the line that priced() reads
 const TRAIL = new RegExp(`(${N})\\s*${EUR}\\s*\\(?(?:η |το |ανά )?(${SZ})\\)?(?=\\s*(?:[/,|+\\-–]|$))`, 'gi');
 const V = '(0[.,](?:1|2|20|25|3|33|330|4|40|5|50|500|7|70|75|750|187|375))', LT = '\\s*(?:lt?|λτ)?\\.?', EU = '(\\d{1,3}(?:[.,]\\d{1,2})?)\\s*€?', BOTTLE = new RegExp(`\\s${V}${LT}(?=\\s+${EU}\\s*$)`, 'i'), BOTH = new RegExp(`\\s${V}${LT}\\s*/\\s*${V}${LT}\\s+${EU}\\s*/\\s*${EU}\\s*$`, 'i');
@@ -866,8 +866,10 @@ const parse = raw => {
   let all = '';
   const s = tidy(sheet(raw)), stars = /^\s*\(?\*+\)?\s*[:=]?\s*(?:τα\s+)?κατεψ/im.test(DOC.plain(raw));
   const known = l => { const k = norm(l.replace(/\s*\([^)]*\)$|:$/g, '')); return groups.some((x, i) => norm(x.el) === k || (!i && x.i.some(d => d.en.toLowerCase() === k)) || (!i && x.i.some(d => norm(d.el) === k))); };
+  // prices alone on their lines are prices without a sign too, when there are more than one of them
+  const rowsOf = s.split('\n'), bare = /^\s*\d{1,3}(?:[.,]\d{1,2})?\s*$/, alone = rowsOf.filter(l => bare.test(l)).length > 1;
   let gap = false; const L = [];
-  for (const raw of s.split('\n')) { const l = raw.replace(/\s+/g, ' ').trim(); if (l && !FOOT.test(l)) { const m = l.match(/^([^:\d]{3,40}):\s+(.*[α-ωά-ώa-z]{3}.*\d.*)$/i); if (m && known(m[1])) L.push({ l: m[1] + ':', gap }, { l: m[2], gap: false }); else L.push({ l, gap }); } gap = !l; }
+  for (const raw of rowsOf.map(l => (alone && bare.test(l) ? l.trim() + '€' : l.replace(/^(.*[a-zα-ωά-ώ].*\s)([1-9]\d{0,2}[.,]\d{1,2})(\s*\((?!\s*(?:lt|ml|cl|λίτρ|κιλ))[^()]*\))$/i, '$1$2€$3')))) { const l = raw.replace(/\s+/g, ' ').trim(); if (l && !FOOT.test(l)) { const m = l.match(/^([^:\d]{3,40}):\s+(.*[α-ωά-ώa-z]{3}.*\d.*)$/i); if (m && known(m[1])) L.push({ l: m[1] + ':', gap }, { l: m[2], gap: false }); else L.push({ l, gap }); } gap = !l; }
   const low = l => /^[(a-zα-ωά-ώ]/.test(l);
   // «Μεζέδες (όλα 5€)»: the same price for every name under it
   L.forEach((x, i) => { const own = priced(x.l), m = x.l.match(ALL) || (own?.length === 1 && known(own[0].n.el) && L[i + 2] && [1, 2].every(n => !L[i + n].gap && !low(L[i + n].l) && !known(L[i + n].l) && !/\d/.test(L[i + n].l)) && [0, own[0].n.el, own[0].p]); if (!m) return; let k = i + 1; for (; L[k] && !L[k].gap && !low(L[k].l) && !known(L[k].l) && !priced(L[k].l); k++) L[k].l += ` ${m[2]}€`; if (k > i + 1) x.l = m[1] + ':'; });
@@ -909,8 +911,12 @@ const parse = raw => {
   for (const { d } of g.flatMap(x => x.i)) if (d.el) Object.assign(d, beside(d.el));
   const out = twoNames(g.filter(x => x.i.length)); if (all) out.note = { el: all[0].toUpperCase() + all.slice(1) }; else if (stars) out.note = { el: 'Τα κατεψυγμένα σημειώνονται με αστερίσκο.', en: 'Frozen products are marked with an asterisk.', de: 'Tiefgekühlte Produkte sind mit einem Sternchen gekennzeichnet.', fr: 'Les produits surgelés sont signalés par un astérisque.' }; return out;
 };
-// pasted lines that are nowhere in what was read, or name a dish we know and yet became a title or what another dish has in it: usually a price was forgotten
-const missed = (raw, g) => { const words = s => norm(s).match(/[a-zα-ω]{3,}/g) || [], all = new Set(words(JSON.stringify([g, g.note || '']))), names = g.flatMap(x => x.i.map(i => norm(i.n.el)));
-  return [...new Set(tidy(sheet(raw)).split('\n').map(x => x.replace(/^[\s\-–•*·]+/, '').replace(/\s+/g, ' ').trim()))].filter(l => words(l).length && !/\d/.test(l) && !FOOT.test(l) && !/(?:^|\s)τιμη$/.test(DOC.plain(l)) && ((!words(l).some(x => all.has(x)) && !find(l, true)) || (l[0] !== l[0].toLowerCase() && isDish(l) && !names.some(n => n.includes(norm(l))) && !g.some(x => norm(x.n.el) === norm(l) && !find(x.i[0].n.el))))).map(l => l.slice(0, 60)); };
+// pasted lines that look like a dish and yet are not one: gone altogether, or taken for what another dish has in it, usually because a price was forgotten. Any other line that became a category is not here: the builder names those
+const missed = (raw, g) => { const words = s => norm(s).match(/[a-zα-ω]{3,}/g) || [], all = new Set(words(JSON.stringify([g, g.note || '']))), names = g.flatMap(x => x.i.map(i => norm(i.n.el))), inside = g.flatMap(x => x.i.map(i => norm(i.d.el || ''))).filter(Boolean), titles = g.map(x => norm(x.n.el));
+  const lines = tidy(sheet(raw)).split('\n').map(x => x.replace(/^[\s\-–•*·]+/, '').replace(/\s+/g, ' ').trim()), first = lines.findIndex(l => titles.includes(norm(l.replace(/:$/, ''))) || priced(l));
+  return [...new Set(lines.filter((l, n) => { const k = norm(l); if (!words(l).length || /\d/.test(l) || FOOT.test(l) || /(?:^|\s)τιμη$/.test(DOC.plain(l)) || groups.some(x => norm(x.el) === k) || (n < first && !isDish(l)) || names.some(x => x.includes(k))) return false;
+    // the name of a dish over dishes that are not of its kind
+    if (titles.includes(k)) return isDish(l) && g.some(x => norm(x.n.el) === k && find(x.i[0].n.el));
+    return !words(l).some(x => all.has(x)) || (l[0] !== l[0].toLowerCase() && inside.some(d => d.includes(k)) && (isDish(l) || (/[α-ω]/.test(DOC.plain(l)) && !/,|^(?:Με|Σε|Από|Και|Χωρίς|Για|Όλα|Όλες|Σερβίρ|Συνοδεύ|Φρέσκ|Τα|Οι|Η|Ο|Το) ?/.test(l) && l.split(' ').length < 4))); }))].map(l => l.slice(0, 60)); };
 return { groups, find, look, beside, parse, missed, isDish };
 })();

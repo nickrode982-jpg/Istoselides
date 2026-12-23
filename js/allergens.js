@@ -13,6 +13,8 @@ const read = raw => { const all = raw.split('\n').map(x => x.replace(/^[\s\-–�
   // a line with a number holds the dish whose name is in it, unless a later line is that very name; without a number it has to be the name itself, or «Φέτα ψητή» would hide behind «Φέτα 4»
   const same = (l, x) => bare(l) === bare(x.n), from = (l, x) => { const c = bare(x.n.replace(/\s*\([^)]*\)$/, '')); return same(l, x) || (/\d/.test(l) && !!c && bare(l).includes(c)); };
   lines.forEach((l, n) => { const rest = lines.slice(n + 1); let k = found.findIndex((x, i) => i >= at && from(l, x)); if (k >= 0 && !same(l, found[k]) && rest.some(m => same(m, found[k]))) k = -1;
+    // the name alone and then the name with its price: the second is the dish
+    if (k >= 0 && !/\d/.test(l)) { const x = found[k], later = rest.filter(m => /\d/.test(m) && same(m, x)).length; if (later && later >= found.slice(k).filter(y => bare(y.n) === bare(x.n)).length) k = -1; }
     if (k < 0) { const title = name(l) && heads(l, lines[n + 1]); if (!title) no.push(one(l, g)); g = found.slice(at).find(x => bare(x.g) && bare(x.g) === bare(l))?.g || (title ? name(l) : g); return; }
     g = found[k].g; at = k + 1; while (found[at] && /\d/.test(l) && found[at].g === g && from(l, found[at]) && !rest.some(m => from(m, found[at]))) at++; });
   return { yes: found, no }; };
