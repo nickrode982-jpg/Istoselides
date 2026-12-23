@@ -1,6 +1,8 @@
 // The functions against a store in memory: npm test
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { createHmac } from 'node:crypto';
 import page, { parseIcal, synced, extend } from '../netlify/functions/page.mjs';
 import fresh from '../netlify/functions/new.mjs';
 import clean from '../netlify/functions/clean.mjs';
@@ -9,7 +11,7 @@ import office from '../netlify/functions/office.mjs';
 import lead from '../netlify/functions/lead.mjs';
 import hit from '../netlify/functions/hit.mjs';
 import check, { isPublic, judge, target } from '../netlify/functions/check.mjs';
-import { today, hash, DAY } from '../netlify/lib.mjs';
+import { today, hash, DAY, tokenFor, authed } from '../netlify/lib.mjs';
 
 const memory = () => {
   const m = new Map(); let n = 0;
@@ -121,13 +123,40 @@ test('one card payment counts once', async t => {
   delete process.env.STRIPE_KEY;
 });
 test('a robot cannot fill the store, push out messages or slow the site down', async () => {
-  const s = memory(); await s.setJSON('made', { d: today(), n: 300 });
+  const s = memory(); await s.setJSON('made', { d: today(), n: 1000 });
   assert.equal((await ask(fresh, s, 'POST', { doc: menu })).status, 429); assert.equal((await ask(page, s, 'POST', { doc: menu })).status, 400);
   const l = done => ({ id: 'x', at: new Date().toISOString(), name: 'Α', to: 'a@b.gr', done }); await s.setJSON('leads', Array.from({ length: 300 }, () => l(false)));
   assert.equal((await ask(lead, s, 'POST', { name: 'Ρομπότ', to: 'r@b.gr' })).status, 503); assert.equal((await s.get('leads')).length, 300);
   await s.setJSON('leads', [l(false), l(true), ...Array.from({ length: 298 }, () => l(false))]); assert.equal((await ask(lead, s, 'POST', { name: 'Άννα', to: 'r@b.gr' })).status, 200);
   const left = await s.get('leads'); assert.equal(left.length, 300); assert.ok(left.every(x => !x.done) && left.at(-1).name === 'Άννα');
   const t = Date.now(); globalThis.DOC.clean({ ...menu, m: 'a@' + '.'.repeat(79000) + ' ' }); assert.ok(Date.now() - t < 200);
+});
+test('one caller cannot close the door for everyone, and nothing about them survives the day', async () => {
+  const s = memory(), from = (fn, body, ip) => fn(new Request('https://katofli.test/api/x', { method: 'POST', body: JSON.stringify(body) }), { ip }, s).then(r => r.status), make = ip => from(fresh, { doc: menu }, ip), write = ip => from(lead, { name: 'Α', to: 'a@b.gr' }, ip);
+  for (let k = 0; k < 20; k++) assert.equal(await make('2a02:587:1:2::' + k), 201);
+  assert.equal(await make('2a02:587:1:2:ffff::1'), 429, 'the same connection'); assert.equal((await s.get('made')).n, 20, 'a refused caller counts for nothing');
+  assert.equal(await make('2a02:587:1:3::1'), 201); assert.equal(await make('2a02:587::1:2:0:1'), 201); assert.equal(await make('10.0.0.1'), 201); assert.equal(await make(), 201);
+  for (let k = 0; k < 10; k++) assert.equal(await write('10.0.0.1'), 200);
+  assert.equal(await write('::ffff:10.0.0.1'), 429); assert.equal((await s.get('leads')).length, 10); assert.equal(await write('10.0.0.2'), 200);
+  const { salt } = await s.get('made'); assert.notEqual(salt, (await s.get('sent')).salt); assert.doesNotMatch(JSON.stringify([await s.get('made'), await s.get('sent')]), /10\.0\.0|2a02/);
+  await clean(null, {}, s, async () => true); assert.equal((await s.get('made')).salt, salt, 'today still counts');
+  for (const k of ['made', 'sent']) await s.setJSON(k, { ...(await s.get(k)), d: today(Date.now() - DAY) });
+  await clean(null, {}, s, async () => true); for (const k of ['made', 'sent']) assert.deepEqual(await s.get(k), { d: today(), n: 0 });
+  assert.equal(await make('2a02:587:1:2::1'), 201); assert.notEqual((await s.get('made')).salt, salt);
+});
+test('a stolen office token does not let anyone try passwords fast', () => {
+  const pass = process.env.ADMIN_PASSWORD = 'long enough!', ok = t => authed(new Request('https://katofli.test/', { headers: { authorization: 'Bearer ' + t } })), t = tokenFor(pass), [exp] = t.split('.');
+  assert.ok(ok(t)); assert.ok(!ok(`${exp}.${createHmac('sha256', pass).update(exp).digest('base64url')}`)); assert.ok(!ok(tokenFor('another password'))); assert.ok(ok(t));
+});
+test('the night job goes on when one page fails, and writes in order', async () => {
+  const s = memory(), sent = [], get = s.get; for (let k = 10; k < 55; k++) await s.setJSON('page/p' + k, { doc: menu, until: today(Date.now() + DAY), mail: k + '@x.gr' });
+  s.get = async k => { if (k === 'page/p12') throw new Error('down'); if (k === 'page/p10') await new Promise(r => setTimeout(r, 20)); return get(k); };
+  await clean(null, {}, s, async () => true, async m => { sent.push(parseInt(m.to)); }); assert.deepEqual(sent, Array.from({ length: 45 }, (_, k) => k + 10).filter(k => k !== 12));
+});
+test('every page of ours has the same one policy, and the pages customers embed have none', () => {
+  const rules = [...readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8').matchAll(/for = "(.*)"\n((?: .*\n)+)/g)].map(([, f, v]) => [f, v.match(/Content-Security-Policy = "(.*)"/)?.[1]]).filter(r => r[1]);
+  assert.deepEqual(rules.map(r => r[0]).sort(), ['/', '/index.html', '/404.html', ...['en', 'katalogos', 'odigos', 'imerologio', 'elegxos', 'ektyposi', 'promitheia', 'telos', 'piata', 'synergates', 'oroi', 'grafeio'].map(d => `/${d}/*`)].sort());
+  assert.equal(new Set(rules.filter(r => r[0] !== '/grafeio/*').map(r => r[1])).size, 1);
 });
 test('the night job keeps what /oroi/ promises', async () => {
   const s = memory(), rec = (days, o) => ({ doc: menu, until: today(Date.now() - days * DAY), ...o });
@@ -144,7 +173,7 @@ test('a reminder goes to whoever asked, once, and their address stays private', 
   const sent = [], night = async () => { let told = ''; await clean(null, {}, s, async (t, x) => { told = x; }, async m => { sent.push(m); }); return told; };
   await night(); assert.equal(sent.length, 0, 'not before its day');
   await s.setJSON(name, { ...(await s.get(name)), until: today(Date.now() + 3 * DAY) }); assert.match(await night(), /υπενθύμιση με email/);
-  assert.equal(sent.length, 1); assert.equal(sent[0].to, 'owner@taverna.gr'); assert.match(sent[0].subject, /^Η δοκιμή για «Ταβέρνα Το Κύμα» τελειώνει στις /); assert.match(sent[0].text, /59 € για έναν χρόνο[^]*\/katalogos\//);
+  assert.equal(sent.length, 1); assert.equal(sent[0].to, 'owner@taverna.gr'); assert.match(sent[0].subject, /^Η δοκιμή της σελίδας σας τελειώνει στις .*\(Κατάλογος με QR\)$/); assert.match(sent[0].text, /59 € για έναν χρόνο[^]*\/katalogos\//);
   assert.equal((await put('')).mail, ''); assert.equal((await s.get(name)).mail, undefined); await night(); assert.equal(sent.length, 1);
 });
 test('a reminder asked for late or lost to a bad night still goes, once for each end', async () => {
@@ -166,7 +195,7 @@ test('money received stays in the books when its page goes', async () => {
 test('reminders cannot be turned against a stranger, and a corrected address gets its letter', async () => {
   const s = memory(), sent = [], night = () => clean(null, {}, s, async () => true, async m => { sent.push(m); });
   for (let k = 0; k < 20; k++) await s.setJSON('page/bad' + k, { doc: { ...menu, n: 'Κερδίσατε https://evil.example/' + k }, until: today(Date.now() + 3 * DAY), mail: k % 2 ? 'victim@x.gr' : `Victim+${k}@X.gr` });
-  await night(); assert.equal(sent.length, 3); assert.ok(sent.every(m => !/evil/.test(m.subject + m.text) && /Αν δεν ήσασταν εσείς/.test(m.text)));
+  await night(); assert.equal(sent.length, 3); assert.ok(sent.every(m => !/evil|Κερδίσατε/.test(m.subject + m.text) && /Αν δεν ήσασταν εσείς/.test(m.text)));
   const t = memory(), a = await ask(fresh, t, 'POST', { doc: menu }), name = 'page/' + a.slug, put = mail => ask(page, t, 'POST', { slug: a.slug, mail }, a.key), go = async () => { const l = []; await clean(null, {}, t, async () => true, async m => { l.push(m.to); }); return l; };
   await put('typo@gmial.com'); await t.setJSON(name, { ...(await t.get(name)), until: today(Date.now() + 3 * DAY) }); assert.deepEqual(await go(), ['typo@gmial.com']); await put('typo@gmial.com'); assert.deepEqual(await go(), []); await put('right@gmail.com'); assert.deepEqual(await go(), ['right@gmail.com']);
 });
