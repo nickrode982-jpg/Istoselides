@@ -65,6 +65,8 @@ if (burger) {
   addEventListener('keydown', e => { const d = e.key === 'Escape' && drops.find(d => d.open); if (d) { d.open = false; if (nav.contains(document.activeElement)) d.firstChild.focus(); } else if (e.key === 'Escape' && isOpen()) { set(false); burger.focus(); } });
   // the lists: one open at a time. A mouse opens them by passing over; its first click then keeps the list open instead of closing it
   const wide = () => getComputedStyle(burger).display === 'none';
+  // Tab leads out of a list: it closes. Not on focusout, which also comes from a press, and would move what is being pressed
+  addEventListener('keyup', e => { if (e.key === 'Tab') drops.forEach(d => { if (d.open && !d.contains(document.activeElement)) d.open = false; }); });
   drops.forEach(d => { let t, held; d.addEventListener('toggle', () => { if (d.open) drops.forEach(o => { if (o !== d) o.open = false; }); else held = false; });
     d.addEventListener('pointerenter', e => { clearTimeout(t); if (e.pointerType === 'mouse' && wide() && !d.open) t = setTimeout(() => { d.open = held = true; }, 90); });
     d.addEventListener('pointerleave', e => { clearTimeout(t); if (e.pointerType === 'mouse' && wide() && held) t = setTimeout(() => { d.open = false; }, 260); });
