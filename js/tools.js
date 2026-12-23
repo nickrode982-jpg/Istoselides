@@ -42,26 +42,39 @@ if ($('cost-f')) {
   // 1.200,50 and 1,200.50: the last mark is the decimal one. A lone 1.200 is a thousand in grams and in euros, and one and a bit in kilos. «1/2» and «2-3» are not guessed: the row shows no amount
   const read = (s, u) => { if (/[/\\]|\d\s*[-–x×*+]\s*\d|\d\s+\d/i.test(s)) return 0; let t = String(s).replace(/[^\d.,]/g, ''); if (t.includes('.') && t.includes(',')) t = t.replace(t.lastIndexOf('.') > t.lastIndexOf(',') ? /,/g : /\./g, ''); else if ((u === 'g' || u === 'm' || u === 't' ? /^[1-9]\d{0,2}([.,]\d{3})+$/ : u === '€' ? /^[1-9]\d{0,2}(\.\d{3})+$/ : /^$/).test(t)) t = t.replace(/[.,]/g, ''); const v = Number(t.replace(',', '.')); return Number.isFinite(v) ? v : 0; };
   const ONE = { k: 'κιλό', l: 'λίτρο' }, LIMITS = [['m', 1, 9999], ['w', 0, 90], ['t', 5, 95], ['v', 0, 50]], DEMO = { n: 'Μουσακάς', m: '10', w: '5', t: '30', v: '13', p: '', l: [['Κιμάς', '1.500', 'g', '9,50'], ['Μελιτζάνες', '2', 'k', '1,80'], ['Πατάτες', '1', 'k', '1,10'], ['Γάλα', '2', 'l', '1,40'], ['Κεφαλοτύρι', '300', 'g', '12'], ['Λάδι', '250', 'm', '8']] };
-  const F = ['n', 'm', 'w', 't', 'v', 'p'], text = x => typeof x === 'string' ? x.slice(0, 60) : '', kept = SITE.store.get('kostos'), money = n => n.toLocaleString('el-GR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €', pct = n => n.toLocaleString('el-GR', { maximumFractionDigits: 1 }) + '%'; let said = '';
+  const F = ['n', 'm', 'w', 't', 'v', 'p'], text = x => typeof x === 'string' ? x.slice(0, 60) : '', money = n => n.toLocaleString('el-GR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €', pct = n => n.toLocaleString('el-GR', { maximumFractionDigits: 1 }) + '%'; let said = '';
+  // what a recipe comes to. What is thrown away was bought too: with 5% lost, 95 of every 100 grams reach the plate
+  const calc = d => { const each = d.l.map(([, q, u, c]) => read(q, u) / U[u][1] * read(c, '€')), sum = each.reduce((a, b) => a + b, 0), port = Math.max(1, read(d.m)), waste = Math.min(90, read(d.w)), aim = Math.min(95, Math.max(5, read(d.t) || 30)), vat = 1 + Math.min(50, read(d.v)) / 100, cost = sum / (1 - waste / 100) / port; return { each, sum, port, waste, aim, vat, cost, price: Math.ceil(+(cost / (aim / 100) * vat * 2).toFixed(6)) / 2, now: read(d.p, '€') }; };
+  // every dish has a place of its own. A list from before, with one dish in it, is read too
+  const MAX = 100, dish = d => ({ id: typeof d.id === 'string' ? d.id.slice(0, 30) : Date.now().toString(36) + Math.random().toString(36).slice(2, 6), ...Object.fromEntries(F.map(k => [k, text(d[k])])), l: (Array.isArray(d.l) ? d.l : []).filter(Array.isArray).slice(0, 60).map(([n, q, u, c]) => [text(n), text(q), Object.hasOwn(U, u) ? u : 'g', text(c)]) }), DEMOS = JSON.stringify([F.map(k => DEMO[k]), DEMO.l]), isDemo = d => JSON.stringify([F.map(k => d[k]), d.l]) === DEMOS;
+  let all = [], id = ''; const here = () => all.find(d => d.id === id), load = () => { const k = SITE.store.get('kostos'); all = (Array.isArray(k?.all) ? k.all : k && typeof k === 'object' && Array.isArray(k.l) ? [k] : [DEMO]).filter(d => d && typeof d === 'object').slice(0, MAX).map(dish); if (!all.length) all = [dish(DEMO)]; if (!here()) id = all.some(d => d.id === k?.id) ? k.id : all[0].id; };
+  // the same thing bought in grams and in kilos has one price
+  const same = ([n, , u]) => `${DOC.plain(n.trim())}|${{ g: 'k', m: 'l' }[u] || u}`, named = d => d.n.trim() || 'Πιάτο χωρίς όνομα';
   const box = $('k-l'), rows = () => [...box.children], of = li => ['n', 'q', 'u', 'c'].map(k => li.querySelector(`[data-k=${k}]`).value);
   const add = ([n, q, u, c] = ['', '', 'g', '']) => {
     const li = document.createElement('li'); li.innerHTML = `<label class="fld">Υλικό<input class="in" data-k="n" maxlength="60" autocomplete="off"></label><label class="fld">Ποσότητα<input class="in" data-k="q" type="text" inputmode="decimal" maxlength="7"></label><label class="fld">Σε<select class="in" data-k="u">${Object.entries(U).map(([k, [t]]) => `<option value="${k}">${t}</option>`).join('')}</select></label><label class="fld"><span></span><input class="in" data-k="c" type="text" inputmode="decimal" maxlength="9"></label><output></output><button type="button">×</button>`;
     Object.entries({ n: text(n), q: text(q), u: Object.hasOwn(U, u) ? u : 'g', c: text(c) }).forEach(([k, v]) => { li.querySelector(`[data-k=${k}]`).value = v; }); box.append(li); return li;
   };
-  const fill = d => { F.forEach(k => { $('k-' + k).value = text(d[k]); }); box.replaceChildren(); (Array.isArray(d.l) ? d.l : []).slice(0, 60).forEach(r => Array.isArray(r) && add(r)); if (!box.children.length) add(); };
-  const run = () => {
-    let sum = 0, top = ['', 0];
-    for (const li of rows()) { const [n, q, u, c] = of(li), cost = read(q, u) / U[u][1] * read(c, '€'); sum += cost; if (cost > top[1]) top = [n.trim() || 'ένα υλικό', cost]; li.querySelector('span').textContent = U[u][2]; li.querySelector('output').textContent = cost ? money(cost) : '–'; li.querySelector('button').setAttribute('aria-label', `Αφαίρεση: ${n.trim() || 'υλικό χωρίς όνομα'}`); }
-    const port = Math.max(1, read($('k-m').value)), waste = Math.min(90, read($('k-w').value)), aim = Math.min(95, Math.max(5, read($('k-t').value) || 30)), vat = 1 + Math.min(50, read($('k-v').value)) / 100, now = read($('k-p').value, '€');
-    // what is thrown away was bought too: with 5% lost, 95 of every 100 grams reach the plate
-    const cost = sum / (1 - waste / 100) / port, price = Math.ceil(+(cost / (aim / 100) * vat * 2).toFixed(6)) / 2;
-    $('k-cost').textContent = sum ? money(cost) : '–'; $('k-most').textContent = sum ? `Το πιο ακριβό: ${top[0]}, ${pct(top[1] / sum * 100)} του κόστους.` : 'Γράψτε ποσότητα και τιμή σε ένα υλικό.'; $('k-price').textContent = sum ? money(price) : '–';
+  const fill = d => { F.forEach(k => { $('k-' + k).value = d[k]; }); box.replaceChildren(); d.l.forEach(r => add(r)); if (!box.children.length) add(); };
+  // follow: another window saved. This one only draws, or the two would answer each other for ever
+  const run = follow => {
+    const d = { id, ...Object.fromEntries(F.map(k => [k, $('k-' + k).value])), l: rows().map(of) }, { each, sum, port, waste, vat, cost, price, now } = calc(d), most = each.indexOf(Math.max(...each)); all = all.map(x => x.id === id ? d : x);
+    rows().forEach((li, k) => { const [n, , u] = d.l[k]; li.querySelector('span').textContent = U[u][2]; li.querySelector('output').textContent = each[k] ? money(each[k]) : '–'; li.querySelector('button').setAttribute('aria-label', `Αφαίρεση: ${n.trim() || 'υλικό χωρίς όνομα'}`); });
+    $('k-cost').textContent = sum ? money(cost) : '–'; $('k-most').textContent = sum ? `Το πιο ακριβό: ${d.l[most][0].trim() || 'ένα υλικό'}, ${pct(each[most] / sum * 100)} του κόστους.` : 'Γράψτε ποσότητα και τιμή σε ένα υλικό.'; $('k-price').textContent = sum ? money(price) : '–';
     $('k-left').textContent = sum ? `Τα υλικά είναι ${pct(cost / (price / vat) * 100)} της τιμής χωρίς ΦΠΑ. Μένουν ${money(price / vat - cost)} σε κάθε μερίδα.` : '';
     const net = now / vat; $('k-now').textContent = sum && now ? net > cost ? `Τώρα, με ${money(now)}: υλικά ${pct(cost / net * 100)}, μένουν ${money(net - cost)} σε κάθε μερίδα.` : `Τώρα, με ${money(now)}, χάνετε ${money(cost - net)} σε κάθε μερίδα.` : '';
     $('k-peek').innerHTML = `<span>Η μερίδα <b>${$('k-cost').textContent}</b></span><span>Στον κατάλογο <b>${$('k-price').textContent}</b></span>`;
-    said = [`${$('k-n').value.trim() || 'Πιάτο'}, ${port.toLocaleString('el-GR')} ${port === 1 ? 'μερίδα' : 'μερίδες'}`, ...rows().map(li => { const [n, q, u, c] = of(li), v = li.querySelector('output').textContent; return v === '–' ? '' : `- ${n.trim() || 'Υλικό'}: ${q} ${q.trim() === '1' && ONE[u] || U[u][0]} × ${c} € = ${v}`; }).filter(Boolean), '', `Κόστος μερίδας: ${$('k-cost').textContent}${waste ? ` (με φύρα ${pct(waste)})` : ''}`, `Τιμή στον κατάλογο: ${$('k-price').textContent}`, $('k-left').textContent, $('k-now').textContent].join('\n').trim();
-    $('k-a').disabled = rows().length >= 60;
-    SITE.store.set('kostos', { ...Object.fromEntries(F.map(k => [k, $('k-' + k).value])), l: rows().map(of) });
+    said = [`${d.n.trim() || 'Πιάτο'}, ${port.toLocaleString('el-GR')} ${port === 1 ? 'μερίδα' : 'μερίδες'}`, ...d.l.map(([n, q, u, c], k) => each[k] ? `- ${n.trim() || 'Υλικό'}: ${q} ${q.trim() === '1' && ONE[u] || U[u][0]} × ${c} € = ${money(each[k])}` : '').filter(Boolean), '', `Κόστος μερίδας: ${$('k-cost').textContent}${waste ? ` (με φύρα ${pct(waste)})` : ''}`, `Τιμή στον κατάλογο: ${$('k-price').textContent}`, $('k-left').textContent, $('k-now').textContent].join('\n').trim();
+    $('k-a').disabled = rows().length >= 60; if (follow !== true) SITE.store.set('kostos', { id, all }); table();
+  };
+  const sums = () => all.map(d => { const c = calc(d), p = c.now || c.price; return { d, ...c, p, part: c.sum && p ? c.cost / (p / c.vat) * 100 : 0 }; });
+  const table = () => {
+    $('k-all').hidden = all.length < 2; if (all.length < 2) return; const el = (t, x = '') => Object.assign(document.createElement(t), { textContent: x });
+    $('k-rows').replaceChildren(...sums().map(({ d, sum, cost, now, p, part, aim }) => { const tr = el('tr'), th = el('th'), b = el('button', named(d)), x = el('button', '×'), last = el('td'); th.scope = 'row'; b.type = x.type = 'button'; b.className = x.className = 'lnk'; b.dataset.open = x.dataset.gone = d.id; if (d.id === id) b.setAttribute('aria-current', 'true'); x.setAttribute('aria-label', `Διαγραφή: ${named(d)}`); th.append(b); last.append(x);
+      const price = el('td', sum ? money(p) : '–'), share = el('td', part ? pct(part) : '–'); if (sum && !now) price.append(el('small', 'προτείνεται')); if (part > aim + .05) share.append(el('small', part > 100 ? 'χάνετε' : 'πάνω από τον στόχο')); const one = el('td', sum ? money(cost) : '–'); for (const t of [one, price, share]) t.className = 'n'; tr.append(th, one, price, share, last); return tr; }));
+    // a price that changed in this dish and not in the others
+    const mine = new Map(here().l.filter(r => r[0].trim() && read(r[3], '€')).map(r => [same(r), r])), odd = [...mine].map(([k, r]) => [k, r, all.filter(d => d.id !== id && d.l.some(o => same(o) === k && read(o[3], '€') !== read(r[3], '€'))).length]).filter(x => x[2]);
+    $('k-odd').replaceChildren(...odd.map(([k, r, n]) => { const p = el('p', `${r[0].trim()}: άλλη τιμή ${n === 1 ? 'σε ένα ακόμα πιάτο' : `σε ${n} ακόμα πιάτα`}. `), b = el('button', `Βάλτε παντού ${r[3].trim()} €`); p.className = 'gaps'; b.type = 'button'; b.className = 'lnk'; b.dataset.same = k; p.append(b); return p; }));
   };
   $('cost-f').oninput = run;
   // what is written in the box is what the sum uses
@@ -71,8 +84,20 @@ if ($('cost-f')) {
   box.onclick = e => { const b = e.target.closest('button'); if (!b) return; const li = b.parentNode, next = li.nextElementSibling || li.previousElementSibling; li.remove(); (next || add()).querySelector('input').focus({ preventScroll: true }); run(); };
   // Enter goes on to the next thing, as in a list on paper
   box.onkeydown = e => { if (e.key === 'Enter' && e.target.matches('input')) { e.preventDefault(); const n = e.target.closest('li').nextElementSibling; n ? n.querySelector('input').focus() : $('k-a').click(); } };
-  $('k-0').onclick = () => { if (!confirm('Να σβηστεί αυτή η συνταγή και να ξεκινήσετε καινούργια;')) return; fill({ m: '1', w: $('k-w').value, t: $('k-t').value, v: $('k-v').value }); run(); $('k-n').focus(); };
-  fill(kept && typeof kept === 'object' ? kept : DEMO); run(); copier('k-c', () => said);
+  const show = to => { id = to; fill(here()); run(); };
+  // the example leaves when the first dish of your own begins
+  $('k-0').onclick = () => { if (all.length >= MAX) return alert(`Χωράνε ως ${MAX} πιάτα.`); const d = dish({ m: '1', w: $('k-w').value, t: $('k-t').value, v: $('k-v').value }); all = [...all.filter(x => !isDemo(x)), d]; show(d.id); $('k-n').focus(); };
+  $('k-all').onclick = e => { const b = e.target.closest('button'), d = b?.dataset; if (!b) return;
+    if (d.open) { show(d.open); $('k-n').focus({ preventScroll: true }); $('cost-f').scrollIntoView(); }
+    if (d.gone) { const x = all.find(x => x.id === d.gone), k = all.indexOf(x); if (!confirm(`Να διαγραφεί: ${named(x)};`)) return; all.splice(k, 1); if (x.id === id) show(all[Math.min(k, all.length - 1)].id); else run(); ($('k-rows').children[Math.min(k, all.length - 1)]?.querySelector('button') || $('k-n')).focus(); }
+    if (d.same) { const r = here().l.find(r => same(r) === d.same); for (const x of all) if (x.id !== id) x.l.forEach(o => { if (same(o) === d.same) o[3] = r[3]; }); run(); $('k-odd').querySelector('button')?.focus() ?? $('k-all').querySelector('h2').focus(); } };
+  // a thing already priced in another dish brings its price along
+  box.addEventListener('change', e => { if (e.target.dataset.k !== 'n' || !e.target.value.trim()) return; const li = e.target.closest('li'), at = k => li.querySelector(`[data-k=${k}]`); if (at('c').value.trim() || at('q').value.trim()) return; const o = all.filter(d => d.id !== id).flatMap(d => d.l).find(o => DOC.plain(o[0].trim()) === DOC.plain(e.target.value.trim()) && read(o[3], '€')); if (o) { at('u').value = o[2]; at('c').value = o[3]; } });
+  // a second window with the same dishes: the one shown here is drawn again only if it changed there
+  const again = () => { const was = JSON.stringify(here()); load(); if (JSON.stringify(here()) !== was) fill(here()); run(true); };
+  addEventListener('storage', e => { if (e.key === 'kato-kostos' || e.key === null) again(); }); addEventListener('pageshow', e => { if (e.persisted) again(); });
+  load(); fill(here()); run(); copier('k-c', () => said);
+  copier('k-tsv', () => [['Πιάτο', 'Κόστος μερίδας', 'Τιμή', 'Υλικά %'], ...sums().map(x => [named(x.d), ...[x.cost, x.p, x.part].map(n => n.toFixed(2).replace('.', ','))])].map(r => r.join('\t')).join('\n'));
 }
 
 if ($('dish-q')) {

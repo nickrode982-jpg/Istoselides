@@ -107,3 +107,9 @@ test('the English prices and the messages they open say the same', () => {
   const all = [...text('en/index.html').matchAll(/data-pack="[^"]*€(\d+)[^"]*"><b>[^<]*<\/b><span>[^<]*<\/span><em>€(\d+)/g)]; assert.equal(all.length, 4); for (const [, a, b] of all) assert.equal(a, b);
   assert.ok(text('en/index.html').includes(`€${globalThis.PRODUCTS.cal.price} a year</em>`));
 });
+test('what a dish costs and what it should sell for', () => {
+  const s = text('js/tools.js'), line = n => s.match(new RegExp(`  const ${n} = .*?;\\n`))[0], { calc, DEMO } = Function(`${line('U')}${line('read')}${line('ONE')}${line('calc')}return { calc, DEMO }`)();
+  const d = calc(DEMO); assert.equal(+d.cost.toFixed(2), 2.88); assert.equal(d.price, 11);
+  // 100 g of a thing at 10 € a kilo is 1 €; at 25% of a price with 13% on top that is 4,52, so 5 €
+  const one = calc({ m: '1', w: '0', t: '25', v: '13', p: '4', l: [['α', '100', 'g', '10']] }); assert.equal(one.cost, 1); assert.equal(one.price, 5); assert.equal(one.now, 4); assert.equal(calc({ m: '', w: '', t: '', v: '', p: '', l: [] }).cost, 0);
+});
