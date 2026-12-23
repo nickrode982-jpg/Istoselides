@@ -94,7 +94,7 @@ function draw() {
 }
 // the category in view is marked in the bar
 let eye; const spy = () => { eye?.disconnect(); const c = page.querySelector('.cats'); if (!c) return; eye = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; c.querySelectorAll('a').forEach(a => { const on = a.dataset.c === e.target.id.slice(1); a.classList.toggle('on', on); if (on) c.scrollTo({ left: a.offsetLeft - 60 }); }); }), { rootMargin: '-20% 0px -70%' }); page.querySelectorAll('main section').forEach(s => eye.observe(s)); };
-const say = (a, b, again) => { page.innerHTML = `<div class="wait"><h1>${esc(a)}</h1><p style="margin-top:14px">${esc(b || '')}</p>${again ? `<button type="button" class="btn" style="margin-top:20px" data-again>${w.again}</button>` : ''}</div>`; tellSize(); };
+const say = (a, b, again) => { page.innerHTML = `<main class="wait"><h1>${esc(a)}</h1><p style="margin-top:14px">${esc(b || '')}</p>${again ? `<button type="button" class="btn" style="margin-top:20px" data-again>${w.again}</button>` : ''}</main>`; tellSize(); };
 const first = d => { const q = new URLSearchParams(location.search).get('l'); return [q, ...(navigator.languages || []).map(l => l.slice(0, 2))].find(l => d.langs.includes(l)) ?? (d.langs.includes('en') ? 'en' : d.langs[0]); };
 
 page.addEventListener('click', async e => {
