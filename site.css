@@ -3,7 +3,7 @@
 :root{color-scheme:light;--night:#13263d;--deep:#0c1a2c;--ink:#1a2532;--soft:#4c5968;--snow:#f3f6f9;--line:#d6dde3;--lamp:#f4c871;--free:#2a6b4f;--shut:#a5473c;--head:'Commissioner',system-ui,sans-serif;--text:'Commissioner',system-ui,sans-serif;--r:12px;--r-s:8px;--nav:68px;--gut:max(20px,4vw,(100% - 1200px)/2);--focus:var(--night);--ease:cubic-bezier(.23,1,.32,1)}
 *{box-sizing:border-box;min-width:0}
 html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav) + 16px)}
-body{margin:0;padding-top:var(--nav);background:#fff;color:var(--ink);font:400 1.0625rem/1.6 var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip}
+body{margin:0;padding-top:var(--nav);background:#fff;color:var(--ink);font:400 1.0625rem/1.6 var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip;overflow-wrap:break-word}
 img{display:block;max-width:100%;height:auto}
 /* the font shorthand clears the flare: size headings with font-size, not font */
 h1,h2,h3{font-family:var(--head);font-weight:600;font-variation-settings:'FLAR' 100;line-height:1.08;margin:0;text-wrap:balance;letter-spacing:-.02em}
@@ -24,18 +24,21 @@ button,input,textarea,select{font:inherit;color:inherit}
 @media(hover:hover) and (pointer:fine){.btn:hover{background:#ffd98f}}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 
-/* menu: fixed, because it sits inside a header that ends; body leaves the room for it */
-.nav{position:fixed;inset:0 0 auto;z-index:10;display:flex;align-items:center;gap:12px 24px;height:var(--nav);padding-inline:var(--gut);background:var(--night);color:#fff;font-size:1rem;line-height:1.25}
+/* menu: fixed, because it sits inside a header that ends; body leaves the room for it. The button is the rule and the row of links comes
+   when it fits: a container's em follows larger text, which a media query does not. The vw caps keep the three parts apart on a phone */
+.nav{position:fixed;inset:0 0 auto;z-index:10;container-type:inline-size;display:flex;align-items:center;gap:8px;height:var(--nav);padding-inline:var(--gut);background:var(--night);color:#fff;font-size:min(1rem,4.7vw);line-height:1.25}
 .nav,.top,.foot{--focus:#fff}
 .nav a{text-decoration:none;white-space:nowrap}
-.brand{display:flex;align-items:center;gap:10px;min-height:44px;margin-right:auto;font-size:1.375rem;font-weight:600;font-variation-settings:'FLAR' 100;letter-spacing:-.02em}
-.brand img{width:32px;height:32px;border-radius:6px;box-shadow:0 0 0 1px #ffffff40}
-.links{display:flex;gap:4px 24px}.links a{display:flex;align-items:center;min-height:44px}
-.nav .nav-cta{min-height:44px;padding:6px 18px}
-.burger{display:none;min-height:44px;padding:0 14px;border:1px solid #ffffff8c;border-radius:10px;background:none;color:inherit;cursor:pointer;font-weight:600}
-@media(max-width:1100px){.nav{gap:8px}.burger{display:block}
- .links{display:none;position:absolute;top:100%;left:0;right:0;max-height:calc(100vh - var(--nav));overflow:auto;background:var(--night);border-top:1px solid #ffffff2e;box-shadow:0 24px 32px -16px #0008}/* make.css has an .open of its own */.links.open{display:grid;gap:0;max-width:none;margin:0;padding:4px var(--gut) 20px}.links a{min-height:54px;border-bottom:1px solid #ffffff2e;font-size:1.125rem;font-weight:600}}
-@media(max-width:400px){.nav{gap:6px;padding-inline:14px;font-size:.9375rem}.brand{gap:7px;font-size:1.125rem}.brand img{width:26px;height:26px}.nav .nav-cta{padding-inline:10px}.burger{padding-inline:9px}}
+.brand{display:flex;align-items:center;gap:10px;min-height:44px;margin-right:auto;font-size:1.375em;font-weight:600;font-variation-settings:'FLAR' 100;letter-spacing:-.02em}
+.brand img{flex:none;width:32px;height:32px;border-radius:6px;box-shadow:0 0 0 1px #ffffff40}
+.nav .nav-cta{flex:none;min-height:44px;padding:6px 18px}
+.burger{flex:none;min-height:44px;padding:0 14px;border:1px solid #ffffff8c;border-radius:10px;background:none;color:inherit;cursor:pointer;font-weight:600}
+.links{display:none;position:absolute;top:100%;left:0;right:0;max-height:calc(100vh - var(--nav));overflow:auto;background:var(--night);border-top:1px solid #ffffff2e;box-shadow:0 24px 32px -16px #0008}
+/* make.css has an .open of its own */.links.open{display:grid;gap:0;max-width:none;margin:0;padding:4px var(--gut) 20px}
+.links a{display:flex;align-items:center;min-height:54px;border-bottom:1px solid #ffffff2e;font-size:1.125rem;font-weight:600}
+@media(max-width:400px){.nav{gap:6px;padding-inline:14px}.brand{gap:7px;font-size:1.2em}.brand img{width:26px;height:26px}.nav .nav-cta{padding-inline:10px}.burger{padding-inline:9px}}
+@container(min-width:60em){.burger{display:none}.nav .nav-cta{margin-left:16px}
+ .links,.links.open{display:flex;position:static;gap:4px 24px;padding:0;overflow:visible;border:0;box-shadow:none}.links a{min-height:44px;border:0;font-size:1em;font-weight:400}}
 @media(hover:hover){.links a:hover{text-decoration:underline}}
 @media print{body{padding-top:0}.nav{position:static}}
 
@@ -55,13 +58,11 @@ details p{padding:0 0 20px;max-width:62ch;color:var(--soft)}
 .qa{border-top:1px solid var(--line)}
 
 .foot{background:var(--deep);color:#c6cfda;font-size:1rem;padding:clamp(44px,5vw,64px) 0 28px}
-.foot .cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px clamp(20px,4vw,56px)}
+.foot .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,9em),1fr));gap:28px clamp(20px,4vw,56px)}
 .foot h2{font-size:1.0625rem;line-height:1.3;color:#fff;margin-bottom:6px;letter-spacing:0}
 .foot a{display:flex;align-items:center;min-height:44px;text-decoration:none}
 @media(hover:hover){.foot a:hover{color:#fff;text-decoration:underline}}
 .foot p{margin-top:28px;padding-top:18px;border-top:1px solid #ffffff24;font-size:.9375rem}
-@media(max-width:860px){.foot .cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:360px){.foot .cols{grid-template-columns:minmax(0,1fr);gap:22px}}
 
 /* a message ready to send */
 .send{width:min(560px,calc(100% - 24px));max-height:calc(100vh - 24px);border:0;border-radius:var(--r);padding:clamp(20px,4vw,32px);color:var(--ink)}
