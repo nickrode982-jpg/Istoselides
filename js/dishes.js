@@ -3,6 +3,7 @@
 globalThis.DISHES = (() => {
 const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Ορεκτικά|Starters|Vorspeisen|Entrées
+Κατάλογος|Menu|Speisekarte|Carte
 Κρύα ορεκτικά|Cold starters|Kalte Vorspeisen|Entrées froides
 Ζεστά ορεκτικά|Hot starters|Warme Vorspeisen|Entrées chaudes
 Μεζέδες|Meze, small plates|Meze, kleine Gerichte|Mezzés
@@ -41,6 +42,20 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Τυλιχτά|Pita wraps|Gefüllte Pitas|Pitas garnies
 Μερίδες|Platters|Portionen|Assiettes
 Συνοδευτικά|Side dishes|Beilagen|Accompagnements
+Σνακ|Snacks|Snacks|En-cas
+Κρέπες|Crêpes|Crêpes|Crêpes
+Βάφλες|Waffles|Waffeln|Gaufres
+Smoothies|Smoothies|Smoothies|Smoothies
+Στα κάρβουνα|Charcoal-grilled|Vom Holzkohlegrill|Au feu de bois
+Σουβλάκια|Souvlaki|Souvlaki|Souvlakis
+Τυριά|Cheeses|Käse|Fromages
+Αυγά|Eggs|Eier|Œufs
+Νηστίσιμα|Lenten dishes (no meat, eggs or dairy)|Fastengerichte (ohne Fleisch, Eier und Milch)|Plats de carême (sans viande, œufs ni laitages)
+Χορτοφαγικά|Vegetarian|Vegetarisch|Végétarien
+Vegan|Vegan|Vegan|Vegan
+Χωρίς γλουτένη|Gluten-free|Glutenfrei|Sans gluten
+Προτάσεις του σεφ|Chef’s suggestions|Empfehlungen des Küchenchefs|Suggestions du chef
+Μπραντς|Brunch|Brunch|Brunch
 #Ορεκτικά και αλοιφές|Starters and dips|Vorspeisen und Dips|Entrées et tartinades
 Τζατζίκι|Tzatziki (yoghurt, cucumber and garlic)|Tzatziki (Joghurt, Gurke und Knoblauch)|Tzatziki (yaourt, concombre et ail)
 Ταραμοσαλάτα|Taramasalata (fish roe dip)|Taramosalata (Fischrogencreme)|Tarama (crème d’œufs de poisson)
@@ -71,6 +86,9 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Πατάτες φούρνου|Oven potatoes with lemon|Ofenkartoffeln mit Zitrone|Pommes de terre au four et citron
 Ελιές|Olives|Oliven|Olives
 Ψωμί|Bread|Brot|Pain
+Τυρί|Cheese|Käse|Fromage
+Κεφαλοτύρι|Kefalotyri (hard cheese)|Kefalotyri (Hartkäse)|Kefalotyri (fromage à pâte dure)
+Γραβιέρα|Graviera (mild hard cheese)|Graviera (milder Hartkäse)|Graviera (fromage à pâte dure, doux)
 Πίτα|Pita bread|Pitabrot|Pain pita
 Κουβέρ|Cover charge with bread|Gedeck mit Brot|Couvert avec pain
 Σκορδόψωμο|Garlic bread|Knoblauchbrot|Pain à l’ail
@@ -88,6 +106,9 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Χωριάτικη|Greek salad (tomato, cucumber, onion, olives, feta)|Griechischer Bauernsalat (Tomate, Gurke, Zwiebel, Oliven, Feta)|Salade grecque (tomate, concombre, oignon, olives, feta)
 Ντάκος|Dakos (barley rusk with tomato and soft cheese)|Dakos (Gerstenzwieback mit Tomate und Weichkäse)|Dakos (biscotte d’orge, tomate et fromage frais)
 Σαλάτα εποχής|Seasonal salad|Salat der Saison|Salade de saison
+Σαλάτα|Salad|Salat|Salade
+Σούπα|Soup|Suppe|Soupe
+Σούπα ημέρας|Soup of the day|Tagessuppe|Soupe du jour
 Πράσινη σαλάτα|Green salad|Grüner Salat|Salade verte
 Σαλάτα ρόκα|Rocket salad|Rucolasalat|Salade de roquette
 Μαρούλι|Lettuce with spring onion and dill|Römersalat mit Frühlingszwiebeln und Dill|Laitue romaine, oignon frais et aneth
@@ -140,6 +161,11 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Αρνάκι φούρνου|Roast lamb|Lamm aus dem Ofen|Agneau rôti
 Αρνάκι λεμονάτο|Lamb in lemon sauce|Lamm in Zitronensauce|Agneau au citron
 Κλέφτικο|Kleftiko (meat baked in paper)|Kleftiko (im Papier geschmortes Fleisch)|Kleftiko (viande en papillote)
+Αρνί|Lamb|Lamm|Agneau
+Κατσίκι|Goat|Ziege|Chevreau
+Μοσχάρι|Beef|Rindfleisch|Bœuf
+Χοιρινό|Pork|Schweinefleisch|Porc
+Κοτόπουλο|Chicken|Hähnchen|Poulet
 Αρνί κλέφτικο|Kleftiko (lamb slow-baked in paper)|Kleftiko (Lamm, im Papier langsam gegart)|Kleftiko (agneau cuit lentement en papillote)
 Κατσικάκι φούρνου|Roast kid goat|Zicklein aus dem Ofen|Chevreau rôti
 Αρνάκι φρικασέ|Lamb fricassee with greens|Lammfrikassee mit Gemüse|Fricassée d’agneau, laitue et sauce œuf-citron
@@ -196,6 +222,9 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Γαρίδες|Prawns|Garnelen|Crevettes
 Σουπιές|Cuttlefish|Sepia|Seiche
 Συναγρίδα|Dentex|Zahnbrasse|Denté
+Ψάρι|Fish|Fisch|Poisson
+Ψάρι ημέρας|Fish of the day|Fisch des Tages|Poisson du jour
+Μπακαλιάρος|Cod|Kabeljau|Cabillaud
 Καραβίδες|Langoustines|Kaisergranat|Langoustines
 Αστακός|Lobster|Languste|Langouste
 Γαριδομακαρονάδα|Spaghetti with prawns|Spaghetti mit Garnelen|Spaghetti aux crevettes
@@ -228,6 +257,7 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Σφακιανή πίτα|Sfakian pie (thin cheese pie with honey)|Sfakia-Pita (dünner Käsefladen mit Honig)|Galette de Sfakia (au fromage et au miel)
 Πεϊνιρλί|Peinirli (boat-shaped cheese bread)|Peinirli (Käsebrot in Schiffchenform)|Peinirli (pain au fromage en forme de barque)
 Πίτσα μαργαρίτα|Pizza Margherita|Pizza Margherita|Pizza margherita
+Πίτσα|Pizza|Pizza|Pizza
 Πίτσα σπέσιαλ|Special pizza|Pizza Spezial|Pizza spéciale
 Σπανακοτυρόπιτα|Spinach and feta pie|Spinat-Feta-Pastete|Feuilleté épinards-feta
 Χορτόπιτα|Pie with wild greens|Pastete mit Wildgemüse|Feuilleté aux herbes sauvages
@@ -257,12 +287,16 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Κρέμα καραμελέ|Crème caramel|Karamellpudding|Crème caramel
 Σοκολατόπιτα|Chocolate cake|Schokoladenkuchen|Gâteau au chocolat
 Μηλόπιτα|Apple pie|Apfelkuchen|Tarte aux pommes
+Κέικ|Cake|Kuchen|Cake
+Γλυκό|Dessert|Nachspeise|Dessert
+Γλυκό ημέρας|Dessert of the day|Nachspeise des Tages|Dessert du jour
 Παγωτό|Ice cream|Eis|Glace
 Γλυκό του κουταλιού|Fruit preserved in syrup|In Sirup eingelegte Früchte|Fruits confits au sirop
 Μπουγάτσα με κρέμα|Bougatsa with custard|Bougatsa mit Creme|Bougatsa à la crème
 Φρούτα εποχής|Seasonal fruit|Obst der Saison|Fruits de saison
 Καρπούζι|Watermelon|Wassermelone|Pastèque
 #Πρωινό και καφέδες|Breakfast and coffee|Frühstück und Kaffee|Petit-déjeuner et cafés
+Καφές|Coffee|Kaffee|Café
 Ελληνικός καφές|Greek coffee|Griechischer Kaffee|Café grec
 Ελληνικός διπλός|Double Greek coffee|Doppelter griechischer Kaffee|Double café grec
 Φραπέ|Frappé (iced instant coffee)|Frappé (kalter Schaumkaffee)|Frappé (café glacé mousseux)
@@ -271,13 +305,17 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Εσπρέσο|Espresso|Espresso|Expresso
 Εσπρέσο διπλός|Double espresso|Doppelter Espresso|Double expresso
 Καπουτσίνο|Cappuccino|Cappuccino|Cappuccino
+Λάτε|Latte|Latte|Latte
 Καφές φίλτρου|Filter coffee|Filterkaffee|Café filtre
 Νες καφέ|Instant coffee|Instantkaffee|Café instantané
 Τσάι του βουνού|Greek mountain tea|Griechischer Bergtee|Thé des montagnes
 Τσάι|Tea|Tee|Thé
 Ζεστή σοκολάτα|Hot chocolate|Heiße Schokolade|Chocolat chaud
 Χυμός πορτοκάλι|Fresh orange juice|Frisch gepresster Orangensaft|Jus d’orange frais
+Χυμός|Juice|Saft|Jus
+Γάλα|Milk|Milch|Lait
 Κουλούρι|Koulouri (sesame bread ring)|Koulouri (Sesamkringel)|Koulouri (anneau de pain au sésame)
+Μπουγάτσα|Bougatsa (warm filo pastry with filling)|Bougatsa (warmes, gefülltes Filogebäck)|Bougatsa (feuilleté chaud garni)
 Τοστ|Toasted sandwich|Toast|Croque
 Κλαμπ σάντουιτς|Club sandwich|Clubsandwich|Club sandwich
 Τοστ ζαμπόν τυρί|Ham and cheese toastie|Toast mit Schinken und Käse|Croque jambon-fromage
@@ -289,6 +327,9 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Κρέπα|Crêpe|Crêpe|Crêpe
 Κρουασάν|Croissant|Croissant|Croissant
 Βούτυρο και μαρμελάδα|Butter and jam|Butter und Marmelade|Beurre et confiture
+Μέλι|Honey|Honig|Miel
+Βούτυρο|Butter|Butter|Beurre
+Μαρμελάδα|Jam|Marmelade|Confiture
 #Ποτά|Drinks|Getränke|Boissons
 Νερό|Water|Wasser|Eau
 Νερό μεγάλο|Large bottle of water|Große Flasche Wasser|Grande bouteille d’eau
@@ -315,10 +356,11 @@ const LIST = `#Κατηγορίες|Sections|Rubriken|Rubriques
 Μπίρα|Beer|Bier|Bière
 Λεμονάδα|Lemonade|Zitronenlimonade|Limonade
 Πορτοκαλάδα|Orangeade|Orangenlimonade|Orangeade
+Βυσσινάδα|Sour cherry drink|Sauerkirschgetränk|Boisson à la griotte
 Σπιτική λεμονάδα|Home-made lemonade|Hausgemachte Limonade|Citronnade maison`;
 const groups = []; for (const l of LIST.split('\n')) { const [el, en, de, fr] = l.replace(/^#/, '').split('|'); l[0] === '#' ? groups.push({ el, en, de, fr, i: [] }) : groups.at(-1).i.push({ el, en, de, fr }); }
 // other names for the same thing
-const ALSO = { 'χωριατικη σαλατα': 'Χωριάτικη', 'ελληνικη σαλατα': 'Χωριάτικη', 'μαρουλοσαλατα': 'Μαρούλι', 'λαχανοσαλατα': 'Λάχανο καρότο', 'αγγουροντοματα': 'Ντομάτα αγγούρι', 'πατατες': 'Πατάτες τηγανητές', 'κολοκυθακια': 'Κολοκυθάκια τηγανητά', 'καλαμαρακια': 'Καλαμαράκια τηγανητά', 'καλαμαρι': 'Καλαμάρι ψητό', 'κοτοπουλο σχαρα': 'Κοτόπουλο σχάρας', 'κοτοπουλο στη σχαρα': 'Κοτόπουλο σχάρας', 'κεφτεδακια τηγανητα': 'Κεφτεδάκια', 'γαυρος': 'Γαύρος τηγανητός', 'χταποδι': 'Χταπόδι ψητό', 'κεφτεδες': 'Κεφτεδάκια', 'σουβλακι': 'Καλαμάκι', 'φρεντο': 'Φρέντο εσπρέσο', 'μυδια': 'Μύδια αχνιστά', 'μακαροναδα γαριδες': 'Γαριδομακαρονάδα', 'τσιπουρο χωρις γλυκανισο': 'Τσίπουρο', 'πορτοκαλι χυμος': 'Χυμός πορτοκάλι', 'κυριως': 'Κυρίως πιάτα', 'επιδορπιο': 'Επιδόρπια', 'κρεατα': 'Κρεατικά', 'φτερουγες': 'Φτερούγες κοτόπουλου', 'σιζαρ': 'Σαλάτα του Καίσαρα', 'σαλατα σιζαρ': 'Σαλάτα του Καίσαρα', 'ψαρικα': 'Ψάρια', 'καφεδες ροφηματα': 'Καφέδες και ροφήματα', 'πρωινα': 'Πρωινό', 'ελληνικος': 'Ελληνικός καφές', 'φραπες': 'Φραπέ', 'φιλτρου': 'Καφές φίλτρου', 'νες': 'Νες καφέ', 'ιμαμ': 'Ιμάμ μπαϊλντί', 'πιτα γυρος': 'Πίτα γύρο', 'πιτα γυρος χοιρινος': 'Πίτα γύρο χοιρινό', 'πιτα γυρος κοτοπουλο': 'Πίτα γύρο κοτόπουλο', 'πιτα σουβλακι': 'Πίτα με σουβλάκι', 'γυρος πιτα': 'Πίτα γύρο', 'γυρος σε πιτα': 'Πίτα γύρο', 'ρεβυθια': 'Ρεβίθια', 'αρνι στο φουρνο': 'Αρνάκι φούρνου', 'αρνι φουρνου': 'Αρνάκι φούρνου', 'ναπολιτανα': 'Μακαρόνια ναπολιτέν', 'αυγα τηγανητα': 'Αυγά μάτια', 'coca cola': 'Κόκα Κόλα', 'ψωμι κουβερ': 'Κουβέρ', 'κουβερ ψωμι': 'Κουβέρ', 'μπιρα βαρελι': 'Μπίρα βαρελίσια', 'κοτοπουλο στον φουρνο με πατατες': 'Κοτόπουλο φούρνου με πατάτες' };
+const ALSO = { 'χωριατικη σαλατα': 'Χωριάτικη', 'ελληνικη σαλατα': 'Χωριάτικη', 'μαρουλοσαλατα': 'Μαρούλι', 'λαχανοσαλατα': 'Λάχανο καρότο', 'αγγουροντοματα': 'Ντομάτα αγγούρι', 'πατατες': 'Πατάτες τηγανητές', 'κολοκυθακια': 'Κολοκυθάκια τηγανητά', 'καλαμαρακια': 'Καλαμαράκια τηγανητά', 'καλαμαρι': 'Καλαμάρι ψητό', 'κοτοπουλο σχαρα': 'Κοτόπουλο σχάρας', 'κοτοπουλο στη σχαρα': 'Κοτόπουλο σχάρας', 'κεφτεδακια τηγανητα': 'Κεφτεδάκια', 'γαυρος': 'Γαύρος τηγανητός', 'χταποδι': 'Χταπόδι ψητό', 'κεφτεδες': 'Κεφτεδάκια', 'σουβλακι': 'Καλαμάκι', 'φρεντο': 'Φρέντο εσπρέσο', 'μυδια': 'Μύδια αχνιστά', 'μακαροναδα γαριδες': 'Γαριδομακαρονάδα', 'τσιπουρο χωρις γλυκανισο': 'Τσίπουρο', 'πορτοκαλι χυμος': 'Χυμός πορτοκάλι', 'κυριως': 'Κυρίως πιάτα', 'επιδορπιο': 'Επιδόρπια', 'κρεατα': 'Κρεατικά', 'φτερουγες': 'Φτερούγες κοτόπουλου', 'σιζαρ': 'Σαλάτα του Καίσαρα', 'σουπια': 'Σουπιές', 'ρακι': 'Ρακή', 'χαμπουργκερ': 'Μπέργκερ', 'σχαρας': 'Ψητά', 'στη σχαρα': 'Ψητά', 'παιδικα': 'Παιδικό μενού', 'ροζε': 'Κρασί ροζέ', 'γλυκο της ημερας': 'Γλυκό ημέρας', 'σουπα της ημερας': 'Σούπα ημέρας', 'ψαρι της ημερας': 'Ψάρι ημέρας', 'σεφ προτεινει': 'Προτάσεις του σεφ', 'σαλατα σιζαρ': 'Σαλάτα του Καίσαρα', 'ψαρικα': 'Ψάρια', 'καφεδες ροφηματα': 'Καφέδες και ροφήματα', 'πρωινα': 'Πρωινό', 'ελληνικος': 'Ελληνικός καφές', 'φραπες': 'Φραπέ', 'φιλτρου': 'Καφές φίλτρου', 'νες': 'Νες καφέ', 'ιμαμ': 'Ιμάμ μπαϊλντί', 'πιτα γυρος': 'Πίτα γύρο', 'πιτα γυρος χοιρινος': 'Πίτα γύρο χοιρινό', 'πιτα γυρος κοτοπουλο': 'Πίτα γύρο κοτόπουλο', 'πιτα σουβλακι': 'Πίτα με σουβλάκι', 'γυρος πιτα': 'Πίτα γύρο', 'γυρος σε πιτα': 'Πίτα γύρο', 'ρεβυθια': 'Ρεβίθια', 'αρνι στο φουρνο': 'Αρνάκι φούρνου', 'αρνι φουρνου': 'Αρνάκι φούρνου', 'ναπολιτανα': 'Μακαρόνια ναπολιτέν', 'αυγα τηγανητα': 'Αυγά μάτια', 'coca cola': 'Κόκα Κόλα', 'ψωμι κουβερ': 'Κουβέρ', 'κουβερ ψωμι': 'Κουβέρ', 'μπιρα βαρελι': 'Μπίρα βαρελίσια', 'κοτοπουλο στον φουρνο με πατατες': 'Κοτόπουλο φούρνου με πατάτες' };
 const norm = s => DOC.plain(s).replace(/[^α-ωa-z0-9 ]/g, ' ').replace(/μπυρ/g, 'μπιρ').replace(/τηγανιτ/g, 'τηγανητ').replace(/\s+/g, ' ').trim();
 // only the ending goes, so that καλαμάρι (squid) and καλαμάκι (a skewer of meat) stay apart
 const stem = s => norm(s).split(' ').filter(x => x && !/^(σπιτικ|φρεσκ|παραδοσιακ|μεριδ|ντοπι|μας$|το$|του$|της$|τα$|η$|ο$|με$|και$|στο$|στη$|στα$|ψιλοκομμεν)/.test(x)).map(x => x.length > 5 ? x.replace(/(?:ι?[αε][σς]?|ι?ου[σς]?|ιων|ων|[ηοι][σς]?)$/, '') : x).sort().join(' ');
