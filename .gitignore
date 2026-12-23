@@ -2,3 +2,7 @@
 node_modules/
 .netlify/
 .env*
+
+# screenshots of the checks
+/*.png
+/*.pdf

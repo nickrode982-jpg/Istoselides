@@ -39,8 +39,8 @@ if ($('fee-f')) {
 if ($('cost-f')) {
   // a unit: how many of it make the one the price is for, and the words for that price. In grams a dot marks the thousands, in kilos it is a decimal point
   const U = { g: ['γρ.', 1000, 'Τιμή, το κιλό'], k: ['κιλά', 1, 'Τιμή, το κιλό'], m: ['ml', 1000, 'Τιμή, το λίτρο'], l: ['λίτρα', 1, 'Τιμή, το λίτρο'], t: ['τεμ.', 1, 'Τιμή, το ένα'] };
-  // 1.200,50 and 1,200.50: the last mark is the decimal one. A lone 1.200 is a thousand in grams and in euros, and one and a bit in kilos. «1/2» is not guessed: the row shows no amount
-  const read = (s, u) => { if (/[/\\]/.test(s)) return 0; let t = String(s).replace(/[^\d.,]/g, ''); if (t.includes('.') && t.includes(',')) t = t.replace(t.lastIndexOf('.') > t.lastIndexOf(',') ? /,/g : /\./g, ''); else if ((u === 'g' || u === 'm' || u === 't' ? /^[1-9]\d{0,2}([.,]\d{3})+$/ : u === '€' ? /^[1-9]\d{0,2}(\.\d{3})+$/ : /^$/).test(t)) t = t.replace(/[.,]/g, ''); const v = Number(t.replace(',', '.')); return Number.isFinite(v) ? v : 0; };
+  // 1.200,50 and 1,200.50: the last mark is the decimal one. A lone 1.200 is a thousand in grams and in euros, and one and a bit in kilos. «1/2» and «2-3» are not guessed: the row shows no amount
+  const read = (s, u) => { if (/[/\\]|\d\s*[-–x×*+]\s*\d|\d\s+\d/i.test(s)) return 0; let t = String(s).replace(/[^\d.,]/g, ''); if (t.includes('.') && t.includes(',')) t = t.replace(t.lastIndexOf('.') > t.lastIndexOf(',') ? /,/g : /\./g, ''); else if ((u === 'g' || u === 'm' || u === 't' ? /^[1-9]\d{0,2}([.,]\d{3})+$/ : u === '€' ? /^[1-9]\d{0,2}(\.\d{3})+$/ : /^$/).test(t)) t = t.replace(/[.,]/g, ''); const v = Number(t.replace(',', '.')); return Number.isFinite(v) ? v : 0; };
   const ONE = { k: 'κιλό', l: 'λίτρο' }, LIMITS = [['m', 1, 9999], ['w', 0, 90], ['t', 5, 95], ['v', 0, 50]], DEMO = { n: 'Μουσακάς', m: '10', w: '5', t: '30', v: '13', p: '', l: [['Κιμάς', '1.500', 'g', '9,50'], ['Μελιτζάνες', '2', 'k', '1,80'], ['Πατάτες', '1', 'k', '1,10'], ['Γάλα', '2', 'l', '1,40'], ['Κεφαλοτύρι', '300', 'g', '12'], ['Λάδι', '250', 'm', '8']] };
   const F = ['n', 'm', 'w', 't', 'v', 'p'], text = x => typeof x === 'string' ? x.slice(0, 60) : '', kept = SITE.store.get('kostos'), money = n => n.toLocaleString('el-GR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' €', pct = n => n.toLocaleString('el-GR', { maximumFractionDigits: 1 }) + '%'; let said = '';
   const box = $('k-l'), rows = () => [...box.children], of = li => ['n', 'q', 'u', 'c'].map(k => li.querySelector(`[data-k=${k}]`).value);
@@ -65,7 +65,7 @@ if ($('cost-f')) {
   };
   $('cost-f').oninput = run;
   // what is written in the box is what the sum uses
-  $('cost-f').onchange = () => { for (const [i, lo, hi] of LIMITS) { const b = $('k-' + i), v = read(b.value); if (/\d/.test(b.value) && (v < lo || v > hi)) b.value = String(Math.min(hi, Math.max(lo, v))); } run(); };
+  $('cost-f').onchange = () => { for (const [i, lo, hi] of LIMITS) { const b = $('k-' + i), v = read(b.value); if (/\d/.test(b.value) && (v < lo || v > hi || b.value.includes('-'))) b.value = String(Math.min(hi, Math.max(lo, v))); } run(); };
   $('cost-f').onsubmit = e => e.preventDefault();
   $('k-a').onclick = () => { if (rows().length >= 60) return; const li = add(); run(); li.querySelector('input').focus(); };
   box.onclick = e => { const b = e.target.closest('button'); if (!b) return; const li = b.parentNode, next = li.nextElementSibling || li.previousElementSibling; li.remove(); (next || add()).querySelector('input').focus({ preventScroll: true }); run(); };
