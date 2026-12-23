@@ -97,7 +97,7 @@ test('messages for guests: every one in four languages, no field left open, and 
   for (const k of Object.keys(M)) assert.doesNotMatch(say(k, 'en', { ...v, platform: true }), /https:|\+30/, k);
   assert.match(say('yes', 'de', v), /Anreise: Freitag, 2\. Juli, ab 15:00 Uhr/); assert.match(say('leave', 'fr', v), /vendredi 9 juillet, avant 9 h 30/); assert.doesNotMatch(say('yes', 'en', { a: '' }), /Arrival/);
   const { sum } = globalThis.GUEST; assert.deepEqual(['1.250', '1200,50 €', '1,200.50', '480', 'abc', '-5', ''].map(sum), [1250, 1200.5, 1200.5, 480, 0, 0, 0]);
-  assert.match(say('offer', 'en', v), /Length of stay: 7 nights\nPrice for the whole stay: €1,250\n.*extra: €56\n.*deposit of €300\.\nThis offer is valid until: Saturday,? 1 May/); assert.match(say('offer', 'el', { ...v, a: '2027-07-08', p: '80,5' }), /Διάρκεια: 1 βράδυ\nΤιμή για όλη τη διαμονή: 80,50\s€/); assert.doesNotMatch(say('offer', 'de', { ...v, platform: true }), /Anzahlung/);
+  assert.match(say('offer', 'en', v), /Length of stay: 7 nights\nPrice for the whole stay: €1,250\n.*extra: €56\n.*deposit of €300\.\nThis offer is valid until: Saturday,? 1 May/); assert.match(say('offer', 'el', { ...v, a: '2027-07-08', p: '80,5' }), /Διάρκεια: 1 βράδυ\nΤιμή για όλη τη διαμονή: 80,50\s€/); assert.match(say('yes', 'fr', { ...v, a: '2027-07-01' }), /jeudi 1er juillet/); assert.doesNotMatch(say('offer', 'de', { ...v, platform: true }), /Anzahlung/);
 });
 test('the link that changes a page never gets into a QR, and neither does half an address', () => {
   const s = text('js/site.js'), [link, secret] = Function('location', s.match(/const link = .*?\n/)[0] + s.match(/const secret = .*?\n/)[0] + 'return [link, secret]')({ hostname: 'localhost' });
@@ -121,4 +121,7 @@ test('every page and action that is counted is let in by the server and has a na
   const js = readdirSync(join(root, 'js')).map(f => text('js/' + f)).join('\n'), sent = [...own.map(f => text(f).match(/data-page="([a-z-]+)"/)?.[1]).filter(Boolean), ...[...js.matchAll(/\bhit\('([a-z]+)'\)/g)].map(m => m[1])];
   assert.deepEqual([...new Set(sent)].filter(e => !list.includes(e)), []);
   assert.deepEqual(list.filter(e => !new RegExp(`(^|[ '])${e}'?: `).test(names)), []);
+});
+test('every script of the pages can be read by a browser', () => {
+  for (const f of ['me.js', 'p/view.js', 'imerologio/embed.js', ...readdirSync(join(root, 'js')).map(f => 'js/' + f)]) assert.doesNotThrow(() => new Function(text(f)), f);
 });
