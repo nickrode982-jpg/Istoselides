@@ -8,7 +8,7 @@ const root = document.documentElement, all = s => [...document.querySelectorAll(
 const up = document.createElement('button'); up.type = 'button'; up.className = 'up'; up.setAttribute('aria-label', root.lang === 'el' ? 'Πάνω' : 'Back to top');
 up.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 12.5 10 7l5.5 5.5"/></svg>'; document.body.append(up);
 up.onclick = () => { scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }); document.querySelector('.brand').focus({ preventScroll: true }); };
-const busy = all('#build,#total'); let last = scrollY, rising = false;
+const busy = all('#build,#total,.peek'); let last = scrollY, rising = false;
 const place = () => {
   const y = Math.max(0, scrollY), h = innerHeight; if (Math.abs(y - last) > 4) { rising = y < last; last = y; }
   if (y > 60) root.classList.add('slim'); else if (y < 20) root.classList.remove('slim');
