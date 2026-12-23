@@ -21,7 +21,7 @@ export default async (req, context, store = open()) => {
     const { blobs } = await store.list({ prefix: 'page/' }), get = n => store.get(n, { type: 'json' }), months = [0, 1].map(k => { const d = new Date(); d.setUTCDate(1); d.setUTCMonth(d.getUTCMonth() - k); return today(+d).slice(0, 7); });
     const pages = await Promise.all(blobs.map(async ({ key }) => {
       const slug = key.slice(5), r = await settle(store, slug, await get(key)).catch(() => get(key));
-      return r && { slug, n: r.doc.n, t: r.doc.t, p: r.doc.p, made: r.made, until: r.until, paid: !!r.paid, by: r.by, pays: r.pays || [], waiting: !!r.cs };
+      return r && { slug, n: r.doc.n, t: r.doc.t, p: r.doc.p || r.doc.wa || r.doc.m || r.mail || '', made: r.made, until: r.until, paid: !!r.paid, by: r.by, pays: r.pays || [], waiting: !!r.cs };
     }));
     const [leads, codes, income, ...hits] = await Promise.all([get('leads'), get('codes'), get('income'), ...months.map(m => get('hits/' + m))]);
     return json({ pages: pages.filter(Boolean).sort((a, b) => (a.made < b.made ? 1 : -1)), leads: (leads || []).toReversed(), codes: codes || {}, income: (income || []).filter(x => !blobs.some(b => b.key === 'page/' + x.slug && pages.some(p => p?.slug === x.slug && p.pays.some(y => y.at === x.at)))), hits: Object.fromEntries(months.map((m, i) => [m, hits[i] || {}])), card: card(), mail: mailOn() });

@@ -9,7 +9,8 @@ const TXT = {
 };
 const LOOK = { thalassa: ['#143f63', '#fff'], avli: ['#2c4a34', '#fff'], melani: ['#15171b', '#f4c871'], touvlo: ['#a8361d', '#fff'], lemoni: ['#ffd23f', '#15130a'] };
 const val = n => F.elements[n]?.value.trim() ?? '', kind = () => F.elements.k.value;
-const safeUrl = s => { const t = s.trim(); if (!t) return ''; try { const u = new URL(/^[a-z]+:/i.test(t) ? t : 'https://' + t); return /^https?:$/.test(u.protocol) && !u.username && (u.hostname.includes('.') || u.hostname === 'localhost') ? u.href : ''; } catch { return ''; } };
+// a phone number without its spaces would pass for the address of some machine
+const safeUrl = s => { const t = s.trim(); if (!t) return ''; try { const u = new URL(/^[a-z]+:/i.test(t) ? t : 'https://' + t); return /^https?:$/.test(u.protocol) && !u.username && (/\..*[a-z]/i.test(u.hostname) || u.hostname === 'localhost') ? u.href : ''; } catch { return ''; } };
 // the text phones understand as «join this network»; these five characters have a meaning in it
 const wifi = (s, p) => `WIFI:T:${p ? 'WPA' : 'nopass'};S:${s.replace(/[\\;,:"]/g, '\\$&')};${p ? `P:${p.replace(/[\\;,:"]/g, '\\$&')};` : ''};`;
 const data = () => kind() === 'wifi' ? (val('s') ? wifi(val('s'), val('p')) : '') : safeUrl(val('u'));

@@ -2,7 +2,7 @@
 {
 const $ = i => document.getElementById(i), { eur, copy } = SITE, round = n => eur(Math.round(n)), q = new URLSearchParams(location.search);
 // amounts are written the Greek way: 30.000 is thirty thousand
-const num = (i, lo, hi) => { const t = $(i).value, v = Number((i === 'v' ? t.replace(/[^\d.,]/g, '').replace(/[.,](?=\d{3}(?!\d))/g, '') : t).replace(',', '.')); return Math.min(hi, Math.max(lo, Number.isFinite(v) ? v : lo)); };
+const num = (i, lo, hi) => { const t = $(i).value.replace(/[^\d.,]/g, ''), v = Number((i === 'v' ? t.replace(/[.,](?=\d{3}(?!\d))/g, '') : t).replace(',', '.')); return Math.min(hi, Math.max(lo, Number.isFinite(v) ? v : lo)); };
 const copier = (id, text) => { $(id).onclick = async e => { const was = e.target.dataset.was ??= e.target.textContent; if (await copy(text())) { e.target.textContent = 'Αντιγράφηκε'; setTimeout(() => { e.target.textContent = was; }, 1600); } }; };
 
 if ($('com-f')) {
@@ -37,8 +37,10 @@ if ($('fee-f')) {
 }
 
 if ($('dish-q')) {
-  const rows = [...document.querySelectorAll('#dishes tbody tr')].map(r => [r, DOC.plain(r.textContent)]), secs = [...document.querySelectorAll('#dishes section')];
-  const run = () => { const s = DOC.plain($('dish-q').value.trim()); let n = 0; rows.forEach(([r, t]) => { const ok = t.includes(s); r.hidden = !ok; n += ok; }); secs.forEach(x => { x.hidden = !x.querySelector('tbody tr:not([hidden])'); }); $('dish-n').textContent = !s ? '' : n ? `${n === 1 ? 'Βρέθηκε 1' : 'Βρέθηκαν ' + n}` : 'Δεν υπάρχει ακόμα στη λίστα. Στείλτε το μου και θα το προσθέσω.'; };
+  // μπύρα is μπίρα, ρεβύθια is ρεβίθια and μπιφτέκια is μπιφτέκι: letters that sound the same count as one, and endings are left out
+  const fold = s => DOC.plain(s).replace(/ει|οι|υ|η/g, 'ι').replace(/αι/g, 'ε').replace(/ω/g, 'ο'), stem = w => (w.length > 4 ? w.replace(/(?:ι[αο]|[αειο])ς?$/, '') : w);
+  const rows = [...document.querySelectorAll('#dishes tbody tr')].map(r => [r, fold(`${r.textContent} ${r.closest('section').querySelector('h2').textContent}`)]), secs = [...document.querySelectorAll('#dishes section')];
+  const run = () => { const s = fold($('dish-q').value).split(/\s+/).filter(Boolean).map(stem); let n = 0; rows.forEach(([r, t]) => { const ok = s.every(w => t.includes(w)); r.hidden = !ok; n += ok; }); secs.forEach(x => { x.hidden = !x.querySelector('tbody tr:not([hidden])'); }); $('dish-n').textContent = !s.length ? '' : n ? `${n === 1 ? 'Βρέθηκε 1' : 'Βρέθηκαν ' + n}` : 'Δεν υπάρχει ακόμα στη λίστα. Στείλτε το μου και θα το προσθέσω.'; };
   $('dish-q').oninput = run; if (q.get('q')) $('dish-q').value = q.get('q'); run();
 }
 

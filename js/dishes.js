@@ -460,9 +460,14 @@ const ONE = new RegExp(`(\\S\\s+)(${N})(?=\\s*[/,|]\\s*${SZ}\\s+${N})`, 'i');
 const FOOT = /^(?:wi-?fi|password|τηλ[.:έ\s]|κιν[.:]|(?:οι |στις )?τιμές |αγορανομικ|υπεύθυνος|ο καταναλωτής|το κατάστημα (?:διαθέτει|υποχρεούται)|the consumer|οδός |διεύθυνση|delivery|instagram|facebook|www\.)|^(?=(?:\D*\d){10})[\d\s+()/\-]+$/i;
 // tables with a column for each size, a price written first, sizes with bare numbers: all become the line that priced() reads
 const TRAIL = new RegExp(`(${N})\\s*${EUR}\\s*\\(?(?:η |το |ανά )?(${SZ})\\)?(?=\\s*(?:[/,|+\\-–]|$))`, 'gi');
+const V = '(0[.,](?:1|2|20|25|3|33|330|4|40|5|50|500|7|70|75|750|187|375))', LT = '\\s*(?:lt?|λτ)?\\.?', EU = '(\\d{1,3}[.,]\\d{1,2})\\s*€?', BOTTLE = new RegExp(`\\s${V}${LT}(?=\\s+${EU}\\s*$)`, 'i'), BOTH = new RegExp(`\\s${V}${LT}\\s*/\\s*${V}${LT}\\s+${EU}\\s*/\\s*${EU}\\s*$`, 'i');
 const tidy = s => { let cols = []; return s.split('\n').map(line => {
   // «10, 00€», as a photo turned to text often has it. Only with the cents prices end in: «6, 12€» is six pieces for twelve
-  let raw = line.replace(/(?<!\d)(\d{1,2})\s*([.,])\s*(00|20|50|80|90)(?=\s*(?:€|ευρ|$))/gi, '$1$2$3');
+  let raw = line.replace(/(?<!\d)(\d{1,2})\s*([.,])\s*(00|20|50|80|90)(?=\s*(?:€|ευρ|$))/gi, '$1$2$3')
+    // «2,00/2,80» is two prices, and in a photo's text a zero is often the letter O
+    .replace(/(\d[.,])([\dOoΟο]{1,2})(?=\s*(?:€|\/|$))/g, (_, a, z) => a + z.replace(/\D/g, '0')).replace(/(?<![\d.,])([1-9]\d*[.,]\d{1,2}\s*€?)([\/\-–])(?=€?\d{1,3}[.,]\d)/g, '$1 $2 ');
+  // «Μύθος 0,33 3,50» and «Άλφα 0,33/0,50 3,00/4,00»: the size of the bottle and then its price
+  raw = raw.replace(BOTH, ' $1lt $3€ / $2lt $4€').replace(BOTTLE, ' $1lt');
   // «14€ η μερίδα / 38€ το κιλό»: the size before its price, as everywhere else
   if ((raw.match(TRAIL) || []).length > 1) raw = raw.replace(TRAIL, '$2 $1€');
   const c = raw.replace(/\u00a0/g, ' ').trim().split(/\s*\t\s*|\s{3,}/).filter(Boolean), rest = c.slice(1), size = x => SIZE.some(z => z[0].test(x));
@@ -509,8 +514,8 @@ const parse = s => {
   const known = l => { const k = norm(l.replace(/\s*\([^)]*\)$|:$/g, '')); return groups.some((x, i) => norm(x.el) === k || (!i && x.i.some(d => norm(d.el) === k))); };
   // «Μεζέδες (όλα 5€)»: the same price for every name under it
   L.forEach((x, i) => { const m = x.l.match(ALL); if (!m) return; let k = i + 1; for (; L[k] && !L[k].gap && !low(L[k].l) && !known(L[k].l) && !priced(L[k].l); k++) L[k].l += ` ${m[2]}€`; if (k > i + 1) x.l = m[1] + ':'; });
-  // three names and then their three prices, as a photo of two columns comes out
-  for (let i = 0; i < L.length; i++) { let n = 0; while (L[i + n] && ALONE.test(L[i + n].l)) n++; if (n > 2 && i >= n && L.slice(i - n, i).every(x => !priced(x.l))) { for (let k = 0; k < n; k++) L[i - n + k].l += ' ' + L[i + k].l; L.splice(i, n); } else i += n; }
+  // three names and then their three prices, as a photo of two columns comes out; the name of a section among them has no price
+  for (let i = 0; i < L.length; i++) { let n = 0; while (L[i + n] && ALONE.test(L[i + n].l)) n++; const near = L.slice(Math.max(0, i - n), i), far = n > 2 ? L.slice(0, i).filter(x => !known(x.l)).slice(-n) : near, to = far.length === n ? far : near; if (n > 2 && to.length === n && to.every(x => !priced(x.l))) { to.forEach((x, k) => { x.l += ' ' + L[i + k].l; }); L.splice(i, n); } else i += n; }
   // a price alone on its line belongs to the name above it, over what describes that name
   const about = k => low(L[k].l) || ((/,/.test(L[k].l) || /^(?:Με|Σε|Από|Και) /.test(L[k].l)) && !known(L[k - 1].l) && (L[k - 1].l !== L[k - 1].l.toUpperCase() || L[k].l === L[k].l.toUpperCase()));
   for (let i = L.length - 1; i > 0; i--) if (ALONE.test(L[i].l)) { const k = i > 1 && about(i - 1) && !priced(L[i - 2].l) ? i - 2 : i - 1; if (!priced(L[k].l)) { L[k].l += ' ' + L[i].l; L.splice(i, 1); } }
