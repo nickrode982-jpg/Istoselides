@@ -213,6 +213,8 @@ const start = async () => {
     if (P?.slug === paid) { note('Ελέγχω την πληρωμή…'); const r = await call('pay', { method: 'POST', body: { slug: paid, done: true }, key: P.key }); await refresh(); note(r.data?.paid ? 'Η πληρωμή έγινε. Σας ευχαριστώ!' : 'Η πληρωμή δεν έχει φανεί ακόμα. Ανοίξτε ξανά τη σελίδα σε λίγο.'); $('#dimosieysi').scrollIntoView(); }
   }
   else await refresh();
+  // the name typed on the home page; work already on this device is never overwritten
+  const n = (new URLSearchParams(location.search).get('n') || '').replace(/\s+/g, ' ').trim().slice(0, 60); if (n && !P && !D.n && !dirty) { D.n = n; redraw(); }
   if (srv === null) document.querySelectorAll('[data-off]').forEach(x => { x.textContent = x.dataset.off; });
 };
 start();

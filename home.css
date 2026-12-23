@@ -164,8 +164,8 @@ h1{font-size:clamp(40px,4.3vw,72px)}
 @keyframes out{25%{opacity:.6}50%{opacity:.05}100%{opacity:.88}}
 @media(prefers-reduced-motion:reduce){.nights.off i:nth-child(n)::after{animation-duration:1ms!important;animation-delay:0s!important}}
 
-.share{min-height:48px;margin-left:8px;padding:0 14px;border:0;background:none;color:#fff;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
-@media(max-width:860px){.share{display:block;width:100%;margin:6px 0 0}}
+.share[hidden]{display:none}a.share{display:inline-flex;align-items:center}.share{min-height:48px;margin-left:8px;padding:0 14px;border:0;background:none;color:#fff;text-decoration:underline;text-underline-offset:.2em;cursor:pointer}
+@media(max-width:860px){.then{text-align:center}.then p{text-align:left}.share{margin:6px 0 0;padding:0 8px;font-size:17px}[data-k=taverna] .mid p{max-width:9em;font-size:15px;margin:4px 0 8px}}
 
 /* extras and the sum */
 .extra{border:0;margin:44px 0 0;padding:0}.extra legend{font:400 30px/1.15 var(--head);padding:0 0 14px}

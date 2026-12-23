@@ -44,7 +44,7 @@ if(calm)$('nights').classList.add('off');else new IntersectionObserver(([e],o)=>
 const K={vila:['alismari/img/hero.jpg','Η βίλα  Παροχές  Κρατήσεις','Όλο το σπίτι δικό σας, με πισίνα','Δείτε ημερομηνίες',/βιλ|vil/],
  domatia:['elati/img/summer.jpg','Δωμάτια  Τιμές  Χάρτης','Ένα δωμάτιο με το ηλιοβασίλεμα μέσα','Βρείτε δωμάτιο',/δωματ|ενοικ|room|studio|στουντ/],
  xenonas:['elati/img/chalet.jpg','Ο ξενώνας  Δωμάτια  Γύρω μας','Ξύλο, τζάκι και η λίμνη μπροστά σας','Κλείστε διαμονή',/ξενων|πανσιον|hotel|ξενοδ|σαλε|chalet/],
- taverna:['../img/p/taverna.jpg','Κατάλογος  Το μαγαζί  Ώρες','Ψάρι και μαγειρευτά, κάθε μέρα','Δείτε τον κατάλογο',/ταβερν|εστιατ|ψησταρ|μεζεδ|ουζερ|taver|restaurant/],
+ taverna:['../img/p/taverna.jpg','Κατάλογος  Το μαγαζί  Ώρες','Ψάρι και μαγειρευτά, κάθε μέρα','Δείτε τον κατάλογο',/ταβερν|εστιατ|ψησταρ|μεζεδ|ουζερ|taver|restaurant/],
  kafe:['dentro/img/pagkos.jpg','Κατάλογος  Το μαγαζί  Ώρες','Καφές από τις 7 το πρωί','Παραγγείλτε',/καφε|cafe|coffee|μπαρ/],
  fournos:['dentro/img/krouasan.jpg','Ψωμιά  Γλυκά  Ώρες','Το πρώτο ταψί βγαίνει στις 7','Δείτε τι έχει σήμερα',/φουρν|αρτο|ψωμ|bak|ζαχαρ/]};
 const biz=$('biz'),site=$('site'),hero=$('top'),big=$('big'),pen=document.createElement('canvas').getContext('2d');let kind='vila',yours=false,chose=false;
@@ -52,7 +52,9 @@ const {plain}=DOC,web=s=>DOC.web(s)||'to-onoma-sas';
 // the largest size at which the name fills its place, on one line or two
 function fit(){const t=(biz.value.trim()||'Το όνομά σας').replace(/\s+/g,' '),y=getComputedStyle(big),box=site.querySelector('.pg'),w=(box.clientWidth-52)*(kind==='taverna'?.55:1),h=box.clientHeight*(w<400?.33:.40);pen.font=`${y.fontWeight} 100px ${y.fontFamily}`;
  const wide=s=>pen.measureText(s).width/100,size=l=>Math.min(w/Math.max(...l.map(wide)),h/(l.length*1.02),230);let best=[t];const q=t.split(' ');for(let i=1;i<q.length;i++){const l=[q.slice(0,i).join(' '),q.slice(i).join(' ')];if(size(l)>size(best)*1.12)best=l}
- big.style.fontSize=Math.max(20,size(best)*.97)+'px';big.textContent=best.join('\n');$('logo').textContent=t;$('url').textContent=`www.${web(t)}.gr`;site.setAttribute('aria-label',`Παράδειγμα ιστοσελίδας για: ${t}`)}
+ big.style.fontSize=Math.max(20,size(best)*.97)+'px';big.textContent=best.join('\n');$('logo').textContent=t;$('url').textContent=`www.${web(t)}.gr`;site.setAttribute('aria-label',`Παράδειγμα ιστοσελίδας για: ${t}`);
+ // a shop often needs only the menu: the builder opens with the same name
+ const n=typed();$('self').hidden=!n||!['taverna','kafe','fournos'].includes(kind);$('self').href=`katalogos/?${new URLSearchParams({n})}`}
 function show(k){kind=k;const [src,menu,tag,b]=K[k];hero.dataset.k=site.dataset.k=k;let im=site.querySelector(`img[data-k=${k}]`);if(!im){im=new Image;im.alt='';im.dataset.k=k;im.src='deigmata/'+src;site.querySelector('.pg').prepend(im)}
  const on=()=>{if(kind===k)site.querySelectorAll('img').forEach(i=>i.classList.toggle('on',i===im))};im.complete?on():im.onload=on;$('menu').textContent=menu.replaceAll('  ','\u2003');$('tag').textContent=tag;$('sb').textContent=b;document.querySelectorAll('#kinds button').forEach(x=>{const is=x.dataset.k===k;x.setAttribute('aria-pressed',is);if(is)$('kinds').scrollTo({left:x.offsetLeft-$('kinds').offsetLeft-60,behavior:calm?'auto':'smooth'})});fit()}
 const guess=()=>{const p=plain(biz.value),k=Object.keys(K).find(k=>K[k][4].test(p));if(k&&k!==kind&&!chose)show(k);else fit()};
