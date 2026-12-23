@@ -8,6 +8,9 @@ const { parse, find } = globalThis.DISHES;
 const flat = s => parse(s).map(g => `${g.n.el}: ${g.i.map(i => `${i.n.el} ${i.p}${i.kg ? 'kg' : ''}${i.d.el ? ` (${i.d.el})` : ''}`).join(' | ')}`);
 
 const CASES = [
+  ['from a delivery app: the contents, then «από» and the price', 'Κρέπες\nΚρέπα Nutella\nαπό 4,50 €\nΚρέπα ζαμπόν τυρί\nαπό 5,00 €', ['Κρέπες: Κρέπα Nutella 4.5 | Κρέπα ζαμπόν τυρί 5']],
+  ['bold as messages write it, arrows, no space before the price', "*Ορεκτικά*\n- **Τζατζίκι** 4€\nΦέτα5,50€\nΧωριάτικη -> 8€\nΡόκα = 7€\nΕλιές 2'50\nΚαλή όρεξη!", ['Ορεκτικά: Τζατζίκι 4 | Φέτα 5.5 | Χωριάτικη 8 | Ρόκα 7 | Ελιές 2.5']],
+  ['a section and its dishes on one line', 'Ορεκτικά: Τζατζίκι 4€, Φέτα 5€\nΨητά: Μπιφτέκι 9€, Παϊδάκια 12€', ['Ορεκτικά: Τζατζίκι 4 | Φέτα 5', 'Ψητά: Μπιφτέκι 9 | Παϊδάκια 12']],
   ['a post with pictures and arrows', '🍽 ΟΡΕΚΤΙΚΑ 🍽\n✅ Τζατζίκι ➡️ 4€\n1️⃣ Φέτα ψητή ➡️ 6,50€\n🥩 ΚΡΕΑΤΙΚΑ\n▪️Παϊδάκια 12€', ['Ορεκτικά: Τζατζίκι 4 | Φέτα ψητή 6.5', 'Κρεατικά: Παϊδάκια 12']],
   ['Latin letters in Greek words, the kilo before its price, contents after a dash', 'ΟΡΕΚΤΙΚA\nΤΥΡOΚΑΥΤΕΡΗ 4,50€\nΜπαρμπούνια κιλό 55€\nClassic Burger - μπιφτέκι, τσένταρ - 9,50€', ['Ορεκτικά: Τυροκαυτερή 4.5 | Μπαρμπούνια 55kg | Classic Burger 9.5 (μπιφτέκι, τσένταρ)']],
   ['two prices without a space, and the letter O for a zero', 'Καφέδες\nΕλληνικός 2,00/2,80\nEspresso 2,00-2,50€\nΧωριάτικη 8,5O€', ['Καφέδες: Ελληνικός 2 (ή 2,8 €) | Espresso 2 (ή 2,5 €) | Χωριάτικη 8.5']],
