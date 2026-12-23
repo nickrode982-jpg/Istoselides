@@ -80,10 +80,12 @@ let ready='',head='—',subj='Ιστοσελίδα',asked=false,liked='';
 // the email link carries what the form shows, corrections included, and a partner's code even when nothing was chosen
 const link=()=>{const a=$('to'),t=$('c-txt').value,r=SITE.ref(),b=t+(r&&!t.includes(r)?`\n\n(Από συνεργάτη: ${r})`:'');if(a)a.href=b?SITE.mail(subj,b):'mailto:'+ME.email};
 $('c-txt').oninput=link;link();
+// the choice itself, for when the greeting before it was rewritten by hand
+const core=s=>s.replace(/^Καλησπέρα σας\. /,'');
 function letter(subject,body,note){asked=false;subj=subject;const t=$('c-txt').value;
   // after «back» the browser keeps the text and not what we know about it
   if(!ready&&/^Καλησπέρα σας\. (?:Με ενδιαφέρει|Μου άρεσε|Θα ήθελα ένα δείγμα)/.test(t))head=t.split('\n\n')[0];
-  const m='Καλησπέρα σας. '+body+(SITE.ref()?`\n(Από συνεργάτη: ${SITE.ref()})`:''),top=m.split('\n\n')[0],full=ready&&t.includes(ready)?t.replace(ready,()=>m):t.startsWith(head)?top+t.slice(head.length):t.trim()?m+'\n\n'+t.trim():m;ready=m;head=top;$('pick').hidden=false;$('pick').textContent=`${note} ${$('f').hidden?'Το μήνυμα είναι έτοιμο: πατήστε το email, ή πείτε μου τα στο τηλέφωνο.':'Το μήνυμα είναι έτοιμο στη φόρμα. Γράψτε όνομα και τηλέφωνο και στείλτε το.'}`;$('c-txt').value=full;if(typed())$('c-biz').value=typed();link()}
+  const m='Καλησπέρα σας. '+body+(SITE.ref()?`\n(Από συνεργάτη: ${SITE.ref()})`:''),top=m.split('\n\n')[0],full=ready&&t.includes(ready)?t.replace(ready,()=>m):t.startsWith(head)?top+t.slice(head.length):t.includes(core(head))?t.replace(core(head),()=>core(top)):t.trim()?m+'\n\n'+t.trim():m;ready=m;head=top;$('pick').hidden=false;$('pick').textContent=`${note} ${$('f').hidden?'Το μήνυμα είναι έτοιμο: πατήστε το email, ή πείτε μου τα στο τηλέφωνο.':'Το μήνυμα είναι έτοιμο στη φόρμα. Γράψτε όνομα και τηλέφωνο και στείλτε το.'}`;$('c-txt').value=full;if(typed())$('c-biz').value=typed();link()}
 
 // from a sample: ?d=folder starts the message about it
 {const d=q.get('d'),b=/^[a-z]+$/.test(d||'')&&document.querySelector(`#phones a[href="deigmata/${d}/index.html"] b`);if(b)SITE.server().then(()=>{liked=b.textContent;letter(`Ιστοσελίδα όπως: ${b.textContent}`,`Μου άρεσε το δείγμα «${b.textContent}» και θέλω κάτι αντίστοιχο.\n\nΗ επιχείρησή μου λέγεται: \nΒρίσκεται: \nΣύνδεσμος ή φωτογραφίες: `,`Θέλετε κάτι σαν το «${b.textContent}».`);$('mail').scrollIntoView()})}
