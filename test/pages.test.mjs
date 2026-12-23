@@ -50,6 +50,13 @@ test('prices in the pages are the ones charged', () => {
 });
 test('the prices of a whole website are the same on every page that names them', () => {
   const home = Object.fromEntries([...text('index.html').matchAll(/<label class="opt">.*?<b>([^<]+)<\/b><em>(\d+) €<\/em>/g)].map(m => [m[1], m[2]])), rows = f => [...text(f).matchAll(/<div><b>([^<]+)<\/b><span>[^<]*<\/span><em>(\d+) €<\/em>/g)].map(m => [m[1], m[2]]);
+  for (const [, p, x] of text('index.html').matchAll(/data-p="[^"(]*\((\d+) €\)"><b>[^<]*<\/b><em>(\d+) €/g)) assert.equal(p, x, 'what the sum charges');
+  const nums = Object.values(home).map(Number), ld = [...text('index.html').matchAll(/"@type": "Offer", "name": "[^"]*", "price": "(\d+)"/g)].map(m => +m[1]); assert.deepEqual(ld, nums); assert.ok(text('index.html').includes(`"priceRange": "${Math.min(...nums)}–${Math.max(...nums)} €"`));
+  const [, shop, stay] = text('js/home.js').match(/'\.shopb'\)\?(\d+):(\d+)/), { menu, cal } = globalThis.PRODUCTS;
+  for (const [f, some, month, own] of [['domatia', nums.slice(0, 3), stay, cal], ['magazi', nums.slice(3), shop, menu]]) { const s = text(`${f}/index.html`), all = x => [...s.matchAll(x)].map(m => +m[1]);
+    assert.ok(s.includes(`"lowPrice": "${Math.min(...some)}", "highPrice": "${Math.max(...some)}"`), f); assert.deepEqual([...new Set(all(/(\d+) € τον μήνα/g))], [+month], f); assert.deepEqual([...new Set(all(/(\d+) € τον χρόνο/g))], [own.price], f);
+    for (const x of all(/name="description" content="[^"]*?(\d+) €/g)) assert.ok(some.includes(x), f); }
+  assert.ok(text('index.html').includes(`${stay} € τον μήνα για κ`)); assert.deepEqual([...new Set([...text('en/index.html').matchAll(/€(\d+) a month/g)].map(m => m[1]))], [stay]); assert.ok(text('climate-fee/index.html').includes(`from €${home['Με πίνακα']}<`));
   assert.equal(Object.keys(home).length, 6); for (const f of ['domatia/index.html', 'magazi/index.html']) { assert.equal(rows(f).length, 3, f); for (const [n, x] of rows(f)) assert.equal(x, home[n], `${f}: ${n}`); }
   for (const [n, x] of [['Everything', 'Με όλα'], ['With a panel', 'Με πίνακα'], ['Simple page', 'Απλή σελίδα']]) assert.match(text('en/index.html'), new RegExp(`<b>${n}</b><span>[^<]*</span><em>€${home[x]}</em>`));
 });

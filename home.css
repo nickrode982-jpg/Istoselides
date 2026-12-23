@@ -172,7 +172,7 @@
 #mail .w{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px clamp(32px,6vw,88px);align-items:start}
 #mail .lead{color:#dde4ec}
 .pick{margin-top:20px;padding:14px 18px;background:#ffffff1a;border-radius:var(--r-s)}
-.me{display:grid;gap:10px}
+.reach{display:grid;gap:10px;align-content:start}.me{display:grid;gap:10px}
 .me a{display:flex;align-items:center;gap:4px 14px;min-height:60px;padding:8px 18px;border:1px solid #ffffff66;border-radius:10px;font-size:1.1875rem;font-weight:600;font-variant-numeric:lining-nums;overflow-wrap:anywhere;text-decoration:none}
 .me span{flex:none;width:3.6em;font-size:1rem;font-weight:400;color:#c9d3de}
 @media(hover:hover){.me a:hover{background:#ffffff1a;border-color:#fff}}

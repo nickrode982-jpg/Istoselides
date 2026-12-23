@@ -4,8 +4,8 @@ if(ME.name)$('name').lastChild.textContent=ME.name;
 for(const [k,href,label] of [['phone',v=>'tel:'+v.replace(/[^+\d]/g,''),'Κλήση'],['viber',v=>'viber://chat?number='+encodeURIComponent(v.replace(/[^+\d]/g,'')),'Viber'],['email',v=>'mailto:'+v,'Email']])
   if(ME[k]){const a=document.createElement('a'),s=document.createElement('span');a.href=href(ME[k]);s.textContent=label;a.append(s,ME[k]);if(k==='email')a.id='to';a.onclick=()=>SITE.hit('contact');$('me').append(a)}
 // the form goes to our own server when there is one, otherwise through Formspree, otherwise it stays hidden
-if(ME.form){$('f').hidden=false;$('via').hidden=false}
-SITE.server().then(s=>{if(s!==null){$('f').hidden=false;$('via').hidden=true}});
+if(ME.form){$('f').hidden=false;$('via').hidden=false;$('note').hidden=true}
+SITE.server().then(s=>{if(s!==null){$('f').hidden=false;$('via').hidden=$('note').hidden=true}});
 if(!$('me').children.length)$('me').textContent='Λείπουν τα στοιχεία επικοινωνίας: συμπλήρωσέ τα στο αρχείο me.js πριν ανεβάσεις τη σελίδα.';
 
 // one month, one source for the panel and the guest's page. 1 July 2027 is a Thursday
@@ -85,7 +85,12 @@ const core=s=>s.replace(/^Καλησπέρα σας\. /,'');
 function letter(subject,body,note){asked=false;subj=subject;const t=$('c-txt').value;
   // after «back» the browser keeps the text and not what we know about it
   if(!ready&&/^Καλησπέρα σας\. (?:Με ενδιαφέρει|Μου άρεσε|Θα ήθελα ένα δείγμα)/.test(t))head=t.split('\n\n')[0];
-  const m='Καλησπέρα σας. '+body+(SITE.ref()?`\n(Από συνεργάτη: ${SITE.ref()})`:''),top=m.split('\n\n')[0],full=ready&&t.includes(ready)?t.replace(ready,()=>m):t.startsWith(head)?top+t.slice(head.length):head!=='—'&&t.includes(core(head))?t.replace(core(head),()=>core(top)):t.trim()?m+'\n\n'+t.trim():m;ready=m;head=top;$('pick').hidden=false;$('pick').textContent=`${note} ${$('f').hidden?'Το μήνυμα είναι έτοιμο: πατήστε το email, ή πείτε μου τα στο τηλέφωνο.':'Το μήνυμα είναι έτοιμο στη φόρμα. Γράψτε όνομα και τηλέφωνο και στείλτε το.'}`;$('c-txt').value=full;if(typed())$('c-biz').value=typed();link()}
+  const m='Καλησπέρα σας. '+body+(SITE.ref()?`\n(Από συνεργάτη: ${SITE.ref()})`:''),top=m.split('\n\n')[0],full=ready&&t.includes(ready)?t.replace(ready,()=>m):t.startsWith(head)?top+t.slice(head.length):head!=='—'&&t.includes(core(head))?t.replace(core(head),()=>core(top)):t.trim()?m+'\n\n'+t.trim():m;ready=m;head=top;$('pick').hidden=false;$('pick').textContent=`${note} ${$('f').hidden?'Το μήνυμα είναι έτοιμο: δείτε το και στείλτε το από κάτω, ή πείτε μου τα στο τηλέφωνο.':'Το μήνυμα είναι έτοιμο στη φόρμα. Γράψτε όνομα και τηλέφωνο και στείλτε το.'}`;$('c-txt').value=full;$('note').textContent='Δείτε και στείλτε το μήνυμα';if(typed())$('c-biz').value=typed();link()}
+// where no server takes the form, the same message opens in a window and leaves from the visitor's own email or Viber
+$('note').onclick=()=>{const own=s=>s.replace(`\n\n(Από συνεργάτη: ${SITE.ref()})`,'').replace(`\n(Από συνεργάτη: ${SITE.ref()})`,'');
+  SITE.order({title:'Πείτε μου για το μέρος σας',lead:'Συμπληρώστε ό,τι θέλετε και στείλτε το με το δικό σας email ή Viber.',kind:$('c-txt').value?subj:'Ιστοσελίδα',text:own($('c-txt').value)||`Καλησπέρα σας. Θα ήθελα ένα δωρεάν δείγμα.\n\nΗ επιχείρησή μου λέγεται: ${typed()}\nΒρίσκεται: \nΣύνδεσμος ή φωτογραφίες: \n\nΤο όνομά μου: \nΤηλέφωνο: `});
+  // what is corrected there is kept for the next opening
+  document.querySelector('dialog.send textarea').oninput=e=>{if(!ready)head='Καλησπέρα σας. Θα ήθελα ένα δωρεάν δείγμα.';$('c-txt').value=e.target.value;link()}}
 
 // from a sample: ?d=folder starts the message about it
 {const d=q.get('d'),b=/^[a-z]+$/.test(d||'')&&document.querySelector(`#phones a[href="deigmata/${d}/index.html"] b`);if(b)SITE.server().then(()=>{liked=b.textContent;letter(`Ιστοσελίδα όπως: ${b.textContent}`,`Μου άρεσε το δείγμα «${b.textContent}» και θέλω κάτι αντίστοιχο.\n\nΗ επιχείρησή μου λέγεται: \nΒρίσκεται: \nΣύνδεσμος ή φωτογραφίες: `,`Θέλετε κάτι σαν το «${b.textContent}».`);$('mail').scrollIntoView()})}

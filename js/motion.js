@@ -22,7 +22,8 @@ if (!still) {
   const show = (x, delay = 0) => { io.unobserve(x); x.classList.remove('wait'); x.animate([{ opacity: 0, translate: '0 28px' }, { opacity: 1, translate: '0 0' }], { duration: 700, delay, easing: 'cubic-bezier(.23,1,.32,1)', fill: 'backwards' }); };
   const io = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEach((e, i) => show(e.target, Math.min(i, 3) * 80)), { rootMargin: '1000000px 0px -8%' });
   all('.band>.w>*,.band>ul,.sec>.w>*').forEach(x => { const r = x.getBoundingClientRect(); if (r.height && r.top > innerHeight && r.height < innerHeight * 2.5) { x.classList.add('wait'); io.observe(x); } });
-  document.addEventListener('focusin', e => { const x = e.target.closest('.wait'); if (x) show(x); });
+  // a press or Tab shows it at once: moving in, it would slide from under the finger
+  document.addEventListener('focusin', e => { const x = e.target.closest('.wait'); if (x) { io.unobserve(x); x.classList.remove('wait'); } });
 }
 
 const rooms = all('.hero,.sum,#mail,.top,.sec.dark'), cards = all('.own,.do,.me a,.opt'), phones = all('.phones a');

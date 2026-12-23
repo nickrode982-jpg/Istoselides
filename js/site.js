@@ -75,7 +75,7 @@ if (burger) {
 document.querySelectorAll('[data-order]').forEach(b => { b.onclick = () => order({ title: b.dataset.title || 'Το μήνυμά σας', lead: b.dataset.lead || 'Συμπληρώστε ό,τι θέλετε και στείλτε το.', kind: b.dataset.order, text: b.dataset.text || '' }); });
 document.querySelectorAll('[data-me]').forEach(a => { const k = a.dataset.me; if (!ME[k]) return a.remove(); a.textContent ||= ME[k]; a.href = k === 'email' ? 'mailto:' + ME.email + (ref() ? `?body=${encodeURIComponent(`\n\n(${document.documentElement.lang === 'el' ? 'Από συνεργάτη' : 'Referred by'}: ${ref()})`)}` : '') : (k === 'viber' ? 'viber://chat?number=' : 'tel:') + (k === 'viber' ? encodeURIComponent(digits(ME[k])) : digits(ME[k])); });
 // what is true only with the server says something else without it
-const off = document.querySelectorAll('[data-off]'); if (off.length) server().then(s => { if (s === null) off.forEach(x => { x.textContent = x.dataset.off; }); });
+const off = document.querySelectorAll('[data-off]'); if (off.length) server().then(s => { if (s === null) off.forEach(x => { if (x.dataset.off) x.textContent = x.dataset.off; else x.remove(); }); });
 if (document.body.dataset.page) hit(document.body.dataset.page);
 return { FULL, base, api, eur, store, call, server, hit, ref, copy, mail, order, svg, save, png, digits };
 })();
