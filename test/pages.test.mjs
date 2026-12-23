@@ -41,3 +41,6 @@ test('prices in the pages are the ones charged', () => {
   assert.deepEqual(old, [], 'pages that do not say this');
 });
 test('the list of dishes in /piata/ is the one the menu translates from', () => { const [a, b] = parts(); assert.equal(text('piata/index.html'), `${a}\n${table()}\n${b}`); });
+test('the office and the customers\' pages run only the site\'s own scripts', () => {
+  for (const f of ['grafeio', 'p']) { const h = readFileSync(new URL(`../${f}/index.html`, import.meta.url), 'utf8'); assert.match(h, /Content-Security-Policy" content="default-src 'self'/); assert.doesNotMatch(h, /<script>|<script [^>]*src="http|\son[a-z]+=/); }
+});
