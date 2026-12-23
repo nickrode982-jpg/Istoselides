@@ -12,10 +12,11 @@ html{scroll-padding:64px 0 90px;scroll-behavior:smooth;-webkit-text-size-adjust:
 body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.5 'Commissioner',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
 h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 h1,h2{font-family:var(--head);font-weight:var(--hw);line-height:var(--hl);text-wrap:balance;letter-spacing:-.015em}
-h1,h2,summary,.tiles b,.sumup b{font-variation-settings:'FLAR' 100}b,strong{font-weight:600}
+b,strong{font-weight:600}
 button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer}a{color:inherit;text-underline-offset:.2em}
 [hidden]{display:none!important}
-:focus-visible{outline:2px solid currentColor;outline-offset:3px}
+:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+header :focus-visible{outline-color:var(--on)}.embed header :focus-visible{outline-color:var(--ink)}
 #page{max-width:720px;margin:0 auto;min-height:100vh;min-height:100svh;display:flex;flex-direction:column}
 .wait{padding:30vh 24px;text-align:center;color:var(--soft)}
 header{background:var(--top);color:var(--on);padding:14px 20px 26px}
@@ -61,7 +62,7 @@ footer a{display:inline-flex;align-items:center;min-height:44px}footer div{displ
 .tiles>*{background:var(--bg);padding:16px 20px;min-height:92px;text-align:left;border:0;text-decoration:none;display:block}
 .tiles>:first-child:not(.wifi)~:last-child:nth-child(odd),.tiles>:only-child,.tiles>.wifi~:last-child:nth-child(even){grid-column:1/-1}
 .tiles span{display:block;font-size:.9375rem;color:var(--soft)}.tiles b{font:var(--hw) 1.625rem/1.25 var(--head);font-variant-numeric:lining-nums}.tiles .num{font-family:inherit;font-size:1.0625rem;font-weight:600;line-height:1.6;font-variation-settings:normal}
-.wifi{grid-column:1/-1;background:var(--tint)!important;width:100%}.wifi b{display:block;font-family:inherit;font-weight:600;font-size:1.25rem;font-variation-settings:normal}.wifi em{font-style:normal;font-weight:600;text-decoration:underline;text-underline-offset:.2em;font-size:1rem}
+.wifi{grid-column:1/-1;background:var(--tint)!important;width:100%}.tiles .wifi b{display:block;font-family:inherit;font-weight:600;font-size:1.25rem;font-variation-settings:normal}.wifi em{font-style:normal;font-weight:600;text-decoration:underline;text-underline-offset:.2em;font-size:1rem}
 details{border-bottom:1px solid var(--line)}summary{list-style:none;cursor:pointer;padding:18px 34px 18px 0;position:relative;font:var(--hw) calc(1.625rem*var(--hs))/1.25 var(--head)}summary::-webkit-details-marker{display:none}
 summary::after{content:"";position:absolute;right:6px;top:22px;width:10px;height:10px;border:solid;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .25s}[open]>summary::after{transform:translateY(5px) rotate(225deg)}
 details li,details p{padding:0 0 14px;max-width:60ch;white-space:pre-line}
@@ -77,6 +78,10 @@ details li,details p{padding:0 0 14px;max-width:60ch;white-space:pre-line}
 .cg button:disabled{color:var(--soft);opacity:.55;cursor:default;font-weight:400}.cg .shut{color:var(--shut);text-decoration:line-through;opacity:1}
 .cg .rng{background:var(--tint);border-radius:0}.cg .end{background:var(--acc);color:var(--onacc)}.cg .end small{color:inherit}
 .sumup{margin-top:22px;padding:16px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:baseline}.sumup b{font:var(--hw) 2rem/1.1 var(--head);font-variant-numeric:lining-nums}.sumup p{color:var(--soft);font-size:1rem}.sumup p:first-child{font-weight:600;color:var(--ink);font-size:1.125rem}
+/* after the font shorthands above, which clear it */
+h1,h2,summary,.tiles b,.sumup b{font-variation-settings:'FLAR' 100}
+/* tiles and days touch each other: the ring stays inside a tile, and on a day it has a clear edge on both sides */
+.tiles>:focus-visible{outline-offset:-6px}.cg button:focus-visible{position:relative;z-index:1;outline-offset:2px;box-shadow:0 0 0 7px var(--bg)}
 .embed #page{min-height:0}.embed header{background:none;color:var(--ink);padding:0 20px}.embed header h1{display:none}.embed footer{border:0;padding-top:0}
 @media print{.lang,.cats,.bar,.add,.mark{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}}
