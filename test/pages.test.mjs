@@ -1,0 +1,50 @@
+// What people read in the pages has to agree with the code: links that open, one menu and footer everywhere, prices as in js/products.js.
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join, normalize } from 'node:path';
+import '../js/products.js';
+import '../js/doc.js';
+import { parts, table } from './piata.mjs';
+
+const root = new URL('..', import.meta.url).pathname, text = f => readFileSync(join(root, f), 'utf8');
+const own = ['index.html', ...readdirSync(root, { withFileTypes: true }).filter(d => d.isDirectory() && !['node_modules', 'deigmata', 'p'].includes(d.name) && existsSync(join(root, d.name, 'index.html'))).map(d => d.name + '/index.html')], pages = own.map(f => [f, text(f)]);
+const same = (s, up) => s.replaceAll(`"${up}`, '"').replace('href="#top" class="brand" id="name"', 'href="" class="brand"');
+
+test('every link and file opens, and every #place exists', () => {
+  for (const [f, s] of [...pages, ['404.html', text('404.html').replace(/<script>.*?<\/script>/gs, '')]]) for (const u of [...s.matchAll(/(?:href|src|srcset)="([^"]+)"/g)].flatMap(m => m[1].split(', ').map(x => x.replace(/ \d+w$/, '')))) {
+    if (/^(https?:|mailto:|tel:|viber:|data:)/.test(u)) continue;
+    const [path, id] = u.split('#'), to = normalize(join(f, '..', path.split('?')[0])), file = path === '' ? f : to === '.' || path.endsWith('/') ? join(to, 'index.html') : to;
+    assert.ok(existsSync(join(root, file)), `${f}: ${u}`); if (id) assert.ok(text(file).includes(`id="${id}"`), `${f}: ${u}`);
+  }
+});
+test('the menu and the footer are the same everywhere', () => {
+  const cut = (s, re) => s.match(re)?.[0], N = /<nav class="nav".*?<\/nav>/s, F = /<footer.*?<\/footer>/s, home = same(pages[0][1], '');
+  for (const [f, s] of pages.slice(1)) { if (f.startsWith('en/')) continue; const t = same(s, '../'); assert.equal(cut(t, N), cut(home, N), f); assert.equal(cut(t, F), cut(home, F), f); }
+});
+test('every page has its own title and description, valid structured data and labels', () => {
+  const seen = new Set();
+  for (const [f, s] of pages) {
+    const t = s.match(/<title>(.*?)<\/title>/)[1], d = s.match(/name="description" content="([^"]+)"/)[1]; assert.ok(!seen.has(t) && !seen.has(d), f); seen.add(t).add(d);
+    assert.equal(s.match(/<h1/g).length, 1, f); for (const [, j] of s.matchAll(/ld\+json">(.*?)<\/script>/gs)) JSON.parse(j);
+    for (const [i] of s.matchAll(/<img[^>]*>/g)) assert.match(i, /alt="[^"]*".*width=.*height=|width=.*height=.*alt="/, f);
+    if (!f.startsWith('grafeio')) assert.ok(text('sitemap.xml').includes(`Istoselides/${f.replace('index.html', '')}</loc>`), f);
+  }
+});
+test('prices in the pages are the ones charged', () => {
+  const { menu, guide, cal } = globalThis.PRODUCTS, old = [], want = (f, x) => { const s = text(f + 'index.html'); if (!(x instanceof RegExp ? x.test(s) : s.includes(x))) old.push(`${f}index.html: ${x}`); };
+  for (const [name, p, how] of [['Κατάλογος με QR', menu, 'τον χρόνο'], ['Οδηγός επισκέπτη', guide, 'μία φορά'], ['Ημερολόγιο κρατήσεων', cal, 'τον χρόνο']]) {
+    want('', new RegExp(`<h3>${name}</h3>[^\\n]{0,160}<em>${p.price} € ${how}</em>`)); for (const x of [p.price, Math.floor(p.price * 3.5), p.price * 6]) want('synergates/', `>${x} €<`); // one, five at -30%, ten at -40%
+    for (const x of [`Μετά ${p.price} €`, `"price": "${p.price}"`, `${globalThis.TRIAL} μέρες δωρεάν`]) want(p.path + '/', x);
+  }
+  want('en/', `€${cal.price} a year`);
+  assert.deepEqual(old, [], 'pages that do not say this');
+});
+test('the list of dishes in /piata/ is the one the menu translates from', () => { const [a, b] = parts(); assert.equal(text('piata/index.html'), `${a}\n${table()}\n${b}`); });
+test('the office and the customers\' pages run only the site\'s own scripts', () => {
+  for (const f of ['grafeio', 'p']) { const h = readFileSync(new URL(`../${f}/index.html`, import.meta.url), 'utf8'); assert.match(h, /Content-Security-Policy" content="default-src 'self'/); assert.doesNotMatch(h, /<script>|<script [^>]*src="http|\son[a-z]+=/); }
+});
+
+test('nothing a phone before iOS 16.4 cannot read', () => {
+  for (const f of ['me.js', 'p/view.js', 'imerologio/embed.js', ...readdirSync(new URL('../js/', import.meta.url)).map(f => 'js/' + f)]) assert.doesNotMatch(readFileSync(new URL('../' + f, import.meta.url), 'utf8'), /\(\?<[!=]|\.toWellFormed\(|\.toReversed\(|AbortSignal\.timeout\(/, f);
+});

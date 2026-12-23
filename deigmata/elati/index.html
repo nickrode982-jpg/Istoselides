@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Ελάτη Mountain Lodge · Καρπενήσι</title>
+<meta property="og:title" content="Ελάτη Mountain Lodge · Καρπενήσι">
+<meta property="og:image" content="https://nickrode982-jpg.github.io/Istoselides/img/share/d-elati.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <script>try{if(localStorage.getItem('ela-lang')==='en')document.documentElement.lang='en'}catch(e){}</script>
 <style>
 @font-face{font-family:'EB Garamond';font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/ebg-greek-2.woff2) format('woff2');unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
@@ -84,7 +87,7 @@ nav .btn{min-height:44px;padding:0 18px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:22px 0 0;padding:0;list-style:none}
 .chips li{border:1.5px solid var(--line);border-radius:999px;padding:5px 14px;font-size:14px;font-weight:600}
 .price{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:26px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:20px}
-.price span{font-size:14px;color:var(--soft)}
+.price>span{font-size:14px;color:var(--soft)}
 .price b{font:500 34px 'EB Garamond',Georgia,serif;color:var(--ink);letter-spacing:-.01em}
 @media(max-width:860px){.room{grid-template-columns:minmax(0,1fr)}.room:nth-of-type(even) .frame{order:0;margin:0 18px 18px 0}.room:nth-of-type(even) .frame::before{inset:18px -18px -18px 18px}}
 
@@ -98,14 +101,14 @@ nav .btn{min-height:44px;padding:0 18px}
 .sp h3{font-size:clamp(30px,3.2vw,46px)}
 .sp ul{list-style:none;padding:0;margin:22px 0 0}
 .sp li{padding:14px 0;border-top:1px solid var(--line);font-size:16px}
-@media(max-width:860px){.sp{grid-template-columns:minmax(0,1fr)}.tabs button{padding:12px 14px}}
+@media(max-width:860px){.sp{grid-template-columns:minmax(0,1fr)}.tabs button{padding:12px 8px;font-size:19px}.hero::after{background:linear-gradient(180deg,rgba(8,12,10,.5),rgba(8,12,10,.12) 26%,rgba(8,12,10,.7) 52%,rgba(8,12,10,.92))}}
 
 .duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:52px}
 .duo figure{position:relative;margin:0;aspect-ratio:4/3;overflow:hidden}
 .duo img{width:100%;height:100%;object-fit:cover}
 .duo figcaption{position:absolute;left:0;right:0;bottom:0;padding:60px 22px 20px;background:linear-gradient(transparent,rgba(8,12,10,.85))}
 .duo figcaption b{display:block;font:500 26px 'EB Garamond',Georgia,serif;letter-spacing:-.01em}
-.duo figcaption span{font-size:15px;color:#d5dbd2}
+.duo figcaption>span{font-size:15px;color:#d5dbd2}
 @media(max-width:760px){.duo{grid-template-columns:minmax(0,1fr)}}
 
 #book{background:var(--bg2)}
@@ -144,7 +147,7 @@ nav .btn{min-height:44px;padding:0 18px}
 .ways{list-style:none;padding:0;margin:48px 0 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;max-width:1000px}
 .ways li{border-top:2px solid rgba(238,240,232,.5);padding-top:16px}
 .ways b{display:block;font:500 26px 'EB Garamond',Georgia,serif;margin-bottom:6px;letter-spacing:-.01em}
-.ways span{font-size:15px;color:#dfe3da}
+.ways li>span{font-size:15px;color:#dfe3da}
 @media(max-width:760px){.ways{grid-template-columns:minmax(0,1fr)}}
 
 footer{background:#0a0f0c;color:#a9b4a9;padding:72px 0 28px}
@@ -336,8 +339,8 @@ const ROOMS=[
 {id:'fire',el:'Σουίτα Τζάκι',en:'Fireplace Suite',max:3,p:[170,230]},
 {id:'chalet',el:'Σαλέ Λίμνης',en:'Lake Chalet',max:5,p:[260,340]}];
 const T={
-el:{night:['βράδυ','βράδια'],ppl:['άτομο','άτομα'],pick:'Διαλέξτε ημερομηνίες',tooMany:n=>`Χωρά έως ${n} άτομα`,tryCh:'Δοκιμάστε το Σαλέ Λίμνης',wd:'καθημερινή',we:'Παρ. ή Σάβ.',winter:'Χειμερινή τιμή +25%',wood:'Πρωινό του βουνού',free:'περιλαμβάνεται',need:'Συμπληρώστε όνομα και σωστό email.',ok:(n,m,t)=>`Ευχαριστούμε, ${n}. Θα σας απαντήσουμε στο ${m} μέσα σε λίγες ώρες με επιβεβαίωση για ${t}.`,demo:'(Στο δείγμα δεν στέλνεται αίτημα.)',sw:'Switch to English',m:'μ.'},
-en:{night:['night','nights'],ppl:['guest','guests'],pick:'Choose your dates',tooMany:n=>`Sleeps up to ${n}`,tryCh:'Try the Lake Chalet',wd:'weeknight',we:'Fri or Sat',winter:'Winter rate +25%',wood:'Mountain breakfast',free:'included',need:'Please add your name and a valid email.',ok:(n,m,t)=>`Thank you, ${n}. We'll reply to ${m} within a few hours to confirm your stay at ${t}.`,demo:'(This sample sends nothing.)',sw:'Αλλαγή σε Ελληνικά',m:'m'}};
+el:{night:['βράδυ','βράδια'],ppl:['άτομο','άτομα'],pick:'Διαλέξτε ημερομηνίες',tooMany:n=>`Χωρά έως ${n} άτομα`,tryCh:'Δοκιμάστε το Σαλέ Λίμνης',two:'Για μεγαλύτερη παρέα χρειάζονται δύο δωμάτια: στείλτε ένα αίτημα για το καθένα',wd:'καθημερινή',we:'Παρ. ή Σάβ.',winter:'Χειμερινή τιμή +25%',wood:'Πρωινό του βουνού',free:'περιλαμβάνεται',need:'Συμπληρώστε όνομα και σωστό email.',ok:(n,m,t)=>`Ευχαριστούμε, ${n}. Θα σας απαντήσουμε στο ${m} μέσα σε λίγες ώρες με επιβεβαίωση για ${t}.`,demo:'(Στο δείγμα δεν στέλνεται αίτημα.)',sw:'Switch to English',m:'μ.'},
+en:{night:['night','nights'],ppl:['guest','guests'],pick:'Choose your dates',tooMany:n=>`Sleeps up to ${n}`,tryCh:'Try the Lake Chalet',two:'A larger party needs two rooms: send one request for each',wd:'weeknight',we:'Fri or Sat',winter:'Winter rate +25%',wood:'Mountain breakfast',free:'included',need:'Please add your name and a valid email.',ok:(n,m,t)=>`Thank you, ${n}. We'll reply to ${m} within a few hours to confirm your stay at ${t}.`,demo:'(This sample sends nothing.)',sw:'Αλλαγή σε Ελληνικά',m:'m'}};
 let lang=root.lang==='en'?'en':'el',room='fire';
 
 const pad=n=>String(n).padStart(2,'0'),loc=x=>`${x.getFullYear()}-${pad(x.getMonth()+1)}-${pad(x.getDate())}`,day=s=>new Date(s+'T12:00');
@@ -352,8 +355,8 @@ document.querySelectorAll('[data-book]').forEach(b=>b.onclick=()=>{pick(b.datase
 function calc(){
   const L=T[lang],r=ROOMS.find(x=>x.id===room),ppl=+$('b-ad').value+ +$('b-ch').value,list=$('s-list'),send=$('send'),i=$('b-in').value,o=$('b-out').value;
   const fail=(h,li='')=>{$('s-tot').textContent='–';$('s-h').textContent=h;list.innerHTML=li;send.disabled=true};
-  if(!i||!o||day(o)<=day(i))return fail(L.pick);
-  if(ppl>r.max)return fail(L.tooMany(r.max),`<li><span>${L.tryCh}</span></li>`);
+  if(!i||!o||i<loc(new Date())||day(o)<=day(i))return fail(L.pick);
+  if(ppl>r.max)return fail(L.tooMany(r.max),`<li><span>${ppl>5?L.two:L.tryCh}</span></li>`);
   let wd=0,we=0,base=0,extra=0;
   for(let x=day(i);x<day(o);x.setDate(x.getDate()+1)){const f=[5,6].includes(x.getDay()),p=r.p[+f];f?we++:wd++;base+=p;if(winter(x))extra+=p*.25}
   const n=wd+we;send.disabled=false;
@@ -405,6 +408,6 @@ const io=new IntersectionObserver(([e])=>{vis=e.isIntersecting;t0=0});io.observe
 if(!calm)requestAnimationFrame(step);
 }
 </script>
-<a href="../../index.html" style="position:fixed;left:12px;bottom:12px;z-index:999;padding:11px 16px;background:#1d1715;color:#fff;font:600 15px/1.2 system-ui,sans-serif;text-decoration:none;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.35)">Δείγμα · Πίσω</a>
+<div style="position:fixed;left:12px;bottom:12px;z-index:999;display:flex;background:#1d1715;font:600 15px/1.2 system-ui,sans-serif;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.35)"><a href="../../index.html" style="padding:11px 16px;color:#fff;text-decoration:none">Δείγμα · Πίσω</a><a href="../../index.html?d=elati#mail" style="padding:11px 16px;color:#fff;text-decoration:none;border-left:1px solid rgba(255,255,255,.35)">Θέλω μια τέτοια</a><script>{const a=document.currentScript.previousElementSibling,f=()=>{a.style.display=innerWidth<760&&scrollY<300?'none':'';a.parentNode.style.visibility=scrollY<200?'hidden':''};f();addEventListener('scroll',f,{passive:true});addEventListener('resize',f)}</script></div>
 </body>
 </html>

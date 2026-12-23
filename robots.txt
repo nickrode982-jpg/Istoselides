@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /api/
+
+Sitemap: https://nickrode982-jpg.github.io/Istoselides/sitemap.xml

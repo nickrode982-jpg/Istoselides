@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <title>Νηρηίδα, βάρκες και εκδρομές στις σπηλιές της Λευκάδας</title>
+<meta property="og:title" content="Νηρηίδα, βάρκες και εκδρομές στις σπηλιές της Λευκάδας">
+<meta property="og:image" content="https://nickrode982-jpg.github.io/Istoselides/img/share/d-nereida.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Μικρές βάρκες χωρίς δίπλωμα ή με κυβερνήτη και εκδρομές στις θαλασσινές σπηλιές της Λευκάδας. Διαλέξτε διαδρομή, δείτε την τιμή και κλείστε.">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="color-scheme" content="light">
@@ -111,7 +114,7 @@ h1{font-size:clamp(40px,5.4vw,84px);line-height:1.04;max-width:10.6em;margin-top
 .sheet{position:relative;background:#eef4f2;color:#123a4c;aspect-ratio:1;border-radius:2px;box-shadow:0 26px 50px -18px rgba(2,18,28,.75)}
 .sheet svg{position:absolute;inset:0;width:100%;height:100%}
 .sheet span{position:absolute;transform:translate(-50%,-50%);font:italic 400 15px/1.05 var(--disp);white-space:nowrap;pointer-events:none}
-.sheet .land{font-style:normal;transform:translate(0,-50%);white-space:pre-line}@media(max-width:560px){.sheet .land,.sheet .it{font-size:14px}}.sheet .s{font:400 13px/1 var(--body);color:#386a80}.sheet .big{font-size:clamp(20px,2.2vw,30px);letter-spacing:.06em;color:#2b6c86}
+.sheet .land{font-style:normal;transform:translate(0,-50%);white-space:pre-line}@media(max-width:560px){.sheet .land,.sheet .it{font-size:14px}}.sheet .s{font:400 13px/1 var(--body);color:#386a80}.sheet .big{white-space:pre;text-align:center;line-height:1.05;font-size:clamp(20px,2.2vw,30px);letter-spacing:.06em;color:#2b6c86}
 .map .cap{margin-top:10px;font-size:16px;color:#cfe8ec}
 .pick{display:grid;gap:14px}
 fieldset{border:0;padding:0;min-width:0}
@@ -352,6 +355,7 @@ footer{padding-bottom:0}
     <div><label class="lab" for="fn">Το όνομά σας</label><input id="fn" autocomplete="name" maxlength="60"></div>
     <div class="two"><div><label class="lab" for="fd">Ημέρα</label><input id="fd" type="date"></div>
     <div><label class="lab" for="ft">Ώρα αναχώρησης</label><select id="ft"></select></div></div>
+    <p class="note" id="fw" role="status"></p>
     <p>Άτομα, διάρκεια και διαδρομή τα παίρνουμε από τον χάρτη. <a href="#xartis">Αλλάξτε τα</a></p>
   </form>
   <div>
@@ -618,7 +622,7 @@ const isle=spline([[98,432],[110,408],[142,412],[166,424],[172,446],[156,470],[1
  <path id="rt" fill="none" stroke="#b01c66" stroke-width="4" stroke-dasharray="11 6" mask="url(#mk1)"/><circle id="end" r="9" fill="none" stroke="#b01c66" stroke-width="3"/></g>
  <path d="M14 14H586V586H14Z" fill="none" stroke="#24485a" stroke-width="1.6"/><path d="M6 6H594V594H6Z" fill="none" stroke="#24485a" stroke-width="1.4"/><path d="${tk}" stroke="#24485a" stroke-width="5" fill="none"/>
  <circle cx="452" cy="322" r="6" fill="#24485a"/><g id="bt"><path d="M-15 -5C-3 -9 9 -7 17 0C9 7 -3 9 -15 5Z" fill="#ffb93f" stroke="#24485a" stroke-width="2"/></g></svg>`
- +[['Λιμανάκι',474,344,'land'],['Άσπρη\nΠέτρα',466,424,'land'],['Κρυφό',468,534,'land'],['Η σπηλιά',400,212,'land'],['Τρεις\nσπηλιές',470,58,'land'],['Κάβος Ασπρόμυτο',290,137,'land'],['Φωκονήσι',135,392,'it'],['Τρύπια',262,284,'it'],['Ιόνιο πέλαγος',178,310,'big'],['8',330,330,'s'],['14',262,348,'s'],['31',226,232,'s'],['46',66,240,'s'],['22',262,430,'s'],['19',300,500,'s'],['27',120,544,'s'],['12',336,404,'s'],['38',200,68,'s'],['24',290,60,'s'],['9',240,166,'s']].map(([t,a,b,k=''])=>`<span class="${k}" aria-hidden="true" style="left:${a/6}%;top:${b/6}%">${t}</span>`).join('')
+ +[['Λιμανάκι',474,344,'land'],['Άσπρη\nΠέτρα',466,424,'land'],['Κρυφό',468,534,'land'],['Η σπηλιά',400,212,'land'],['Τρεις\nσπηλιές',470,58,'land'],['Κάβος Ασπρόμυτο',290,137,'land'],['Φωκονήσι',135,392,'it'],['Τρύπια',262,284,'it'],['Ιόνιο\nπέλαγος',112,306,'big'],['8',330,330,'s'],['14',262,348,'s'],['31',226,232,'s'],['46',66,240,'s'],['22',262,430,'s'],['19',300,500,'s'],['27',120,544,'s'],['12',336,404,'s'],['38',200,68,'s'],['24',290,60,'s'],['9',240,166,'s']].map(([t,a,b,k=''])=>`<span class="${k}" aria-hidden="true" style="left:${a/6}%;top:${b/6}%">${t}</span>`).join('')
  }
 
 /* τιμές: μοναδική πηγή για επιλογέα, λίστα και μήνυμα */
@@ -652,6 +656,7 @@ function text(p){
 }
 let msg='';
 function update(){
+  const mth=+$('#fd').value.slice(5,7);$('#fd').setCustomValidity(mth&&(mth<5||mth>10)?'x':'');$('#fw').textContent=$('#fd').validity.customError?'Βγαίνουμε από Μάιο ως Οκτώβριο. Διαλέξτε μια μέρα μέσα στη σεζόν.':'';
   const p=plan(),mx=20-S.h;if(S.t>mx)S.t=mx;
   $('#n').textContent=ppl(S.n);$('[data-n="-1"]').disabled=S.n<2;$('[data-n="1"]').disabled=S.n>9;
   for(const k of'hsm')$$(`#pick [name=${k}]`).forEach(i=>i.checked=+i.value===S[k]);
@@ -747,6 +752,6 @@ size();light();update();measure();document.fonts.ready.then(measure);
 
 </script>
 <style>.to-site{bottom:12px}@media(max-width:999px){.to-site{bottom:80px}}</style>
-<a class="to-site" href="../../index.html" style="position:fixed;left:12px;z-index:999;padding:11px 16px;background:#1d1715;color:#fff;font:600 15px/1.2 system-ui,sans-serif;text-decoration:none;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.35)">Δείγμα · Πίσω</a>
+<div class="to-site" style="position:fixed;left:12px;z-index:999;display:flex;background:#1d1715;font:600 15px/1.2 system-ui,sans-serif;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.35)"><a href="../../index.html" style="padding:11px 16px;color:#fff;text-decoration:none">Δείγμα · Πίσω</a><a href="../../index.html?d=nereida#mail" style="padding:11px 16px;color:#fff;text-decoration:none;border-left:1px solid rgba(255,255,255,.35)">Θέλω μια τέτοια</a><script>{const a=document.currentScript.previousElementSibling,f=()=>{a.style.display=innerWidth<760&&scrollY<300?'none':''};f();addEventListener('scroll',f,{passive:true});addEventListener('resize',f)}</script></div>
 </body>
 </html>

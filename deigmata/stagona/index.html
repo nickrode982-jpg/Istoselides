@@ -4,6 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Σταγόνα, μπαρ με κοκτέιλ και βινύλια</title>
+<meta property="og:title" content="Σταγόνα, μπαρ με κοκτέιλ και βινύλια">
+<meta property="og:image" content="https://nickrode982-jpg.github.io/Istoselides/img/share/d-stagona.jpg">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Μικρό μπαρ με κοκτέιλ και βινύλια στην Αθήνα. Διαλέξτε γεύση και δείτε το ποτό σας, ακούστε τη μουσική κάθε βραδιάς και κλείστε τραπέζι: 210 000 0000.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 2c2 7 10 12 10 19a10 10 0 0 1-20 0C6 14 14 9 16 2Z' fill='%23d98a3a'/%3E%3C/svg%3E">
 <style>
@@ -1208,11 +1211,11 @@ lb.addEventListener('click',()=>{const on=fc.classList.contains('off');lamp(on);
 let ppl=2;const nowA=ath();const days=[];for(let i=0;days.length<7;i++){const d=new Date(nowA);d.setDate(d.getDate()+i);if(ev(d.getDay())&&!(i===0&&nowA.getHours()>=23))days.push([d,i])}
 $('#days').innerHTML=days.map(([d,i],k)=>`<label><input type="radio" name="day" value="${k}"${k?'':' checked'}><span>${i===0?'Απόψε':i===1?'Αύριο':DS[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1)}<small>${ev(d.getDay()).g.toLowerCase()}</small></span></label>`).join('');
 $('#times').innerHTML=[19,20,21,22,23].map(h=>`<label><input type="radio" name="time" value="${h}"${h===21?' checked':''}><span>${h}:00</span></label>`).join('');
-const ZN=[['b','Μπάρα','στην μπάρα'],['t','Τραπέζι μέσα','σε τραπέζι μέσα'],['p','Δίπλα στο πικάπ','δίπλα στο πικάπ'],['o','Έξω, στον πεζόδρομο','έξω, στον πεζόδρομο']];
-$('#zones').innerHTML=ZN.map((z,i)=>`<label><input type="radio" name="zone" value="${z[0]}"${i===1?' checked':''}><span>${z[1]}</span></label>`).join('');
+const ZN=[['t','Τραπέζι μέσα','σε τραπέζι μέσα'],['p','Δίπλα στο πικάπ','δίπλα στο πικάπ'],['o','Έξω, στον πεζόδρομο','έξω, στον πεζόδρομο']];
+$('#zones').innerHTML=ZN.map((z,i)=>`<label><input type="radio" name="zone" value="${z[0]}"${i===0?' checked':''}><span>${z[1]}</span></label>`).join('');
 const stool=(x,y,r=9)=>`<circle class="p" cx="${x}" cy="${y}" r="${r}"/><circle class="o" cx="${x}" cy="${y}" r="${r}"/>`,tab=(x,y)=>`<circle class="o" cx="${x}" cy="${y}" r="19"/>`+[[-29,0],[29,0],[0,-29],[0,29]].map(a=>stool(x+a[0],y+a[1],8)).join('');
 $('#plan').innerHTML=`<svg viewBox="0 0 620 330"><path d="M322 236H14V14H606V236H378" fill="none" stroke="#c6cac3" stroke-width="5" stroke-linejoin="round"/><path d="M322 236a56 56 0 0 1 40-54" fill="none" stroke="#c6cac3" stroke-width="1.500"/>
- <g class="z" data-z="b"><rect class="f" x="24" y="24" width="352" height="82"/><path class="o" d="M40 34H356V66H72V66H40Z"/><path d="M48 42H348" stroke="#c6cac3" stroke-width="1" opacity=".6"/>${Array.from({length:9},(_,i)=>stool(66+i*34,86)).join('')}</g>
+ <g class="z" style="pointer-events:none"><rect class="f" x="24" y="24" width="352" height="82"/><path class="o" d="M40 34H356V66H72V66H40Z"/><path d="M48 42H348" stroke="#c6cac3" stroke-width="1" opacity=".6"/>${Array.from({length:9},(_,i)=>stool(66+i*34,86)).join('')}</g>
  <g class="z" data-z="t"><rect class="f" x="24" y="120" width="290" height="106"/>${tab(78,172)}${tab(170,172)}${tab(262,172)}</g>
  <g class="z" data-z="p"><rect class="f" x="396" y="24" width="200" height="202"/><rect class="o" x="532" y="36" width="54" height="44" rx="4"/><circle class="o" cx="554" cy="58" r="16"/><circle class="o" cx="554" cy="58" r="4"/><path class="o" d="M578 44L566 66"/><path class="o" d="M410 214V136a10 10 0 0 1 10-10h18v64h148v26H420a10 10 0 0 1-10-2Z"/>${stool(424,150)+stool(424,180)+stool(462,203)+stool(500,203)+stool(538,203)}<rect class="o" x="462" y="138" width="84" height="32" rx="14"/></g>
  <g class="z" data-z="o"><rect class="f" x="24" y="250" width="572" height="72"/>${[90,200,470].map(x=>`<rect class="o" x="${x-16}" y="270" width="32" height="32" rx="3"/>`+stool(x-30,286,8)+stool(x+30,286,8)).join('')}</g>
@@ -1223,7 +1226,7 @@ function note(){
   $$('[name=time]').forEach(t=>t.disabled=i===0&&+t.value<=nowA.getHours());if($('[name=time]:checked').disabled){const f=$('[name=time]:not(:disabled)');if(f)f.checked=true}
   $('#pp').textContent=ppl;$('#seat').hidden=priv;$$('.plan .z').forEach(z=>z.classList.toggle('on',z.dataset.z===val('zone')));
   const nm=$('#nm').value.trim(),when=`${art(wd)} ${DN[wd]} ${d.getDate()} ${MO[d.getMonth()]}`,who=ppl===1?'ένα άτομο':ppl+' άτομα';
-  let m=priv?`Καλησπέρα σας. Θέλω να κλείσω το μαγαζί για μια ιδιωτική βραδιά, ${when}, από τις ${val('time')}:00, για ${who}.`:`Καλησπέρα σας. Θα ήθελα ${val('zone')==='b'?(ppl===1?'θέση':'θέσεις'):'τραπέζι'} για ${who}, ${when} στις ${val('time')}:00, ${ZN.find(z=>z[0]===val('zone'))[2].replace('σε τραπέζι μέσα','μέσα')}.`;
+  let m=priv?`Καλησπέρα σας. Θέλω να κλείσω το μαγαζί για μια ιδιωτική βραδιά, ${when}, από τις ${val('time')}:00, για ${who}.`:`Καλησπέρα σας. Θα ήθελα τραπέζι για ${who}, ${when} στις ${val('time')}:00, ${ZN.find(z=>z[0]===val('zone'))[2].replace('σε τραπέζι μέσα','μέσα')}.`;
   if(keep)m+=priv?` Για ποτό της βραδιάς σκεφτόμαστε το «${keep.n}».`:` Θα ξεκινήσουμε με «${keep.n}».`;
   m+=(nm?`\nΌνομα: ${nm}`:'')+'\nΕυχαριστώ πολύ.';$('#msg').textContent=m}
 $('#f').addEventListener('input',note);$('#f').addEventListener('submit',e=>e.preventDefault());
@@ -1242,6 +1245,6 @@ measure();wake();
 }
 </script>
 <style>.to-site{bottom:12px}@media(max-width:860px){.to-site{bottom:80px}}</style>
-<a class="to-site" href="../../index.html" style="position:fixed;left:12px;z-index:999;padding:11px 16px;background:#1d1715;color:#fff;font:600 15px/1.2 system-ui,sans-serif;text-decoration:none;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.35)">Δείγμα · Πίσω</a>
+<div class="to-site" style="position:fixed;left:12px;z-index:999;display:flex;background:#1d1715;font:600 15px/1.2 system-ui,sans-serif;border-radius:2px;box-shadow:0 0 0 1px rgba(255,255,255,.35)"><a href="../../index.html" style="padding:11px 16px;color:#fff;text-decoration:none">Δείγμα · Πίσω</a><a href="../../index.html?d=stagona#mail" style="padding:11px 16px;color:#fff;text-decoration:none;border-left:1px solid rgba(255,255,255,.35)">Θέλω μια τέτοια</a><script>{const a=document.currentScript.previousElementSibling,f=()=>{a.style.display=innerWidth<760&&scrollY<300?'none':'';a.parentNode.style.visibility=scrollY<200?'hidden':''};f();addEventListener('scroll',f,{passive:true});addEventListener('resize',f)}</script></div>
 </body>
 </html>

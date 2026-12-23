@@ -1,0 +1,121 @@
+// The pasted menu, in the ways people really write one: npm test
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import '../js/doc.js';
+import '../js/dishes.js';
+const { parse, find } = globalThis.DISHES;
+// «Κατηγορία: Πιάτο 4.5 | Πιάτο 6kg (περιγραφή)»
+const flat = s => parse(s).map(g => `${g.n.el}: ${g.i.map(i => `${i.n.el} ${i.p}${i.kg ? 'kg' : ''}${i.d.el ? ` (${i.d.el})` : ''}`).join(' | ')}`);
+
+const CASES = [
+  ['prices in words under names in two alphabets', 'ΠΟΤΑ\nΝερό\n1 ευρώ\nMythos\n4 ευρώ\nΚρασί\n6 ευρώ\nCorona\n5 ευρώ', ['Ποτά: Νερό 1 | Mythos 4 | Κρασί 6 | Corona 5']],
+  ['a menu in a message, with its greeting', 'καλησπερα σας στελνω τον καταλογο\nτζατζικι 4 ευρω\nφετα 4 ευρω\nευχαριστω', ['Κατάλογος: τζατζικι 4 | φετα 4']],
+  ['two prices without a word for each', 'ΚΑΦΕΔΕΣ\nEspresso 2 / 2,5\nCappuccino 3/3,5', ['Καφέδες: Espresso 2 (ή 2,5 €) | Cappuccino 3 (ή 3,5 €)']],
+  ['a line said of all the dishes above it', 'ΤΥΛΙΧΤΑ\nΧαλούμι 4,00\n(όλα τα τυλιχτά με ντομάτα και τζατζίκι)\nEXTRA\n+ έξτρα αυγό 1,5€', ['Τυλιχτά: Χαλούμι 4', 'Extra: έξτρα αυγό 1.5']],
+  ['a wine by the glass and by the bottle', 'ΕΡΥΘΡΑ\nΞινόμαυρο 2019 ποτήρι 5€ φιάλη 20€', ['Ερυθρά: Ξινόμαυρο 2019 (ποτήρι) 5 | Ξινόμαυρο 2019 (φιάλη) 20']],
+  ['sizes in the names of a list on one line', 'Ποτά: Εσπρέσο διπλός 2,50€, Νερό μεγάλο 14,50€', ['Ποτά: Εσπρέσο (διπλός) 2.5 | Νερό (μεγάλο) 14.5']],
+  ['a table with what is in the dish', 'Πιάτο\tΥλικά\tΤιμή\nΟΡΕΚΤΙΚΑ\t\t\nΤζατζίκι\tμε σκόρδο\t4,00\nΣαγανάκι\tΦρέσκο κεφαλοτύρι\t6,50\nΣΑΛΑΤΕΣ\t\t\nΧωριάτικη\tντομάτα, φέτα\t8,00', ['Ορεκτικά: Τζατζίκι 4 (με σκόρδο) | Σαγανάκι 6.5 (Φρέσκο κεφαλοτύρι)', 'Σαλάτες: Χωριάτικη 8 (ντομάτα, φέτα)']],
+  ['a table with the category in every row', 'Κατηγορία\tΠιάτο\tΤιμή\nΟρεκτικά\tΤζατζίκι\t4\nΟρεκτικά\tΦέτα\t5\nΣαλάτες\tΧωριάτικη\t8', ['Ορεκτικά: Τζατζίκι 4 | Φέτα 5', 'Σαλάτες: Χωριάτικη 8']],
+  ['a file with semicolons', 'Τζατζίκι;4,00\nΦέτα;5,00', ['Κατάλογος: Τζατζίκι 4 | Φέτα 5']],
+  ['Greek, English and price on three lines', 'ΟΡΕΚΤΙΚΑ / STARTERS\nΤζατζίκι\nTzatziki\n4,00€\nΦέτα ψητή\nGrilled feta\n6,00€', ['Ορεκτικά: Τζατζίκι 4 | Φέτα ψητή 6']],
+  ['numbered sections and dishes', '1) ΟΡΕΚΤΙΚΑ\n1.1 Τζατζίκι 4,00\n1.2 Τυροκαυτερή 4,50\n2) ΣΑΛΑΤΕΣ\n2.1 Χωριάτικη 8,00', ['Ορεκτικά: Τζατζίκι 4 | Τυροκαυτερή 4.5', 'Σαλάτες: Χωριάτικη 8']],
+  ['one price over a list, the old price in brackets, the price of the day in capitals', 'Κοκτέιλ 10€\nMojito\nAperol Spritz\n\nΨάρια\nΤσιπούρα 18€ (από 22€)\nΣαργός......ΤΙΜΗ ΗΜΕΡΑΣ', ['Κοκτέιλ: Mojito 10 | Aperol Spritz 10', 'Ψάρια: Τσιπούρα 18 | Σαργός null (ΤΙΜΗ ΗΜΕΡΑΣ)']],
+  ['house wine by the size, no price lost', 'ΚΡΑΣΙΑ\nΧύμα κρασί μισόκιλο 5€ κιλό 9€\nΚρασί λευκό τέταρτο 3€ μισό 5€ κιλό 9€\nΡετσίνα μισό λίτρο 5€, ένα λίτρο 9€\nΡοζέ ένα κιλό 9€', ['Κρασιά: Χύμα κρασί (μισόκιλο) 5 | Χύμα κρασί (κιλό) 9 | Κρασί λευκό (τέταρτο) 3 | Κρασί λευκό (μισό) 5 | Κρασί λευκό (κιλό) 9 | Ρετσίνα (μισό λίτρο) 5 | Ρετσίνα (ένα λίτρο) 9 | Ροζέ 9kg']],
+  ['the size of a bottle and a price without cents', 'ΜΠΥΡΕΣ\nΜΥΘΟΣ 0,5 4€\nΑΛΦΑ 0,33 3€\nFix 0,33/0,50 3€/4€\nΚάιζερ 0,33 3', ['Μπίρες: Μύθος 0,5lt 4 | Άλφα 0,33lt 3 | Fix (0,33lt) 3 | Fix (0,50lt) 4 | Κάιζερ 0,33lt 3']],
+  ['from a photo: the letter O for a zero', 'ΟΡΕΚΤΙΚΑ\nΤζατζίκι 4,OO\nΦέτα 5,O0€', ['Ορεκτικά: Τζατζίκι 4 | Φέτα 5']],
+  ['from a photo: the prices of a column on one line', 'ΟΡΕΚΤΙΚΑ\nΤζατζίκι\nΦέτα\nΣαγανάκι\n4,00 5,00 6,50', ['Ορεκτικά: Τζατζίκι 4 | Φέτα 5 | Σαγανάκι 6.5']],
+  ['from a delivery app: the contents, then «από» and the price', 'Κρέπες\nΚρέπα Nutella\nαπό 4,50 €\nΚρέπα ζαμπόν τυρί\nαπό 5,00 €', ['Κρέπες: Κρέπα Nutella 4.5 | Κρέπα ζαμπόν τυρί 5']],
+  ['bold as messages write it, arrows, no space before the price', "*Ορεκτικά*\n- **Τζατζίκι** 4€\nΦέτα5,50€\nΧωριάτικη -> 8€\nΡόκα = 7€\nΕλιές 2'50\nΚαλή όρεξη!", ['Ορεκτικά: Τζατζίκι 4 | Φέτα 5.5 | Χωριάτικη 8 | Ρόκα 7 | Ελιές 2.5']],
+  ['a section and its dishes on one line', 'Ορεκτικά: Τζατζίκι 4€, Φέτα 5€\nΨητά: Μπιφτέκι 9€, Παϊδάκια 12€', ['Ορεκτικά: Τζατζίκι 4 | Φέτα 5', 'Ψητά: Μπιφτέκι 9 | Παϊδάκια 12']],
+  ['a post with pictures and arrows', '🍽 ΟΡΕΚΤΙΚΑ 🍽\n✅ Τζατζίκι ➡️ 4€\n1️⃣ Φέτα ψητή ➡️ 6,50€\n🥩 ΚΡΕΑΤΙΚΑ\n▪️Παϊδάκια 12€', ['Ορεκτικά: Τζατζίκι 4 | Φέτα ψητή 6.5', 'Κρεατικά: Παϊδάκια 12']],
+  ['Latin letters in Greek words, the kilo before its price, contents after a dash', 'ΟΡΕΚΤΙΚA\nΤΥΡOΚΑΥΤΕΡΗ 4,50€\nΜπαρμπούνια κιλό 55€\nClassic Burger - μπιφτέκι, τσένταρ - 9,50€', ['Ορεκτικά: Τυροκαυτερή 4.5 | Μπαρμπούνια 55kg | Classic Burger 9.5 (μπιφτέκι, τσένταρ)']],
+  ['two prices without a space, and the letter O for a zero', 'Καφέδες\nΕλληνικός 2,00/2,80\nEspresso 2,00-2,50€\nΧωριάτικη 8,5O€', ['Καφέδες: Ελληνικός 2 (ή 2,8 €) | Espresso 2 (ή 2,5 €) | Χωριάτικη 8.5']],
+  ['names of two sections and then all the prices', 'Σαλάτες\nΧωριάτικη\nΝτάκος\nΨητά\nΜπιφτέκι\nΣουβλάκι\n8,50€\n7,00€\n9,00€\n10,00€', ['Σαλάτες: Χωριάτικη 8.5 | Ντάκος 7', 'Ψητά: Μπιφτέκι 9 | Σουβλάκι 10']],
+  ['the size of the bottle is not its price', 'Μπύρες\nΆλφα 0,33/0,50 3,00/4,00\nΜύθος 0,33 3,50\nΚρασί λευκό 0,75 18,00\nΨωμί 0,80', ['Μπύρες: Άλφα (0,33lt) 3 | Άλφα (0,50lt) 4 | Μύθος 0,33lt 3.5 | Κρασί λευκό 0,75lt 18 | Ψωμί 0.8']],
+  ['the portion and the kilo', 'Παϊδάκια 14€ η μερίδα / 38€ το κιλό\nΣυκώτι 9€ / 20€ το κιλό\nΘΑΛΑΣΣΙΝΑ (κιλό)\nΓαρίδες (μερίδα) 14\nΤσιπούρα 40', ['Κατάλογος: Παϊδάκια (μερίδα) 14 | Παϊδάκια (κιλό) 38 | Συκώτι 9 (ή 20 € το κιλό)', 'Θαλασσινά: Γαρίδες (μερίδα) 14 | Τσιπούρα 40kg']],
+  ['how many come, not what each costs', 'Γαρίδες 14€ (6 τεμ.)\nΛουκουμάδες 5€ 8 τεμ\nΚουβέρ 1€ / άτομο', ['Κατάλογος: Γαρίδες 14 (6 τεμ.) | Λουκουμάδες 5 (8 τεμ) | Κουβέρ 1 (το άτομο)']],
+  ['a number before the price is not its euros', 'Ασύρτικο Σαντορίνη 2022, 28€\nΚεφτεδάκια 6, 12€', ['Κατάλογος: Ασύρτικο Σαντορίνη 2022 28 | Κεφτεδάκια 6 12']],
+  ['a space inside the price', 'Μουσακάς 10, 00€\nΧωριάτικη 8 , 00 €\nΓεμιστά 9. 50', ['Κατάλογος: Μουσακάς 10 | Χωριάτικη 8 | Γεμιστά 9.5']],
+  ['name, what is in it, price', 'COCKTAILS\nMojito\nRum, lime, mint, soda\n9,00€\nΣΑΛΑΤΕΣ\nΦάβα\nΜε κρεμμύδι και κάπαρη\n6,00€', ['Cocktails: Mojito 9 (Rum, lime, mint, soda)', 'Σαλάτες: Φάβα 6 (Με κρεμμύδι και κάπαρη)']],
+  ['the second size keeps the name', 'Ρακή 100ml 3€ 200ml 6€\nΚρασί λευκό 18€ (ποτήρι 5€)\nΠατάτες μικρές 3 μεγάλες 5\nΠίτσα μικρή 8€ / μεσαία 10€', ['Κατάλογος: Ρακή (100ml) 3 | Ρακή (200ml) 6 | Κρασί λευκό 18 | Κρασί λευκό (ποτήρι) 5 | Πατάτες (μικρές) 3 | Πατάτες (μεγάλες) 5 | Πίτσα (μικρή) 8 | Πίτσα (μεσαία) 10']],
+  ['all the names and then all the prices', 'Χωριάτικη\nΜουσακάς\nΠαστίτσιο\n8,00\n10,00\n9,00', ['Κατάλογος: Χωριάτικη 8 | Μουσακάς 10 | Παστίτσιο 9']],
+  ['one price for all', 'Ψάρια (κιλό)\nΛαβράκι 50\nΜεζέδες (όλα 5€)\nΕλιές\nΤουρσί\nΣαλάτες\nΧωριάτικη 8', ['Ψάρια: Λαβράκι 50kg', 'Μεζέδες: Ελιές 5 | Τουρσί 5', 'Σαλάτες: Χωριάτικη 8']],
+  ['7.- and the address', 'Χωριάτικη 8,00\nΝτάκος 7.-\nΟδός Ερμού 15\nDelivery 2310 12 34 56', ['Κατάλογος: Χωριάτικη 8 | Ντάκος 7']],
+  ['Greek and English in columns, columns end with their section', 'Χωριάτικη\tGreek salad\t8,00\nΜουσακάς\tMoussaka\t10,00\nΚΡΑΣΙΑ\tΠοτήρι\tΜπουκάλι\nΑσύρτικο\t4,00\t18,00\nΜΠΕΡΓΚΕΡ\nClassic\t6,00\t9,00', ['Κατάλογος: Χωριάτικη 8 | Μουσακάς 10', 'Κρασιά: Ασύρτικο (ποτήρι) 4 | Ασύρτικο (μπουκάλι) 18', 'Μπέργκερ: Classic 6 (ή 9 €)']],
+  ['plain, with sections', 'Ορεκτικά\nΤζατζίκι 4,50\nΣαγανάκι 6€\nΨάρια\nΓαύρος 8,50', ['Ορεκτικά: Τζατζίκι 4.5 | Σαγανάκι 6', 'Ψάρια: Γαύρος 8.5']],
+  ['dots, dashes and stars that touch', 'Πατάτες.....4,00\nΤυροκροκέτες-6€\nΣαγανάκι: 7€*\nΦέτα 6,-€\nΦάβα €5', ['Κατάλογος: Πατάτες 4 | Τυροκροκέτες 6 | Σαγανάκι 7 | Φέτα 6 | Φάβα 5']],
+  ['a description on the next line', 'Μαγειρευτά\n\nΜουσακάς 9,50€\nΜε φρέσκο κιμά\nΠαστίτσιο 9€\nμακαρόνια και κρέμα\n\nΤα δικά μας\nΚεφτέδες 8', ['Μαγειρευτά: Μουσακάς 9.5 (Με φρέσκο κιμά) | Παστίτσιο 9 (μακαρόνια και κρέμα)', 'Τα δικά μας: Κεφτέδες 8']],
+  ['two sizes in one line', 'Τζατζίκι μικρό 3€ / μεγάλο 5€\nΚρασί λευκό κιλό 10€ μισόκιλο 5€', ['Κατάλογος: Τζατζίκι (μικρό) 3 | Τζατζίκι (μεγάλο) 5 | Κρασί λευκό (κιλό) 10 | Κρασί λευκό (μισόκιλο) 5']],
+  ['two columns in one line', 'Μουσακάς 9,50€   Παστίτσιο 9,00€\nΦραπέ 2,50 / 3,00', ['Κατάλογος: Μουσακάς 9.5 | Παστίτσιο 9 | Φραπέ 2.5 (ή 3 €)']],
+  ['a price on its own line', 'Μαγειρευτά\nΣτιφάδο\n11€\nΓεμιστά\nμε ρύζι\n8,50', ['Μαγειρευτά: Στιφάδο 11 | Γεμιστά 8.5 (με ρύζι)']],
+  ['numbers in front', '1. Τζατζίκι 4\n2) Φάβα 5\n• Χόρτα 4,50', ['Κατάλογος: Τζατζίκι 4 | Φάβα 5 | Χόρτα 4.5']],
+  ['by the kilo and by the person', 'Παϊδάκια (ανά κιλό) 32€\nΛαβράκι 45€/κιλό\nΤσιπούρα 40 € (ΚΙΛΟ)\nΚουβέρ 1,00 € / άτομο', ['Κατάλογος: Παϊδάκια 32kg | Λαβράκι 45kg | Τσιπούρα 40kg | Κουβέρ 1 (το άτομο)']],
+  ['all in capitals', 'ΟΡΕΚΤΙΚΑ\nΤΖΑΤΖΙΚΙ 4\nΤΥΡΟΚΑΥΤΕΡΗ 5\nΠΙΠΕΡΙΕΣ ΦΛΩΡΙΝΗΣ 6\nΤΗΣ ΩΡΑΣ\nΜΠΡΙΖΟΛΑ ΧΟΙΡΙΝΗ 9', ['Ορεκτικά: Τζατζίκι 4 | Τυροκαυτερή 5 | Πιπεριές Φλωρίνης 6', 'Της ώρας: Μπριζόλα χοιρινή 9']],
+  ['numbers that are not prices', 'Πίτσα 4 τυριά 9€\nΜπύρα 500ml 4,50\nΑνοιχτά 12:00 με 00:00', ['Κατάλογος: Πίτσα 4 τυριά 9 | Μπύρα 500ml 4.5 (Ανοιχτά 12:00 με 00:00)']],
+  ['an empty line between all lines', 'Σαλάτες\n\nΧωριάτικη 8\n\nΝτάκος 7\n\nΨητά\n\nΜπιφτέκι 9', ['Σαλάτες: Χωριάτικη 8 | Ντάκος 7', 'Ψητά: Μπιφτέκι 9']],
+  ['a column for each size', 'Κρασιά\tποτήρι\tμπουκάλι\nΛευκό\t4\t12\nΑσύρτικο\t-\t28\nΚαφέδες\nΦραπέ\t2,50\t3', ['Κρασιά: Λευκό (ποτήρι) 4 | Λευκό (μπουκάλι) 12 | Ασύρτικο μπουκάλι 28', 'Καφέδες: Φραπέ 2.5 (ή 3 €)']],
+  ['the price first', 'Καφέδες\n3€ Ελληνικός\n€3.50 Φρέντο\n3,80 - Καπουτσίνο', ['Καφέδες: Ελληνικός 3 | Φρέντο 3.5 | Καπουτσίνο 3.8']],
+  ['a note beside a section', 'ΣΑΛΑΤΕΣ\nΧΩΡΙΑΤΙΚΗ 8\nΤΗΣ ΩΡΑΣ (με πατάτες)\nΜΠΙΦΤΕΚΙΑ 10', ['Σαλάτες: Χωριάτικη 8', 'Της ώρας (με πατάτες): Μπιφτέκια 10']],
+  ['words for a price', 'Ψάρια\nΓαύρος 8\nΨάρι ημέρας: ρωτήστε μας\nΓια αλλεργίες ρωτήστε μας', ['Ψάρια: Γαύρος 8 | Ψάρι ημέρας null (ρωτήστε μας Για αλλεργίες ρωτήστε μας)']],
+  ['short words for sizes', 'Μύδια μεγ. 12 / μικ. 8\nΚρασί ποτήρι 4 μπουκάλι 18', ['Κατάλογος: Μύδια (μεγάλο) 12 | Μύδια (μικρό) 8 | Κρασί (ποτήρι) 4 | Κρασί (μπουκάλι) 18']],
+  ['two names for one dish', 'Starters / Ορεκτικά\nTzatziki - Τζατζίκι 4,5\nGreek salad | Χωριάτικη | 8,5', ['Ορεκτικά: Τζατζίκι 4.5 | Χωριάτικη 8.5']],
+  ['a section by the kilo', 'Ψάρια (τιμή κιλού)\nΛαβράκι 50\nΤσιπούρα 48\nΣαλάτες\nΧωριάτικη 8', ['Ψάρια: Λαβράκι 50kg | Τσιπούρα 48kg', 'Σαλάτες: Χωριάτικη 8']],
+  ['the foot of the menu is left out', 'Ποτά\nΟύζο 3\nWi-Fi: kafe1234\nΤηλ. 2101234567\nΤιμές με ΦΠΑ 24%\nΟ καταναλωτής δεν έχει υποχρέωση να πληρώσει', ['Ποτά: Ούζο 3']],
+  ['numbered rows and what is in a dish', 'Ζυμαρικά\n1  Καρμπονάρα (κρέμα, μπέικον)  10,00\n2\tΜακαρόνια\t8,00\nEspresso 2 / διπλό 2,50', ['Ζυμαρικά: Καρμπονάρα 10 (κρέμα, μπέικον) | Μακαρόνια 8 | Espresso 2 | Espresso (διπλό) 2.5']],
+  ['the bottle first, and half a kilo is not a kilo', 'Μπίρες\n0,33 Άλφα 3,50\nΧύμα κρασί (μισό κιλό)\nΛευκό 5', ['Μπίρες: Άλφα 0,33lt 3.5', 'Χύμα κρασί (μισό κιλό): Λευκό 5']],
+  ['a brand beside a Greek word stays', 'Μπύρα - Heineken 4\nΛευκό - Moschofilero 18\nΚόκκινο / Merlot 20\nΤζατζίκι - Tzatziki 4', ['Κατάλογος: Μπύρα - Heineken 4 | Λευκό - Moschofilero 18 | Κόκκινο / Merlot 20 | Τζατζίκι - Tzatziki 4']],
+];
+for (const [name, text, want] of CASES) test('paste: ' + name, () => assert.deepEqual(flat(text), want));
+test('paste: sizes keep their translations', () => { const [a, b] = parse('Τζατζίκι μικρό 3€ μεγάλο 5€')[0].i; assert.match(a.n.en, /^Tzatziki.*\(small\)$/); assert.match(b.n.de, /\(groß\)$/); });
+test('paste: quantities and ready words are translated, the owner’s own English stays', () => {
+  const g = parse('Νερό 1,5lt 1€\nΓαρίδες (για 2 άτομα) 30€\nΚουβέρ 1€ / άτομο\nΦραπέ 2,50 / 3,5\nΓύρος (150 γρ.) 6€')[0].i;
+  assert.deepEqual(g.map(i => [i.n.en, i.d.en]), [['Water 1.5 l', undefined], ['Prawns (for 2)', undefined], ['Cover charge with bread', 'per person'], ['Frappé (iced instant coffee)', 'or €3.50'], ['Gyros 150 g', undefined]]);
+  assert.equal(parse('Dips / Τζατζίκι 4\nGreek salad / Χωριάτικη 8\nTzatziki / Τζατζίκι 5')[0].i[1].n.en, 'Greek salad');
+});
+test('a long line of anything is read quickly', () => { const t = Date.now(); for (const c of ['.', ' ', 'α ', '1 ', '1€ ', '- ', '\t1', 'μεγ. 1 ', 'a / ', '   4']) parse(c.repeat(4000) + '!'); assert.ok(Date.now() - t < 2000, `${Date.now() - t} ms`); });
+test('a dish is never taken for another', () => {
+  const en = s => find(s)?.en ?? null;
+  assert.ok(parse('| 1 € € 1 ( 12,5 | η μερίδα ) 12,5\n€12,5τεμ½/½....€1').every(g => g.i.every(i => i.n.el)));
+  assert.equal(en('Σουπιές'), 'Cuttlefish'); assert.equal(globalThis.DISHES.beside('6 τεμ.').en, '6 pieces'); assert.equal(globalThis.DISHES.beside('ή 20 € το κιλό').de, 'oder 20 € pro Kilo');
+  for (const s of ['', ' ', 'σπιτικό', 'μας', '-']) assert.equal(en(s), null, `«${s}» is nothing`);
+  assert.equal(en('Καλαμάρι'), 'Squid'); assert.equal(en('Καλαμάκι'), 'Souvlaki skewer'); assert.equal(en('Τσίπουρο').startsWith('Tsipouro'), true); assert.equal(en('Τσιπούρα'), 'Sea bream'); assert.equal(en('Σαλάτα με μουσακά'), null);
+  for (const d of ['Κοτόπουλο σχάρας', 'Μπριζόλα', 'Μπιφτέκια', 'Λουκάνικο', 'Σνίτσελ', 'Αστακός', 'Γαρίδες', 'Σαρδέλες', 'Μαρίδες', 'Μακαρόνια', 'Μπύρα', 'Κουβέρ', 'Ντολμάδες', 'Σουτζουκάκια σμυρναίικα', 'Φάβα Σαντορίνης', 'Μουσακάς σπιτικός']) assert.ok(en(d), d);
+});
+test('words after the price stay with their dish', () => {
+  const g = parse('ΨΗΤΑ\nΠαϊδάκια 14€ η μερίδα\nΚαλαμάρι 12€ (κατεψυγμένο)\nΓαύρος 8,50 (φρέσκος, 300γρ)\nΜπύρα 4€ μικρή, 6€ μεγάλη\nΦέτα 5€ με λάδι\nΦαγκρί 65€ το κιλό, φρέσκο\nΛαβράκι 60€ το κιλό (κατόπιν παραγγελίας)\nΣφυρίδα 70€ (το κιλό, ψητή)');
+  assert.deepEqual(g[0].i.splice(6).map(i => [i.n.el, i.p, i.kg, i.d.el]), [['Φαγκρί', 65, true, 'φρέσκο'], ['Λαβράκι', 60, true, 'κατόπιν παραγγελίας'], ['Σφυρίδα', 70, true, 'ψητή']]);
+  assert.equal(g.length, 1); assert.deepEqual(g[0].i.map(i => [i.n.el, i.p, i.d.el]), [['Παϊδάκια', 14, 'η μερίδα'], ['Καλαμάρι', 12, 'κατεψυγμένο'], ['Γαύρος', 8.5, 'φρέσκος, 300γρ'], ['Μπύρα (μικρή)', 4, undefined], ['Μπύρα (μεγάλη)', 6, undefined], ['Φέτα', 5, 'με λάδι']]);
+});
+
+test('what is in a dish is translated only when every word of it is known', () => {
+  const d = s => parse('Σάντουιτς\nΚλαμπ σάντουιτς 7€\n' + s)[0].i[0].d;
+  assert.deepEqual(d('Με ζαμπόν, τυρί και μπέικον'), { el: 'Με ζαμπόν, τυρί και μπέικον', en: 'Ham, cheese and bacon', de: 'Schinken, Käse und Speck', fr: 'Jambon, fromage et bacon' });
+  assert.deepEqual(d('με ζαμπόν, τυρί και κάτι ακόμα'), { el: 'με ζαμπόν, τυρί και κάτι ακόμα' });
+});
+test('a section and a dish of the same name', () => {
+  const [g] = parse('Σάντουιτς\nΣάντουιτς 4€'); assert.equal(g.n.en, 'Sandwiches'); assert.equal(g.i[0].n.en, 'Sandwich');
+});
+test('marks beside a name do not hide its translation, and the asterisk is explained to every guest', () => {
+  const g = parse('Μεζέδες\nΦάβα (vegan) 6€\nΧωριάτικη (1,7) 8€\nΚαλαμαράκια κτψ 9€\nΓαύρος* 8€\n*κατεψυγμένο'); assert.deepEqual(g[0].i.map(i => i.n.en.match(/\([^()]*\)$/)?.[0]), ['(vegan)', '(1,7)', '(frozen)', undefined]);
+  assert.match(g.note.en, /asterisk/); assert.equal(g[0].i[3].d.el, undefined); assert.equal(parse('Φάβα 6€').note, undefined); assert.ok(g[0].i.every(i => !i.al.length));
+});
+test('margherita is a pizza among the pizzas only', () => {
+  const [a, b] = parse('Πίτσες\nΜαργαρίτα 8€\nΣπέσιαλ 9€\n\nΚοκτέιλ\nΜαργαρίτα 9€\nΜοχίτο 9€'); assert.equal(a.i[0].n.en, 'Pizza Margherita'); assert.equal(a.i[0].n.el, 'Μαργαρίτα'); assert.equal(b.i[0].n.en, undefined);
+});
+
+test('a price missing from a column leaves all of them open, not moved to the next dish', () => {
+  const [g, h] = parse('ΟΡΕΚΤΙΚΑ\nΤζατζίκι\nΦέτα\nΣαγανάκι\n4,00\n5,00\nΨΗΤΑ\nΜπιφτέκι 9,00'); assert.equal(g.n.el, 'Ορεκτικά'); assert.deepEqual(g.i.map(i => [i.n.el, i.p]), [['Τζατζίκι', null], ['Φέτα', null], ['Σαγανάκι', null]]); assert.equal(h.i[0].p, 9);
+});
+
+test('a known dish with known things in it is translated', () => {
+  const of = x => (({ en, de, fr }) => [en, de, fr])(DISHES.look(x) || {});
+  assert.deepEqual(of('Ομελέτα με σπανάκι και φέτα'), ['Omelette with spinach and feta', 'Omelett (Spinat und Feta)', 'Omelette (épinards et feta)']);
+  assert.deepEqual(of('Έξτρα αυγό'), ['Extra egg', 'Extra Ei', 'Supplément œuf']);
+  assert.deepEqual(of('Ποικιλία 1 ατόμου'), ['Mixed platter (for 1)', 'Gemischte Platte (für 1 Person)', 'Assortiment (pour 1)']);
+  assert.equal(of('Λουκουμάδες με μέλι και κανέλα')[0], 'Loukoumades with honey and cinnamon');
+  assert.deepEqual(of('Μπιφτέκι με πατάτες').slice(0, 2), ['Bifteki (grilled minced meat patty) with potatoes', 'Bifteki (gegrilltes Hacksteak), Kartoffeln']);
+  assert.equal(of('Γεμιστά με ρύζι')[0], undefined);
+  assert.equal(of('Χωριάτικο')[0], 'Country bread', 'the bread, not the salad');
+  assert.equal(of('Χωριάτικη')[0].slice(0, 11), 'Greek salad');
+  assert.deepEqual(of('Ομελέτα με κάτι άγνωστο'), [undefined, undefined, undefined]);
+});
