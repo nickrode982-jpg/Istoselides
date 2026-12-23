@@ -30,10 +30,10 @@ const sum=()=>{const v=+$('inc').value;$('incv').textContent=eur(v);$('com').tex
 // 15% of twenty nights is three
 $('nights').innerHTML='<i></i>'.repeat(20);
 
-// samples: the one in the middle colours the room around it
-const list=$('phones'),items=[...list.children],bgs=[...$('bgs').children],gbs=[...document.querySelectorAll('.gb')];let mid=-1;
-const near=()=>{const c=list.scrollLeft+list.clientWidth/2,i=items.reduce((b,x,j)=>Math.abs(x.offsetLeft+x.offsetWidth/2-c)<Math.abs(items[b].offsetLeft+items[b].offsetWidth/2-c)?j:b,0);if(i===mid)return;mid=i;bgs.forEach((b,j)=>b.classList.toggle('on',j===i));gbs[0].disabled=!i;gbs[1].disabled=i===items.length-1};
-const to=i=>{const x=items[Math.max(0,Math.min(items.length-1,i))];list.scrollTo({left:x.offsetLeft+x.offsetWidth/2-list.clientWidth/2,behavior:calm?'auto':'smooth'})};
+// samples: a row that starts at the text and stops at its last phone
+const list=$('phones'),items=[...list.children],gbs=[...document.querySelectorAll('.gb')],left=x=>x.offsetLeft-items[0].offsetLeft;let mid=0;
+const near=()=>{const at=list.scrollLeft;mid=items.reduce((b,x,j)=>Math.abs(left(x)-at)<Math.abs(left(items[b])-at)?j:b,0);gbs[0].disabled=at<4;gbs[1].disabled=at+list.clientWidth>list.scrollWidth-4};
+const to=i=>list.scrollTo({left:left(items[Math.max(0,Math.min(items.length-1,i))]),behavior:calm?'auto':'smooth'});
 list.addEventListener('scroll',near,{passive:true});addEventListener('resize',near);near();
 gbs.forEach(b=>b.onclick=()=>to(mid+ +b.dataset.dir));
 list.addEventListener('keydown',e=>{const d={ArrowRight:1,ArrowLeft:-1}[e.key];if(d){e.preventDefault();to(mid+d)}});
@@ -90,13 +90,13 @@ function letter(subject,body,note){asked=false;subj=subject;const t=$('c-txt').v
 // from a sample: ?d=folder starts the message about it
 {const d=q.get('d'),b=/^[a-z]+$/.test(d||'')&&document.querySelector(`#phones a[href="deigmata/${d}/index.html"] b`);if(b)SITE.server().then(()=>{liked=b.textContent;letter(`Ιστοσελίδα όπως: ${b.textContent}`,`Μου άρεσε το δείγμα «${b.textContent}» και θέλω κάτι αντίστοιχο.\n\nΗ επιχείρησή μου λέγεται: \nΒρίσκεται: \nΣύνδεσμος ή φωτογραφίες: `,`Θέλετε κάτι σαν το «${b.textContent}».`);$('mail').scrollIntoView()})}
 
-// choosing a package shows the extras and the sum; the button writes the message
+// choosing a package shows the extras and the sum under its own group; the button writes the message
 const packs=[...document.querySelectorAll('.bells button')],boxes=[...$('extra').querySelectorAll('input')];let pack;
 const picked=()=>boxes.filter(b=>b.checked&&!b.closest('label').hidden),cost=()=>{const once=+pack.dataset.p.match(/\((\d+)/)[1]+picked().filter(b=>!('year'in b.dataset)).reduce((s,b)=>s+ +b.value,0),year=picked().some(b=>'year'in b.dataset);return`${eur(once)} μία φορά, ${pack.closest('.shopb')?25:30} € τον μήνα${year?' και 90 € κάθε άνοιξη':''}`};
 const total=()=>{$('sumup').innerHTML='<b></b><span></span>';$('sumup').firstChild.textContent=cost();$('sumup').lastChild.textContent=[pack.dataset.p.replace(/ \(.*/,''),...picked().map(b=>b.dataset.x.toLowerCase().replace('google','Google'))].join(' + ');
   // once the message is written, it follows every change of mind
   if(asked)write()};
-packs.forEach(b=>b.onclick=()=>{const first=!pack;pack=b;packs.forEach(o=>{o.classList.toggle('on',o===b);o.setAttribute('aria-pressed',o===b)});$('extra').hidden=$('total').hidden=false;$('extra').querySelectorAll('[data-shop]').forEach(l=>{l.hidden=!b.closest('.shopb')});total();if(first)SITE.hit('package');
+packs.forEach(b=>b.onclick=()=>{const first=!pack;pack=b;b.parentNode.append($('extra'),$('total'));packs.forEach(o=>{o.classList.toggle('on',o===b);o.setAttribute('aria-pressed',o===b)});$('extra').hidden=$('total').hidden=false;$('extra').querySelectorAll('[data-shop]').forEach(l=>{l.hidden=!b.closest('.shopb')});total();if(first)SITE.hit('package');
   $('extra').scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'})});
 $('extra').onchange=total;
 const write=()=>{const p=pack.dataset.p,x=picked();letter('Ιστοσελίδα: '+p,`Με ενδιαφέρει: ${p}.${x.length?`\nΜαζί με: ${x.map(b=>`${b.dataset.x} (${b.value} €)`).join(', ')}.`:''}\nΣύνολο: ${cost()}.${liked?`\nΜου άρεσε το δείγμα «${liked}».`:''}\n\nΗ επιχείρησή μου λέγεται: ${typed()}\nΒρίσκεται: \nΣύνδεσμος ή φωτογραφίες: `,`Διαλέξατε: ${$('sumup').lastChild.textContent}, ${cost()}.`);asked=true};
