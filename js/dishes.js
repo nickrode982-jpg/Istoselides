@@ -873,7 +873,9 @@ const ends = raw => {
   // where a price has just been written: codes may follow
   const over = a => sure(a) || /[a-zα-ωά-ώ)]\s+(?:[1-9]\d?|1\d\d)$/i.test(a) || SIZES.test(a) || /€\s*(?:το|ανά|\/)\s*κιλό$/i.test(a) || /\d\s?€?\s*\([^()]*[a-zα-ωά-ώ][^()]*\)$/i.test(a);
   const rows = raw.split('\n').map(l => l.trimEnd()).filter(l => !/^\s*(?:[-–—]\s*\d{1,3}\s*[-–—]|σελ(?:ίδα|\.)?\s*\d{1,3}(?:\s*(?:\/|από)\s*\d+)?)\s*$/i.test(l)), coded = rows.some(l => l.length < 200 && /,.*,/.test(list(l)?.[1] || ''));
-  const look = l => {
+  const look = was => {
+    // «9,00 1.3.7», «8,50 1-3-7», «9€ 1/3»: the same codes with dots, dashes or slashes. Two numbers with a dot after a price without its sign may be a second price
+    const l = was.replace(/(\d[.,]\d{2}\s?€?|€)\s+(1?\d(?:([.\/-])1?\d)(?:\3 ?1?\d)*)$/, (m, a, b, c) => few(b.split(c).join(',')) && (c !== '.' || a.includes('€') || b.split(c).length > 2) ? `${a} ${b.split(c).join(', ')}` : m);
     // a bracket of codes, wherever it stands after the price
     for (const m of l.matchAll(/\s*[([]([^()[\]]*)[)\]]/g)) { const a = l.slice(0, m.index).trimEnd(); if (codes(m[1].trim()) && over(a)) return look(`${a} ${l.slice(m.index + m[0].length)}`.trimEnd()); }
     const t = list(l); if (t) { const [a, b] = t, n = a.match(/\s(\d{1,3})$/); if (b.includes(',') ? coded || (/,\s/.test(b) && sure(a)) || SIZES.test(a) || (n && +n[1] > +b.replace(',', '.')) : coded && sure(a)) return look(/\d$/.test(a) ? euro(a) : a); if (coded && plain(a)) return `${a}€ ${b}€`; }
@@ -942,7 +944,7 @@ const odd = g => g.flatMap(x => x.i).filter(({ n: { el }, p }) => p !== null && 
 // pasted lines that look like a dish and yet are not one: gone altogether, or taken for what another dish has in it, usually because a price was forgotten. Any other line that became a category is not here: the builder names those
 const missed = (raw, g) => { const words = s => norm(s).match(/[a-zα-ω]{3,}/g) || [], all = new Set(words(JSON.stringify([g, g.note || '']))), names = g.flatMap(x => x.i.map(i => norm(i.n.el))), inside = g.flatMap(x => x.i.map(i => norm(i.d.el || ''))).filter(Boolean), titles = g.map(x => norm(x.n.el));
   const lines = tidy(sheet(ends(raw))).split('\n').map(x => x.replace(/^[\s\-–•*·]+/, '').replace(/\s+/g, ' ').trim()), first = lines.findIndex(l => titles.includes(norm(l.replace(/:$/, ''))) || priced(l));
-  return [...new Set(lines.filter((l, n) => { const k = norm(l); if (!words(l).length || FOOT.test(l) || /(?:^|\s)τιμη$/.test(DOC.plain(l)) || groups.some(x => norm(x.el) === k) || (n < first && !isDish(l)) || names.some(x => x.includes(k))) return false;
+  return [...new Set(lines.filter((l, n) => { const k = norm(l); if (!words(l).length || FOOT.test(l) || /\d:\d\d\s*(?:[-–—]|έως|ως|μέχρι)\s*\d{1,2}:\d\d/.test(l) || /(?:^|\s)τιμη$/.test(DOC.plain(l)) || groups.some(x => norm(x.el) === k) || (n < first && !isDish(l)) || names.some(x => x.includes(k))) return false;
     // a name and a number that ended up in a title or in what another dish has in it
     if (/\d/.test(l)) { const m = l.match(/^([^\d]{3,60})\s\d{1,3}(?:[.,]\d{1,2})?(?!\d)[^a-zα-ωά-ώ]*$/i), a = m && norm(m[1]); return !!a && n > first && !names.some(x => x.includes(a)) && (titles.includes(k) || inside.some(d => d.includes(k))); }
     // the name of a dish over dishes that are not of its kind

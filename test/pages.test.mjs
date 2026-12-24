@@ -129,3 +129,12 @@ test('every script of the pages can be read by a browser', () => {
 test('a tool says so when it cannot work without JavaScript', () => {
   for (const f of ['katalogos', 'odigos', 'imerologio', 'minymata', 'kostos', 'telos', 'climate-fee', 'qr', 'allergiogona', 'kritikes', 'ektyposi', 'elegxos']) assert.match(text(`${f}/index.html`), /<noscript><p[^>]*>[^<]*JavaScript/, f);
 });
+
+test('rows pasted from a spreadsheet: the name is found in any column, and nothing is lost', () => {
+  const src = text('js/office.js'), step = src.match(/const STEP = \[.*?\];/)[0], i = src.indexOf('const text = x =>'), rows = new Function('DOC', `${step}${src.slice(i, src.indexOf("$('i-f').onsubmit", i))}return rows;`)(globalThis.DOC);
+  const read = s => rows(s).map(x => [x.n, x.s, x.t].join('/'));
+  assert.deepEqual(read('Περιοχή\tΌνομα\tΤηλέφωνο\nΝάξος\tΒίλα Α\t691\nΝάξος\tΒίλα Β\t692'), ['Βίλα Α/0/Νάξος, 691', 'Βίλα Β/0/Νάξος, 692']);
+  assert.deepEqual(read('Νάξος\tΒίλα Α\t691\nΝάξος\tΒίλα Β\t692'), ['Βίλα Α/0/Νάξος, 691', 'Βίλα Β/0/Νάξος, 692']);
+  assert.deepEqual(read('1\tΒίλα Α\ta@b.gr\na@b.gr\tΒίλα Β'), ['Βίλα Α/0/1, a@b.gr', 'Βίλα Β/0/a@b.gr']);
+  assert.deepEqual(read('Βίλα Α\tθέλει δείγμα\tτον Μάιο\nΒίλα Β\tΝα πάω\t\n\nΣκέτο'), ['Βίλα Α/2/τον Μάιο', 'Βίλα Β/0/', 'Σκέτο/0/']);
+});
