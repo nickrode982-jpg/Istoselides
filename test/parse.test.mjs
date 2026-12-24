@@ -187,3 +187,20 @@ test('two sizes or two kinds of one dish, in every way people write them', () =>
   assert.equal(parse('Ορεκτικά\nΠαϊδάκια 34,00 κιλό')[0].i[0].p, 34);
   assert.equal(DISHES.odd(parse('Ορεκτικά\nΜουσακάς 9 Ε 12')).length, 1);
 });
+test('sizes said once in the heading, a plus before the price, names made of what is in them', () => {
+  const read = raw => { const g = parse(raw); assert.deepEqual([DISHES.odd(g).length, DISHES.missed(raw, g)], [0, []], raw); return g.map(c => [c.n.el, ...c.i.map(d => `${d.n.el} ${d.p}${d.d.el ? `, ${d.d.el}` : ''}`)]); };
+  for (const [raw, ...want] of [
+    ['Πίτσες (μικρή / μεγάλη)\nΜαργαρίτα 8 / 11\n(ντομάτα, τυρί)\n4 τυριά 10/14 (1,7)\nΣαλάτες\nΧωριάτικη 7', ['Πίτσες', 'Μαργαρίτα (μικρή) 8', 'Μαργαρίτα (μεγάλη) 11, ντομάτα, τυρί', '4 τυριά (μικρή) 10', '4 τυριά (μεγάλη) 14'], ['Σαλάτες', 'Χωριάτικη 7']],
+    ['ΠΙΤΣΕΣ ΜΙΚΡΗ ΜΕΣΑΙΑ ΜΕΓΑΛΗ\nΣΠΕΣΙΑΛ 7 9 12', ['Πίτσες', 'Σπέσιαλ (μικρή) 7', 'Σπέσιαλ (μεσαία) 9', 'Σπέσιαλ (μεγάλη) 12']],
+    ['Κρασιά (ποτήρι - μπουκάλι)\nΜοσχοφίλερο 5€ - 22€', ['Κρασιά', 'Μοσχοφίλερο (ποτήρι) 5', 'Μοσχοφίλερο (μπουκάλι) 22']],
+    ['Σαλάτες\nΧωριάτικη\n5 / 8\nΝτάκος 6', ['Σαλάτες', 'Χωριάτικη 5, ή 8 €', 'Ντάκος 6']], ['Έξτρα\nΤυρί +1€\nΜπέικον + 0,80', ['Έξτρα', 'Τυρί 1', 'Μπέικον 0.8']],
+  ]) assert.deepEqual(read(raw), want, raw);
+  assert.equal(parse('Πίτσες (μικρή / μεγάλη)\nΜαργαρίτα 8 / 11')[0].i[1].n.en, 'Pizza Margherita (large)');
+  assert.equal(DISHES.look('Ζαμπόν τυρί μανιτάρια').en, 'Ham, cheese, mushrooms');
+  for (const x of ['Φέτα καρπούζι', 'Ζαμπόν τυρί αγνωστολέξη']) assert.equal(DISHES.look(x), undefined, x);
+});
+test('no long odd line keeps the page waiting', () => {
+  const start = performance.now();
+  for (const u of ['5 / ', '5€ / ', '(μικρή) 5 ', 'μικρή / ', 'μισό 5 κιλό ', '0,75 λίτρο ', '8 11 ', '(1,3) ', 'ζαμπόν τυρί ']) for (const n of [30, 45]) for (const end of ['x', '5€']) parse(`Πίτσες (μικρή / μεγάλη)\nΠίτσες ${u.repeat(n)}${end}\nΦάβα 5`);
+  assert.ok(performance.now() - start < 5000);
+});
