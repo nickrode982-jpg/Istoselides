@@ -16,7 +16,7 @@ $('guest').innerHTML=wd+day.map((_,i)=>`<span${at(i)}>${i+1}<small></small></spa
 const mine=[...$('own').querySelectorAll('button')],win=[...$('guest').querySelectorAll('span')];
 function draw(t,last=-1){
   day.forEach((d,i)=>{const b=mine[i],w=win[i];b.className=d.x?'x':'';b.setAttribute('aria-pressed',i===on);b.innerHTML=`${i+1}<span class="vh"> Ιουλίου, ${d.x?'κλειστή':''}</span><small${d.x?' aria-hidden="true"':''}>${d.x?'×':d.p}</small>${d.x?'':'<span class="vh"> ευρώ</span>'}`;
-    w.className=(d.x?'x':'')+(i===last?' new':'');w.lastChild.textContent=d.x?'':d.p+' €'});
+    w.className=(d.x?'x':'')+(i===last?' new':'');w.lastChild.textContent=d.x?'':d.p+'\u00a0€'});
   const d=day[on];$('val').textContent=d.x?'–':eur(d.p);$('less').disabled=$('more').disabled=d.x;$('shut').textContent=d.x?'Άνοιγμα':'Κλείσιμο';$('hint').textContent=t;
 }
 $('own').onclick=e=>{const b=e.target.closest('button');if(!b)return;on=+b.dataset.i;draw(`${on+1} Ιουλίου. Αλλάξτε την τιμή ή ${day[on].x?'ανοίξτε':'κλείστε'} τη μέρα.`)};

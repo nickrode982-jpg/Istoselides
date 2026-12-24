@@ -7,7 +7,7 @@ import '../js/products.js';
 import '../js/doc.js';
 import { parts, table } from './piata.mjs';
 
-const root = new URL('..', import.meta.url).pathname, text = f => readFileSync(join(root, f), 'utf8');
+const root = new URL('..', import.meta.url).pathname, text = f => readFileSync(join(root, f), 'utf8').replaceAll('&nbsp;€', ' €');
 const own = ['index.html', ...readdirSync(root, { withFileTypes: true }).filter(d => d.isDirectory() && !['node_modules', 'deigmata', 'p'].includes(d.name) && existsSync(join(root, d.name, 'index.html'))).map(d => d.name + '/index.html')], pages = own.map(f => [f, text(f)]);
 const same = (s, up) => s.replaceAll(`"${up}`, '"').replace('href="#top" class="brand" id="name"', 'href="" class="brand"');
 
@@ -91,7 +91,7 @@ test('a reply to a review is whole in four languages and says nothing the owner 
   for (const kind of Object.keys(K)) for (const l of L) for (const good of ['', ...Object.keys(GOOD)]) for (const sorry of Object.keys(SORRY)) for (const did of ['', 'done', 'look']) { const s = say(kind, l, { n: 'Anna', s: 'Μαρία', t: '', good, sorry, did }); assert.doesNotMatch(s, /undefined|\{|  /); assert.ok(s.endsWith('\n\nΜαρία')); if (!did || !sorry || sorry === 'price') assert.ok(!s.includes(DID.done[L.indexOf(l) + 1])); assert.ok(!s.includes(S.ask[L.indexOf(l)])); }
   assert.equal(say('bad', 'de', { n: '', s: '', t: '+30 1', sorry: 'noise', did: 'look' }), 'Guten Tag,\n\ndanke, dass Sie uns das mitteilen. Der Lärm tut uns leid. Wir kümmern uns darum. Wenn Sie mit uns darüber sprechen möchten: +30 1');
 });
-test('the list of dishes in /piata/ is the one the menu translates from', () => { const [a, b] = parts(); assert.equal(text('piata/index.html'), `${a}\n${table()}\n${b}`); });
+test('the list of dishes in /piata/ is the one the menu translates from', () => { const [a, b] = parts(); assert.equal(readFileSync(join(root, 'piata/index.html'), 'utf8'), `${a}\n${table()}\n${b}`); });
 test('the office and the customers\' pages run only the site\'s own scripts', () => {
   for (const f of ['grafeio', 'p']) { const h = readFileSync(new URL(`../${f}/index.html`, import.meta.url), 'utf8'); assert.match(h, /Content-Security-Policy" content="default-src 'self'/); assert.doesNotMatch(h, /<script>|<script [^>]*src="http|\son[a-z]+=/); }
 });
