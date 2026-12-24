@@ -139,12 +139,15 @@ test('rows pasted from a spreadsheet: the name is found in any column, and nothi
   assert.deepEqual(read('Βίλα Α\tθέλει δείγμα\tτον Μάιο\nΒίλα Β\tΝα πάω\t\n\nΣκέτο'), ['Βίλα Α/2/τον Μάιο', 'Βίλα Β/0/', 'Σκέτο/0/']);
   assert.deepEqual(read('Κατάλυμα Μαρία\t6912345678\nΒίλα Ελένη\t6912345679'), ['Κατάλυμα Μαρία/0/6912345678', 'Βίλα Ελένη/0/6912345679']);
   assert.deepEqual(read('Α/Α\tΤίτλος\tΠόλη\n1\tΒίλα Α\tΧανιά\n\t\t22860 12345'), ['Βίλα Α/0/1, Χανιά', '22860 12345/0/']);
+  assert.deepEqual(read('Αριάδνη\tΝα πάω\tΧώρα\nΝότος\tΤο έδειξα\tΠλάκα'), ['Αριάδνη/0/Χώρα', 'Νότος/1/Πλάκα']);
+  assert.deepEqual(read('Νότος\tΧώρα\nΒίλα Β\tΠλάκα'), ['Νότος/0/Χώρα', 'Βίλα Β/0/Πλάκα']); assert.deepEqual(read('Όνομα καταλύματος\tΤηλέφωνο 1\nΒίλα Α\t691'), ['Βίλα Α/0/691']); assert.deepEqual(read('Όνομα\nΒίλα Γ'), ['Βίλα Γ/0/']);
 });
 
 test('a phone in the note of a place can be called, any other number not', () => {
   const phone = new Function(`${text('js/office.js').match(/const phone = .*/)[0]} return phone;`)();
   assert.equal(phone('Νάξος, 698 123 4567'), '698 123 4567'); assert.equal(phone('+30 22860-12345, μετά τις 5'), '+30 22860-12345'); assert.equal(phone('00306981234567'), '00306981234567');
-  for (const t of ['', '123456789012345', 'τον Μάιο 2027', '698 123', '+44 2071234567']) assert.equal(phone(t), undefined, t);
+  for (const [t, n] of [['(22860) 71234', '2286071234'], ['691.234.5678', '6912345678'], ['691/2345678', '6912345678'], ['στις 12/5/2027, 22860 12345', '2286012345']]) assert.equal(phone(t).replace(/\D/g, ''), n);
+  for (const t of ['ραντεβού 2027-05-12 10:30', '', '123456789012345', 'τον Μάιο 2027', '698 123', '+44 2071234567']) assert.equal(phone(t), undefined, t);
 });
 
 test('every page colours the bar of the browser like its header', () => {
