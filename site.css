@@ -95,6 +95,8 @@ details p{padding:0 0 20px;max-width:62ch;color:var(--soft)}
 .fld{display:block;margin-top:16px;font-weight:600;font-size:1rem;line-height:1.4}
 .fld small{display:block;font-weight:400;font-size:.9375rem;color:var(--soft)}
 .fld input,.fld textarea,.fld select,.in{display:block;width:100%;min-height:52px;margin-top:6px;padding:10px 14px;border:1px solid #7b8896;border-radius:var(--r-s);background:#fff;color:var(--ink);font:400 1.0625rem/1.4 var(--text)}
+/* the same face for a list in every browser; high contrast keeps the system's own */
+@media not (forced-colors:active){.fld select,select.in{appearance:none;-webkit-appearance:none;padding-right:28px;text-overflow:ellipsis;background-image:linear-gradient(45deg,transparent 42%,currentColor 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,currentColor 42% 58%,transparent 58%);background-position:right 16px center,right 10px center;background-size:6px 6px;background-repeat:no-repeat}}
 .fld textarea,textarea.in{min-height:108px;resize:vertical}
 [aria-invalid=true]{border-color:var(--shut)!important;box-shadow:0 0 0 2px var(--shut)}
 
