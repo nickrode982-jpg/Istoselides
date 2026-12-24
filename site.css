@@ -2,7 +2,7 @@
 @font-face{font-family:'Sofia X';font-weight:400 900;font-display:swap;src:url(deigmata/dentro/fonts/sofx-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
 :root{color-scheme:light;--night:#13263d;--deep:#0c1a2c;--ink:#1a2532;--soft:#4c5968;--snow:#f3f6f9;--line:#d6dde3;--lamp:#f4c871;--free:#2a6b4f;--shut:#a5473c;--head:'Commissioner',system-ui,sans-serif;--text:'Commissioner',system-ui,sans-serif;--r:12px;--r-s:8px;--nav:68px;--bar:68px;--gut:max(20px,4vw,(100% - 1200px)/2);--focus:var(--night);--ease:cubic-bezier(.23,1,.32,1)}
 *{box-sizing:border-box;min-width:0}
-html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav) + 16px)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:calc(var(--nav) + 16px)}
 body{margin:0;padding-top:var(--nav);background:#fff;color:var(--ink);font:400 1.0625rem/1.6 var(--text);-webkit-font-smoothing:antialiased;overflow-x:clip;overflow-wrap:break-word}
 img{display:block;max-width:100%;height:auto}
 /* the font shorthand clears the flare: size headings with font-size, not font */
