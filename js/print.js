@@ -26,9 +26,9 @@ const RULES = {
   pets: ['Χωρίς κατοικίδια', 'No pets', 'Keine Haustiere', 'Pas d’animaux'],
   bins: ['Τα σκουπίδια σε δεμένη σακούλα, στον κάδο του δρόμου', 'Rubbish in a tied bag, in the bin on the street', 'Müll im zugebundenen Beutel in die Tonne an der Straße', 'Les déchets en sac fermé, dans le bac de la rue'],
 };
-const ticks = () => [...F.elements.r].filter(b => b.checked).map(b => b.value), hour = v => v.replace(/^0(?=\d:)/, '');
+const ticks = () => [...F.elements.r].filter(b => b.checked).map(b => b.value), time = n => (/^\d\d:\d\d$/.test(val(n)) ? val(n).replace(/^0/, '') : '');
 // a rule with an hour that is still empty stays out, and the page says so
-const timed = k => (k !== 'quiet' || !!(val('qa') && val('qb'))) && (k !== 'out' || !!val('qc')), ruled = () => ticks().filter(timed).map(k => RULES[k].map((t, i) => t.replace(/\{(.)\}/g, (m, x) => hour(val('q' + x)).replace(':', i === 3 ? 'h' : ':'))));
+const timed = k => (k !== 'quiet' || !!(time('qa') && time('qb'))) && (k !== 'out' || !!time('qc')), ruled = () => ticks().filter(timed).map(k => RULES[k].map((t, i) => t.replace(/\{(.)\}/g, (m, x) => time('q' + x).replace(':', i === 3 ? 'h' : ':'))));
 // «Δευτέρα - Παρασκευή» to Monday – Friday, word by word; a line with a word that is not here has no English under it
 const EN = { δευτερα: 'Monday', τριτη: 'Tuesday', τεταρτη: 'Wednesday', πεμπτη: 'Thursday', παρασκευη: 'Friday', σαββατο: 'Saturday', κυριακη: 'Sunday', καθημερινες: 'Weekdays', αργιες: 'Public holidays', κλειστα: 'closed', κλειστο: 'closed', κλειστη: 'closed', ανοιχτα: 'open', ανοιχτο: 'open', ανοιχτη: 'open', σαββατοκυριακο: 'Weekend', καθε: 'Every', μερα: 'day', μονο: 'only', ραντεβου: 'appointment', και: 'and', εως: 'to', ως: 'to' };
 const english = s => { let ok = true; const t = s.replace(/[Α-Ωα-ωΆ-Ώά-ώϊΐϋΰ]+/g, w => (plain(w) === 'με' ? (/ραντεβ/.test(plain(s)) ? 'by' : 'to') : plain(w) === 'καθημερινα' ? (/σαββατ/.test(plain(val('h'))) ? 'Weekdays' : 'Every day') : EN[plain(w)]) || (ok = false, '')); return ok && t !== s ? t : ''; };
