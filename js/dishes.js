@@ -716,6 +716,8 @@ const ONE = new RegExp(`(\\S\\s+)(${N})(?=\\s*[/,|]\\s*${SZ}\\s+${N})`, 'i');
 // what stands at the foot of a printed menu and is no dish: the network and its password, the phone, the lines the law asks for
 const LAST = /^(?:αλλεργιογ[α-ωά-ώ]*\s*:?\s*1\s?[.=:)–-]|καλή (?:σας )?όρεξη|(?:καλησπέρα|καλημέρα|καλησπερα|καλημερα|γεια σ|ευχαριστ[ώω](?![α-ωά-ώ]))|[(*)\s:=]*(?:τα\s+)?κατεψυγμέν(?:ο|α)(?:\s+προϊόν(?:τα)?)?\.?$|wi-?fi|password|τηλ[.:έ\s]|κιν[.:]|(?:οι |στις )?τιμές |αγορανομικ|υπεύθυνος|ο καταναλωτής|καλή όρεξη|(?:σας )?ευχαριστούμε|το κατάστημα (?:διαθέτει|υποχρεούται)|the consumer|οδός |ακτή |λεωφ[.ό]|πλατεία |διεύθυνση|delivery|instagram|facebook|www\.)|^(?=(?:\D*\d){10})[\d\s+()/\-]+$/i;
 // the same without accents, for menus in capitals
+// «*κατεψυγμένο» at the foot says what the asterisk beside a dish means: it is no dish
+const LEGEND = /^\s*\(?\*+\)?\s*[:=]?\s*(?:τα\s+)?κατεψ[α-ω]*(?:\s+(?:προιον(?:τα)?|ειδ(?:η|ος)|πιατ(?:α|ο)|υλικ(?:α|ο)))?(?:\s*[\/(,–-]\s*frozen(?: [a-z]+)?)?[\s.)]*$|^(?=.*(?:αστερισκ|προιοντ\S*\s+με\s+\*))(?=.*κατεψ)\D*$/;
 const bareOf = x => x.normalize('NFD').replace(/[\u0300-\u036f]/g, ''), FOOTS = new RegExp(bareOf(LAST.source), 'i'), foot = l => FOOTS.test(bareOf(l));
 // tables with a column for each size, a price written first, sizes with bare numbers: all become the line that priced() reads
 const TRAIL = new RegExp(`(${N})\\s*${EUR}\\s*\\(?(?:η |το |ανά )?(${SZ})\\)?(?=\\s*(?:[/,|+\\-–]|$))`, 'gi');
@@ -726,13 +728,13 @@ const PICS = /\s*(?:\d\ufe0f?\u20e3|[\p{Extended_Pictographic}\u{1f1e6}-\u{1f1ff
 const oneScript = w => { if (!/[α-ωά-ώ]/i.test(w) || !/[a-z]/i.test(w)) return w; const x = w.replace(/[a-z]/gi, c => GREEK[LATIN.indexOf(c)] ?? c); return /[a-z]/i.test(x) ? w : x; };
 const SIZED = /(?:^|\s)(?:μπουκ[άα]λι|φι[άα]λη|ποτ[ήη]ρι|καρ[άα]φα|καραφ[άα]κι|λίτρο|μερίδα)\s*$/i, HEAD = new RegExp(`^(.*?[^\\s(:\\-–])[\\s(:\\-–]+(${SZ}(?:[\\s/,|·-]+${SZ})+)\\)?:?$`, 'i'), headed = x => groups[0].i.some(d => norm(d.el) === norm(x));
 // a line that opens a section, or a list of drinks («Ούζο, τσίπουρο»), even when only a word of it is in the list
-const opens = l => headed(l) || (!/(?:^|\s)με\s/i.test(l) && l.split(/[\s,]+/).length < 5 && l.split(/[\s,]+/).some(headed)) || (/,/.test(l) && l.split(',').every(x => !made(x)) && !!find(l.split(',')[0]));
+const opens = l => headed(l) || (/^[a-zα-ωά-ώ]/.test(l) ? /^(?:ζεστ|κρύ|κρυ|λευκ|κόκκιν|κοκκιν)\S*\s\S+$/.test(l) && headed(l.split(/\s/)[1]) : (!/(?:^|\s)με\s/i.test(l) && l.split(/[\s,]+/).length < 5 && l.split(/[\s,]+/).some(headed)) || (/,/.test(l) && l.split(',').every(x => !made(x)) && !!find(l.split(',')[0])));
 // two bare prices under a name are read as such once the menu has begun: at its top they may be a date, a season or the hours
 const begun = (lines, at) => !/\d/.test(lines[at - 1] || '') && lines.slice(0, at - 1).some(l => headed(l.replace(/:\s*$/, '')) || /[a-zα-ωά-ώ].*\d\s*€?\s*$/i.test(l));
 // n prices at the end of a line, each higher than the one before: «500 5» is a bottle and its price, «3 1» a price and a code
 const prices = (l, n) => { const m = l.match(new RegExp(`^(.*[a-zα-ωά-ώ)*])[\\s.…]+((?:${N}(?:\\s*€)?[\\s/|–-]+){${n - 1}}${N}(?:\\s*€)?)$`, 'i')), v = m && m[2].match(new RegExp(N, 'g')); return v && num(v[0]) < 100 && v.every((x, i) => !i || num(x) > num(v[i - 1])) ? [m[1], v] : null; };
 const OPENS = /ανοιχτ|κλειστ|ωραρι|ωρες|καθε μερα|καθημεριν|δευτερ|σαββατ|κυριακ/;
-const tidy = s => { let cols = []; const lines = s.split('\n'), numbered = lines.filter(l => /^\s*[1-9]\d?\.\d{1,2}\.?\s+[Α-ΩΆ-ΏA-Z]/.test(l)).length > 1; const under = (at, n) => !!prices((lines.slice(at + 1).find(x => x.trim()) || '').trim(), n), dishy = l => { const k = norm((l || '').replace(/\s*\([^)]*\)\s*$/, '')); return groups.some((x, i) => i && x.i.some(d => norm(d.el) === k)); }; return lines.map((was, at) => {
+const tidy = s => { let cols = []; const lines = s.split('\n'), numbered = lines.filter(l => /^\s*[1-9]\d?\.\d{1,2}\.?\s+[Α-ΩΆ-ΏA-Z]/.test(l)).length > 1; const under = (at, n) => { const next = lines.slice(at + 1).filter(x => x.trim()), l = next[/^(?:λευκ|κοκκιν|ερυθρ|ροζε|αφρωδ)/.test(norm(next[0] || '')) && !/\d/.test(next[0]) ? 1 : 0]; return !!prices((l || '').trim(), n); }, dishy = l => { const k = norm((l || '').replace(/\s*\([^)]*\)\s*$/, '')); return groups.some((x, i) => i && x.i.some(d => norm(d.el) === k)); }; return lines.map((was, at) => {
   // «1) ΟΡΕΚΤΙΚΑ», «1.1 Τζατζίκι», and the old price in «10€ (από 12€)»
   was = was.replace(/^\s*\d{1,2}[.)](?:\s+(?=[Α-ΩΆ-ΏA-Z])|(?=[Α-ΩΆ-Ώ]|(?!Up\b)[A-Z][a-z]))/, '').replace(numbered ? /^\s*[1-9]\d?\.\d{1,2}\.?\s+(?=[Α-ΩΆ-ΏA-Z])/ : /^$/, '').replace(/(€.*?)\s*\((?:από|αρχικ[ήη]|ήταν)\s+€?\s*\d{1,3}(?:[.,]\d{1,2})?\s*€?\)\s*$/i, '$1');
   // *bold* as messages write it, «Φέτα -> 5€», «Φέτα5€», 4'50, and the «από 4,50 €» of the delivery apps
@@ -988,7 +990,7 @@ const LATER = '(?=\\)?\\s*[:.\\-–—]*\\s*€?\\s*\\d)', much = s => s.replace
 const parse = raw => {
   let all = '';
   raw = ends(much(accents(raw.replace(/\(\*\)/g, '*'))));
-  const s = tidy(sheet(raw)), stars = /^\s*\(?\*+\)?\s*[:=]?\s*(?:τα\s+)?κατεψ/im.test(DOC.plain(raw));
+  const s = tidy(sheet(raw.split('\n').map(l => (LEGEND.test(DOC.plain(l)) ? '' : l)).join('\n'))), stars = /^\s*\(?\*+\)?\s*[:=]?\s*(?:τα\s+)?κατεψ/im.test(DOC.plain(raw)) || raw.split('\n').some(l => LEGEND.test(DOC.plain(l)));
   const known = l => { const two = /^[Α-ΩΆ-Ώ][^\d]*$/.test(l) && l.replace(/:$/, '').split(/,| και | & /); if (two?.length === 2 && two.every(headed)) return true; let k = norm(l.replace(/\s*\([^)]*\)$|:$/g, '')); if (k === 'κρεατα') k = norm(ALSO[k]); return groups.some((x, i) => norm(x.el) === k || (!i && x.i.some(d => d.en.toLowerCase() === k)) || (!i && x.i.some(d => norm(d.el) === k))); };
   // prices alone on their lines are prices without a sign too, when there are more than one of them. 1, 2, 3 among dishes that have their price beside them are the numbers of the pages
   const rowsOf = s.split('\n'), bare = /^\s*\d{1,3}(?:[.,]\d{1,2})?\s*$/, alone = (n => n.length > 1 && (n.length > rowsOf.filter(l => !bare.test(l) && priced(l.trim())).length || !n.every((x, i) => /^\d+$/.test(x) && (!i || +x === +n[i - 1] + 1))))(rowsOf.filter(l => bare.test(l)).map(l => l.trim())), lone = l => l.split(' ').every(w => ALONE.test(w));
@@ -1053,7 +1055,5 @@ const missed = (raw, g) => { const words = s => norm(s).match(/[a-zα-ω]{3,}/g)
 // a line nobody thought of must not take the whole menu with it: it is left out, and missed() shows it to the owner
 const reads = l => { try { parse(l); return true; } catch { return false; } };
 const steady = raw => { try { return parse(raw); } catch { try { return parse(raw.split('\n').filter(reads).join('\n')); } catch { return []; } } };
-// «*κατεψυγμένο» at the foot says what the asterisk beside a dish means: it is no dish
-const LEGEND = /^\s*\(?\*+\)?\s*[:=]?\s*(?:τα\s+)?κατεψ[α-ω]*(?:\s+(?:προιον(?:τα)?|ειδ(?:η|ος)|πιατ(?:α|ο)|υλικ(?:α|ο)))?(?:\s*[\/(,–-]\s*frozen(?: [a-z]+)?)?[\s.)]*$/;
 return { groups, LEGEND, find, look: (...a) => { try { return look(...a); } catch { return undefined; } }, beside, parse: steady, missed: (raw, g) => { try { return [...missed(raw, g), ...(g.some(x => x.i.some(i => /\*/.test(i.n.el))) ? [] : raw.split('\n').map(l => l.trim()).filter(l => LEGEND.test(DOC.plain(l)))), ...g.map(x => x.n.el).filter(t => !/[a-zα-ω]/.test(DOC.plain(t)))]; } catch { return raw.split('\n').map(l => l.trim()).filter(l => l && !reads(l)); } }, odd, isDish };
 })();
