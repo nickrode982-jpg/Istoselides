@@ -122,6 +122,10 @@ test('one card payment counts once', async t => {
   assert.equal((await ask(pay, s, 'POST', { slug: c.slug, done: true }, c.key)).until, today(Date.now() + 14 * DAY));
   delete process.env.STRIPE_KEY;
 });
+test('a long message arrives whole, and a cut is said', async () => {
+  const s = memory(), of = async n => { await ask(lead, s, 'POST', { name: 'Άννα', to: 'a@b.gr', text: 'α'.repeat(n) }); return (await s.get('leads')).at(-1).text; };
+  assert.equal(await of(5000), 'α'.repeat(5000)); assert.match(await of(5001), /^α{5000}\n\[….*κόπηκε/);
+});
 test('a robot cannot fill the store, push out messages or slow the site down', async () => {
   const s = memory(); await s.setJSON('made', { d: today(), n: 1000 });
   assert.equal((await ask(fresh, s, 'POST', { doc: menu })).status, 429); assert.equal((await ask(page, s, 'POST', { doc: menu })).status, 400);
@@ -165,7 +169,7 @@ test('the night job goes on when one page fails, and writes in order', async () 
 });
 test('every page of ours has the same one policy, and the pages customers embed have none', () => {
   const rules = [...readFileSync(new URL('../netlify.toml', import.meta.url), 'utf8').matchAll(/for = "(.*)"\n((?: .*\n)+)/g)].map(([, f, v]) => [f, v.match(/Content-Security-Policy = "(.*)"/)?.[1]]).filter(r => r[1]);
-  assert.deepEqual(rules.map(r => r[0]).sort(), ['/', '/index.html', '/404.html', ...['en', 'katalogos', 'odigos', 'imerologio', 'elegxos', 'ektyposi', 'promitheia', 'telos', 'piata', 'synergates', 'oroi', 'grafeio'].map(d => `/${d}/*`)].sort());
+  assert.deepEqual(rules.map(r => r[0]).sort(), ['/', '/index.html', '/404.html', ...['en', 'domatia', 'magazi', 'apeftheias', 'sezon', 'stoixeia', 'katalogos', 'odigos', 'imerologio', 'elegxos', 'ektyposi', 'promitheia', 'telos', 'climate-fee', 'minymata', 'kritikes', 'kostos', 'allergiogona', 'qr', 'piata', 'synergates', 'oroi', 'grafeio'].map(d => `/${d}/*`)].sort());
   assert.equal(new Set(rules.filter(r => r[0] !== '/grafeio/*').map(r => r[1])).size, 1);
 });
 test('the night job keeps what /oroi/ promises', async () => {
@@ -176,10 +180,13 @@ test('the night job keeps what /oroi/ promises', async () => {
   assert.deepEqual([...s.m.keys()].filter(k => k.startsWith('page/')).sort(), ['page/ends', 'page/new-trial', 'page/paid']); assert.deepEqual((await s.get('leads')).map(x => x.id), ['b']);
 });
 test('a page paid while the night job deletes others survives it', async () => {
+  process.env.STRIPE_KEY = 'sk_test_x';
   const s = memory(), old = { doc: menu, until: today(Date.now() - 91 * DAY) }, del = s.delete;
   for (const k of ['a', 'paid', 'paying']) await s.setJSON('page/' + k, old);
   s.delete = async k => { if (k === 'page/a') { await s.setJSON('page/paid', { ...old, paid: true, until: today(Date.now() + 365 * DAY) }); await s.setJSON('page/paying', { ...old, cs: 'cs_1' }); } return del(k); };
   await clean(null, {}, s, async () => true); assert.deepEqual([...s.m.keys()].filter(k => k.startsWith('page/')).sort(), ['page/paid', 'page/paying']);
+  // and when the key is gone, an open payment page does not keep it for ever
+  delete process.env.STRIPE_KEY; await s.setJSON('page/later', { ...old, cs: 'cs_1', until: today(Date.now() - 121 * DAY) }); await clean(null, {}, s, async () => true); assert.deepEqual([...s.m.keys()].filter(k => k.startsWith('page/')).sort(), ['page/paid', 'page/paying']);
 });
 test('a reminder goes to whoever asked, once, and their address stays private', async () => {
   const s = memory(), a = await ask(fresh, s, 'POST', { doc: menu }), name = 'page/' + a.slug, put = (mail, k = a.key) => ask(page, s, 'POST', { slug: a.slug, mail }, k);
@@ -264,6 +271,7 @@ test('a link to a customer page carries their own name', async t => {
   let reply = () => Response.json({ doc: { t: 'menu', n: 'Το "Κύμα" <b>$&' } }); t.mock.method(globalThis, 'fetch', async () => reply());
   const go = q => edge(new Request('https://x.gr/p/' + q), { next: async () => new Response(html, { headers: { 'content-type': 'text/html' } }) });
   const out = await (await go('?to-kyma')).text(); assert.ok(out.includes('<title>Το &#34;Κύμα&#34; &#60;b&#62;$&#38;</title>') && out.includes('og:title') && out.includes('noindex'));
+  const pic = out.match(/og:image" content="https:\/\/x\.gr\/([^"]+)"/)[1]; for (const t of ['menu', 'guide', 'cal']) readFileSync(new URL('../' + pic.replace('menu', t), import.meta.url));
   assert.equal(await go(''), undefined); reply = () => { throw new Error('down'); }; assert.equal(await (await go('?to-kyma')).text(), html);
 });
 test('a big menu goes up whole, and national Airbnb calendars are accepted', async () => {

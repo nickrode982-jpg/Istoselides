@@ -4,8 +4,8 @@ if(ME.name)$('name').lastChild.textContent=ME.name;
 for(const [k,href,label] of [['phone',v=>'tel:'+v.replace(/[^+\d]/g,''),'Κλήση'],['viber',v=>'viber://chat?number='+encodeURIComponent(v.replace(/[^+\d]/g,'')),'Viber'],['email',v=>'mailto:'+v,'Email']])
   if(ME[k]){const a=document.createElement('a'),s=document.createElement('span');a.href=href(ME[k]);s.textContent=label;a.append(s,ME[k]);if(k==='email')a.id='to';a.onclick=()=>SITE.hit('contact');$('me').append(a)}
 // the form goes to our own server when there is one, otherwise through Formspree, otherwise it stays hidden
-if(ME.form){$('f').hidden=false;$('via').hidden=false}
-SITE.server().then(s=>{if(s!==null){$('f').hidden=false;$('via').hidden=true}});
+if(ME.form){$('f').hidden=false;$('via').hidden=false;$('note').hidden=true}
+SITE.server().then(s=>{if(s!==null){$('f').hidden=false;$('via').hidden=$('note').hidden=true}});
 if(!$('me').children.length)$('me').textContent='Λείπουν τα στοιχεία επικοινωνίας: συμπλήρωσέ τα στο αρχείο me.js πριν ανεβάσεις τη σελίδα.';
 
 // one month, one source for the panel and the guest's page. 1 July 2027 is a Thursday
@@ -16,7 +16,7 @@ $('guest').innerHTML=wd+day.map((_,i)=>`<span${at(i)}>${i+1}<small></small></spa
 const mine=[...$('own').querySelectorAll('button')],win=[...$('guest').querySelectorAll('span')];
 function draw(t,last=-1){
   day.forEach((d,i)=>{const b=mine[i],w=win[i];b.className=d.x?'x':'';b.setAttribute('aria-pressed',i===on);b.innerHTML=`${i+1}<span class="vh"> Ιουλίου, ${d.x?'κλειστή':''}</span><small${d.x?' aria-hidden="true"':''}>${d.x?'×':d.p}</small>${d.x?'':'<span class="vh"> ευρώ</span>'}`;
-    w.className=(d.x?'x':'')+(i===last?' new':'');w.lastChild.textContent=d.x?'':d.p+' €'});
+    w.className=(d.x?'x':'')+(i===last?' new':'');w.lastChild.textContent=d.x?'':d.p+'\u00a0€'});
   const d=day[on];$('val').textContent=d.x?'–':eur(d.p);$('less').disabled=$('more').disabled=d.x;$('shut').textContent=d.x?'Άνοιγμα':'Κλείσιμο';$('hint').textContent=t;
 }
 $('own').onclick=e=>{const b=e.target.closest('button');if(!b)return;on=+b.dataset.i;draw(`${on+1} Ιουλίου. Αλλάξτε την τιμή ή ${day[on].x?'ανοίξτε':'κλείστε'} τη μέρα.`)};
@@ -44,7 +44,7 @@ if(calm)$('nights').classList.add('off');else new IntersectionObserver(([e],o)=>
 const K={vila:['alismari/img/hero.jpg','Η βίλα  Παροχές  Κρατήσεις','Όλο το σπίτι δικό σας, με πισίνα','Δείτε ημερομηνίες',/βιλ|vil/],
  domatia:['elati/img/summer.jpg','Δωμάτια  Τιμές  Χάρτης','Ένα δωμάτιο με το ηλιοβασίλεμα μέσα','Βρείτε δωμάτιο',/δωματ|ενοικ|room|studio|στουντ/],
  xenonas:['elati/img/chalet.jpg','Ο ξενώνας  Δωμάτια  Γύρω μας','Ξύλο, τζάκι και η λίμνη μπροστά σας','Κλείστε διαμονή',/ξενων|πανσιον|hotel|ξενοδ|σαλε|chalet/],
- taverna:['../img/p/taverna.jpg','Κατάλογος  Το μαγαζί  Ώρες','Ψάρι και μαγειρευτά, κάθε μέρα','Δείτε τον κατάλογο',/ταβερν|εστιατ|ψησταρ|μεζεδ|ουζερ|taver|restaurant/],
+ taverna:['../img/p/taverna.webp','Κατάλογος  Το μαγαζί  Ώρες','Ψάρι και μαγειρευτά, κάθε μέρα','Δείτε τον κατάλογο',/ταβερν|εστιατ|ψησταρ|μεζεδ|ουζερ|taver|restaurant/],
  kafe:['dentro/img/pagkos.jpg','Κατάλογος  Το μαγαζί  Ώρες','Καφές από τις 7 το πρωί','Παραγγείλτε',/καφε|cafe|coffee|μπαρ/],
  fournos:['dentro/img/krouasan.jpg','Ψωμιά  Γλυκά  Ώρες','Το πρώτο ταψί βγαίνει στις 7','Δείτε τι έχει σήμερα',/φουρν|αρτο|ψωμ|bak|ζαχαρ/]};
 const biz=$('biz'),site=$('site'),hero=$('top'),big=$('big'),pen=document.createElement('canvas').getContext('2d');let kind='vila',yours=false,chose=false;
@@ -85,7 +85,12 @@ const core=s=>s.replace(/^Καλησπέρα σας\. /,'');
 function letter(subject,body,note){asked=false;subj=subject;const t=$('c-txt').value;
   // after «back» the browser keeps the text and not what we know about it
   if(!ready&&/^Καλησπέρα σας\. (?:Με ενδιαφέρει|Μου άρεσε|Θα ήθελα ένα δείγμα)/.test(t))head=t.split('\n\n')[0];
-  const m='Καλησπέρα σας. '+body+(SITE.ref()?`\n(Από συνεργάτη: ${SITE.ref()})`:''),top=m.split('\n\n')[0],full=ready&&t.includes(ready)?t.replace(ready,()=>m):t.startsWith(head)?top+t.slice(head.length):head!=='—'&&t.includes(core(head))?t.replace(core(head),()=>core(top)):t.trim()?m+'\n\n'+t.trim():m;ready=m;head=top;$('pick').hidden=false;$('pick').textContent=`${note} ${$('f').hidden?'Το μήνυμα είναι έτοιμο: πατήστε το email, ή πείτε μου τα στο τηλέφωνο.':'Το μήνυμα είναι έτοιμο στη φόρμα. Γράψτε όνομα και τηλέφωνο και στείλτε το.'}`;$('c-txt').value=full;if(typed())$('c-biz').value=typed();link()}
+  const m='Καλησπέρα σας. '+body+(SITE.ref()?`\n(Από συνεργάτη: ${SITE.ref()})`:''),top=m.split('\n\n')[0],full=ready&&t.includes(ready)?t.replace(ready,()=>m):t.startsWith(head)?top+t.slice(head.length):head!=='—'&&t.includes(core(head))?t.replace(core(head),()=>core(top)):t.trim()?m+'\n\n'+t.trim():m;ready=m;head=top;$('pick').hidden=false;$('pick').textContent=`${note} ${$('f').hidden?'Το μήνυμα είναι έτοιμο: δείτε το και στείλτε το από κάτω, ή πείτε μου τα στο τηλέφωνο.':'Το μήνυμα είναι έτοιμο στη φόρμα. Γράψτε όνομα και τηλέφωνο και στείλτε το.'}`;$('c-txt').value=full;$('note').textContent='Δείτε και στείλτε το μήνυμα';if(typed())$('c-biz').value=typed();link()}
+// where no server takes the form, the same message opens in a window and leaves from the visitor's own email or Viber
+$('note').onclick=()=>{const own=s=>s.replace(`\n\n(Από συνεργάτη: ${SITE.ref()})`,'').replace(`\n(Από συνεργάτη: ${SITE.ref()})`,'');
+  SITE.order({title:'Πείτε μου για το μέρος σας',lead:'Συμπληρώστε ό,τι θέλετε και στείλτε το με το δικό σας email ή Viber.',kind:$('c-txt').value?subj:'Ιστοσελίδα',text:own($('c-txt').value)||`Καλησπέρα σας. Θα ήθελα ένα δωρεάν δείγμα.\n\nΗ επιχείρησή μου λέγεται: ${typed()}\nΒρίσκεται: \nΣύνδεσμος ή φωτογραφίες: \n\nΤο όνομά μου: \nΤηλέφωνο: `});
+  // what is corrected there is kept for the next opening
+  document.querySelector('dialog.send textarea').oninput=e=>{if(!ready)head='Καλησπέρα σας. Θα ήθελα ένα δωρεάν δείγμα.';$('c-txt').value=e.target.value;link()}}
 
 // from a sample: ?d=folder starts the message about it
 {const d=q.get('d'),b=/^[a-z]+$/.test(d||'')&&document.querySelector(`#phones a[href="deigmata/${d}/index.html"] b`);if(b)SITE.server().then(()=>{liked=b.textContent;letter(`Ιστοσελίδα όπως: ${b.textContent}`,`Μου άρεσε το δείγμα «${b.textContent}» και θέλω κάτι αντίστοιχο.\n\nΗ επιχείρησή μου λέγεται: \nΒρίσκεται: \nΣύνδεσμος ή φωτογραφίες: `,`Θέλετε κάτι σαν το «${b.textContent}».`);$('mail').scrollIntoView()})}
