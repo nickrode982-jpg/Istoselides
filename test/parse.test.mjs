@@ -220,3 +220,9 @@ test('kinds and sizes with a price each: kilo, grams, pieces and codes stay what
   assert.equal(read('Κωδικοί: (γλουτένη) 1 (αυγά) 2 (γάλα) 7').length < 2, true);
   assert.match(parse('Παϊδάκια 1 κιλό 30€ 1½ κιλό 45€')[0].i[1].n.en, /1\.5kg/);
 });
+test('one line that cannot be read does not take the menu with it, and is shown to the owner', () => {
+  const match = String.prototype.match, raw = 'Ορεκτικά\nΦάβα 5\nΚρακατούκα 7\nΤζατζίκι 4';
+  try { String.prototype.match = function (re) { if (/κρακατ/i.test(this)) throw new TypeError('planted'); return match.call(this, re); };
+    const g = parse(raw); assert.deepEqual(g.flatMap(c => c.i).map(d => `${d.n.el} ${d.p}`), ['Φάβα 5', 'Τζατζίκι 4']); assert.deepEqual(DISHES.missed(raw, g), ['Κρακατούκα 7']); assert.equal(DISHES.look('Κρακατούκα'), undefined);
+  } finally { String.prototype.match = match; }
+});

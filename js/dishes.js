@@ -1037,5 +1037,8 @@ const missed = (raw, g) => { const words = s => norm(s).match(/[a-zα-ω]{3,}/g)
     // the name of a dish over dishes that are not of its kind
     if (titles.includes(k)) return isDish(l) && g.some(x => norm(x.n.el) === k && find(x.i[0].n.el));
     return !words(l).some(x => all.has(x)) || (l[0] !== l[0].toLowerCase() && inside.some(d => d.includes(k)) && (isDish(l) || KIND.test(DOC.plain(l)) || (/[α-ω]/.test(DOC.plain(l)) && !/,|^(?:Με|Σε|Από|Και|Χωρίς|Για|Όλα|Όλες|Σερβίρ|Συνοδεύ|Φρέσκ|Τα|Οι|Η|Ο|Το) ?/.test(l) && l.split(' ').length < 4))); }))].map(l => l.slice(0, 60)); };
-return { groups, find, look, beside, parse, missed, odd, isDish };
+// a line nobody thought of must not take the whole menu with it: it is left out, and missed() shows it to the owner
+const reads = l => { try { parse(l); return true; } catch { return false; } };
+const steady = raw => { try { return parse(raw); } catch { try { return parse(raw.split('\n').filter(reads).join('\n')); } catch { return []; } } };
+return { groups, find, look: (...a) => { try { return look(...a); } catch { return undefined; } }, beside, parse: steady, missed: (raw, g) => { try { return missed(raw, g); } catch { return raw.split('\n').map(l => l.trim()).filter(l => l && !reads(l)); } }, odd, isDish };
 })();
