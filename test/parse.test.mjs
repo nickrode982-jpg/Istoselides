@@ -162,3 +162,10 @@ test('prices and codes: what cannot be told apart is pointed out, never decided 
   ]) assert.deepEqual(read(raw), want, raw);
   assert.match(DISHES.look('Κρασί (½ κιλό)').en, /½/); assert.match(DISHES.look('Αρνί ½').en, /½/);
 });
+
+test('a menu in capitals, or typed without accents, is read like the same menu with them', () => {
+  const read = r => parse(r).flatMap(c => c.i.map(x => [c.n.en, x.n.en, x.p, x.kg].join()));
+  for (const r of ['Κατάλογος\nΧωριάτικη μικρή 5 μεγάλη 8', 'Κατάλογος\nΑρνί τέταρτο κιλό 8€\nΠαϊδάκια 30€ το κιλό', 'Κατάλογος\nΚρασί ποτήρι 4€ καράφα 9€ μπουκάλι 18€\nΚρασί μισό λίτρο 5€ 1 λίτρο 9€', 'Κατάλογος\nΛουκουμάδες 6 τεμάχια 4€ 12 τεμάχια 7€\nΠαγωτό 1 μπάλα 2€ 2 μπάλες 3,50€', 'Κατάλογος\nΤσιπούρα για 2 άτομα 30€\nΚαλαμαράκια κατεψυγμένα 9€', 'Ψάρια\nΤσιπούρα 14\nΚρέατα\nΜπριζόλα χοιρινή 9']) {
+    const want = read(r), bare = DOC.plain(r).normalize('NFC'); assert.ok(want.every(x => x.split(',')[1]), r); assert.deepEqual(read(bare), want, bare); assert.deepEqual(read(bare.toUpperCase()), want, bare.toUpperCase());
+  }
+});
