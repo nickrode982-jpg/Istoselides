@@ -146,3 +146,7 @@ test('a phone in the note of a place can be called, any other number not', () =>
   assert.equal(phone('Νάξος, 698 123 4567'), '698 123 4567'); assert.equal(phone('+30 22860-12345, μετά τις 5'), '+30 22860-12345'); assert.equal(phone('00306981234567'), '00306981234567');
   for (const t of ['', '123456789012345', 'τον Μάιο 2027', '698 123', '+44 2071234567']) assert.equal(phone(t), undefined, t);
 });
+
+test('every page colours the bar of the browser like its header', () => {
+  for (const [f, s] of [...pages, ['404.html', text('404.html')]]) assert.match(s, /<meta name="theme-color" content="#13263d">/, f);
+});

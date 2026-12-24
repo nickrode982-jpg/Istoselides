@@ -123,7 +123,7 @@
 .climb .w{grid-template-columns:minmax(0,6fr) minmax(0,5fr)}
 .shop img,.climb img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:var(--r)}
 .climb img{aspect-ratio:5/4;object-position:48% 60%}
-.shop .btn{margin-top:24px}
+.shop .acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
 .steps ol{list-style:none;margin:26px 0 0;padding:0;counter-reset:s}
 .steps li{counter-increment:s;padding-left:3em;position:relative}.steps li+li{margin-top:20px}
 .steps li::before{content:counter(s);position:absolute;left:0;top:-1px;width:2em;height:2em;border-radius:var(--r-s);background:var(--night);color:#fff;font-size:1rem;font-weight:600;display:grid;place-items:center}
