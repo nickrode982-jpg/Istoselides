@@ -203,7 +203,7 @@ const tool = (a, l, i) => { const b = $(`[data-a=${a}][data-l="${l}"][data-i="${
 // on a phone the preview covers everything, so nothing behind it can be reached
 const cover = on => { const v = $('#pv'); v.classList.toggle('open', on); document.documentElement.style.overflow = on ? 'hidden' : ''; for (let e = v; e !== document.body; e = e.parentNode) for (const x of e.parentNode.children) if (x !== e) x.inert = on;
   for (const [k, s] of [['role', 'dialog'], ['aria-modal', 'true'], ['aria-label', 'Προεπισκόπηση']]) on ? v.setAttribute(k, s) : v.removeAttribute(k); };
-addEventListener('keydown', e => { if (e.key === 'Escape' && $('#pv.open')) act.hide(); }); matchMedia('(min-width:861px)').addEventListener('change', e => { if (e.matches) cover(false); });
+const escape = e => { if (e.key === 'Escape' && $('#pv.open') && !frame.contentDocument?.querySelector('dialog[open]')) act.hide(); }; addEventListener('keydown', escape); frame.addEventListener('load', () => frame.contentWindow.addEventListener('keydown', escape)); matchMedia('(min-width:861px)').addEventListener('change', e => { if (e.matches) cover(false); });
 const move = (b, n) => { const l = at(b.dataset.l), i = +b.dataset.i; [l[i], l[i + n]] = [l[i + n], l[i]]; const f = b.closest('details')?.dataset.f; open.clear(); if (f) open.add(f.replace(/\d+$/, i + n)); part('body'); part('extra'); keep(); const [a, z] = n < 0 ? ['up', 'down'] : ['down', 'up'], to = tool(a, b.dataset.l, i + n); (to.disabled ? tool(z, b.dataset.l, i + n) : to).focus(); };
 
 root.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b) act[b.dataset.a](b); });
