@@ -983,7 +983,7 @@ const accents = s => s.replace(/[Α-Ωα-ως]+/g, (w, at) => { const a = !/[ά-
 const LATER = '(?=\\)?\\s*[:.\\-–—]*\\s*€?\\s*\\d)', much = s => s.replace(/¾/g, '3/4').replace(new RegExp(`(^|[\\s(])([1-9])½\\s?(?=(?:κιλ[όά]|λίτρ[οα])${LATER})`, 'gim'), '$1$2,5 ').replace(new RegExp(`(^|[\\s(])(0[.,]\\d{1,3}|[1-9][.,]5)\\s?(κιλ[όά]|λίτρ[οα])${LATER}`, 'gim'), (m, a, n, u, at, all) => { const p = all.slice(at + m.length).match(/^[^\d\n]*(\d+(?:[.,]\d+)?)\s?(€?)/), amount = +n.replace(',', '.'), kilo = /^κ/i.test(u); return kilo && amount < 1 && ![.25, .5, .75].includes(amount) && p && !p[2] && /^\d+$/.test(p[1]) && +p[1] < amount * 3 ? `${a}${n}€ το κιλό` : a + n + (kilo ? 'kg' : 'lt'); });
 const parse = raw => {
   let all = '';
-  raw = ends(much(accents(raw)));
+  raw = ends(much(accents(raw.replace(/\(\*\)/g, '*'))));
   const s = tidy(sheet(raw)), stars = /^\s*\(?\*+\)?\s*[:=]?\s*(?:τα\s+)?κατεψ/im.test(DOC.plain(raw));
   const known = l => { const two = /^[Α-ΩΆ-Ώ][^\d]*$/.test(l) && l.replace(/:$/, '').split(/,| και | & /); if (two?.length === 2 && two.every(headed)) return true; let k = norm(l.replace(/\s*\([^)]*\)$|:$/g, '')); if (k === 'κρεατα') k = norm(ALSO[k]); return groups.some((x, i) => norm(x.el) === k || (!i && x.i.some(d => d.en.toLowerCase() === k)) || (!i && x.i.some(d => norm(d.el) === k))); };
   // prices alone on their lines are prices without a sign too, when there are more than one of them. 1, 2, 3 among dishes that have their price beside them are the numbers of the pages
