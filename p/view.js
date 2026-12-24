@@ -26,7 +26,7 @@ const gr = s => lang !== 'el' && /[\u0370-\u03ff\u1f00-\u1fff]/.test(s || '') ? 
 // what changed, for whoever listens to the page; it stands outside what is drawn again, so that it is heard
 const tell = s => { $('said').textContent = s; };
 const maps = q => 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q);
-const copy = async s => { try { await navigator.clipboard.writeText(s); return true; } catch { const t = document.createElement('textarea'); t.value = s; (document.querySelector('dialog[open]') || document.body).append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } };
+const copy = async s => { try { await navigator.clipboard.writeText(s); return true; } catch { const t = document.createElement('textarea'), was = document.activeElement; t.value = s; (document.querySelector('dialog[open]') || document.body).append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); was?.focus?.({ preventScroll: true }); return ok; } };
 
 // the ways to send a ready message; the guest's own app sends it, so nothing about the guest passes through us
 const ways = text => [doc.wa && ['WhatsApp', `https://wa.me/${intl(doc.wa)}?text=${encodeURIComponent(text)}`], doc.m && [w.mail, `mailto:${doc.m}?subject=${encodeURIComponent(doc.n)}&body=${encodeURIComponent(text)}`]].filter(Boolean)

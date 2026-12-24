@@ -18,7 +18,7 @@ const hit = e => server().then(s => { if (s) navigator.sendBeacon?.(api + 'hit',
 const from = new URLSearchParams(location.search).get('apo'); if (from && /^[\w-]{2,30}$/.test(from)) store.set('apo', { c: from, at: Date.now() });
 const ref = () => { const a = store.get('apo'); return a && Date.now() - a.at < 60 * 864e5 ? a.c : ''; };
 
-const copy = async s => { try { await navigator.clipboard.writeText(s); return true; } catch { const t = document.createElement('textarea'); t.value = s; (document.querySelector('dialog[open]') || document.body).append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); return ok; } };
+const copy = async s => { try { await navigator.clipboard.writeText(s); return true; } catch { const t = document.createElement('textarea'), was = document.activeElement; t.value = s; (document.querySelector('dialog[open]') || document.body).append(t); t.select(); const ok = document.execCommand('copy'); t.remove(); was?.focus?.({ preventScroll: true }); return ok; } };
 const mail = (subject, text) => `mailto:${ME.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
 
 // the server takes ten messages a day from one caller, and Netlify five calls a minute
