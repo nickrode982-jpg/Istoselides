@@ -113,3 +113,5 @@ details p{padding:0 0 20px;max-width:62ch;color:var(--soft)}
 .ring.on{opacity:1}.ring.big{width:52px;height:52px;margin:-8px}.ring.see{width:92px;height:92px;margin:-28px;background:var(--lamp)}
 @media(forced-colors:active){.ring{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}.links .sub{animation:none!important}.btn:active,.up:active{transform:none}}
+/* high contrast takes shadows and backgrounds away: these keep an edge */
+@media(forced-colors:active){.btn:not(:focus-visible),#biz:not(:focus-visible),.bp label:not(:focus-within){outline:1px solid;outline-offset:-1px}}
