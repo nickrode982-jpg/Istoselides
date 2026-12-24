@@ -206,6 +206,7 @@ test('no long odd line keeps the page waiting', () => {
 });
 test('numbered menus keep the asterisk of frozen dishes, and €3/€5 is two prices', () => {
   const names = t => parse(t).flatMap(c => c.i).map(d => `${d.n.el} ${d.p}${d.d.el ? ` ${d.d.el}` : ''}`);
+  assert.deepEqual(names('1.Ψωμί 1€\n2.Γαρίδες 12€ *\n3.Φέτα 4€\n*Κατεψυγμένο'), ['Ψωμί 1', 'Γαρίδες* 12', 'Φέτα 4']);
   assert.deepEqual(names('1) Τυρί 6€\n2) Ψωμί 1€\n3) Λουκάνικο χωριάτικο 7€ *\n4) Σαλάτα 9€\n*κατεψυγμένο'), ['Τυρί 6', 'Ψωμί 1', 'Λουκάνικο χωριάτικο* 7', 'Σαλάτα 9']);
   assert.deepEqual(names('Ορεκτικά\nΠατάτες (μικρή/μεγάλη) €3/€5\nΦάβα €5/€7\nΝτάκος €6'), ['Πατάτες (μικρή) 3', 'Πατάτες (μεγάλη) 5', 'Φάβα 5 ή 7 €', 'Ντάκος 6']);
 });

@@ -65,6 +65,12 @@ test('the QR page completes a phone number, and the allergens are the same fourt
   for (const [a, b] of [['22810 12345', '302281012345'], ['690 000 0000', '306900000000'], ['+30 690 0000000', '306900000000'], ['0030 6900000000', '306900000000'], ['+49 170 1234567', '491701234567'], ['+2012345678', '2012345678'], ['2012345678', '302012345678'], ['801 100 1000', ''], ['123', ''], ['22810 1234', ''], ['690 000 00000', ''], ['+30 (0) 210 1234567', '302101234567'], ['30 210 1234567', '302101234567'], ['210 1234567 εσωτ. 12', ''], ['', '']]) assert.equal(number(a), b, a);
   const a = [...text('js/allergens.js').match(/const AL = (\[\[.*?\]\]);/)[1].matchAll(/\['([^']+)', '/g)].map(m => m[1].toLowerCase()), b = [...text('js/build.js').match(/const AL = \[(.*?)\];/)[1].matchAll(/'([^']+)'/g)].map(m => m[1]); assert.equal(a.length, 14); assert.deepEqual(a, b);
 });
+test('the asterisk of frozen dishes goes through the table of allergens to the menu', async () => {
+  await import('../js/doc.js'); await import('../js/dishes.js'); await import('../js/allergens.js'); const { read, menu } = globalThis.ALLERGENS;
+  const r = read('Θαλασσινά\nΓαύρος τηγανητός 8€ *\nΚαλαμάρι* 9€\n*Φάβα 5€*\n*κατεψυγμένο'), m = menu('Κύμα', r.yes.map(x => ({ ...x, a: [], no: true })), r.star);
+  assert.deepEqual([r.yes.map(x => x.n), r.no.length, r.star], [['Γαύρος τηγανητός*', 'Καλαμάρι*', 'Φάβα'], 0, true]); assert.match(m.note.el, /αστερίσκο/);
+  assert.equal(menu('Κύμα', read('Φάβα 5€').yes.map(x => ({ ...x, a: [], no: true })), false).note?.el || '', '');
+});
 test('no line of a pasted menu disappears from the table of allergens', async () => {
   await import('../js/doc.js'); await import('../js/dishes.js'); await import('../js/allergens.js'); const { read } = globalThis.ALLERGENS, f = a => a.map(x => (x.g ? x.g + '/' : '') + x.n).join(' | ');
   for (const [raw, yes, no] of [
