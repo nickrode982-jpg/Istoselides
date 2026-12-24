@@ -131,10 +131,12 @@ test('a tool says so when it cannot work without JavaScript', () => {
 });
 
 test('rows pasted from a spreadsheet: the name is found in any column, and nothing is lost', () => {
-  const src = text('js/office.js'), step = src.match(/const STEP = \[.*?\];/)[0], i = src.indexOf('const text = x =>'), rows = new Function('DOC', `${step}${src.slice(i, src.indexOf("$('i-f').onsubmit", i))}return rows;`)(globalThis.DOC);
+  const src = text('js/office.js'), step = src.match(/const STEP = \[.*?\];/)[0], i = src.indexOf('const word = x =>'), rows = new Function('DOC', `${step}${src.slice(i, src.indexOf("$('i-f').onsubmit", i))}return rows;`)(globalThis.DOC);
   const read = s => rows(s).map(x => [x.n, x.s, x.t].join('/'));
   assert.deepEqual(read('Περιοχή\tΌνομα\tΤηλέφωνο\nΝάξος\tΒίλα Α\t691\nΝάξος\tΒίλα Β\t692'), ['Βίλα Α/0/Νάξος, 691', 'Βίλα Β/0/Νάξος, 692']);
   assert.deepEqual(read('Νάξος\tΒίλα Α\t691\nΝάξος\tΒίλα Β\t692'), ['Βίλα Α/0/Νάξος, 691', 'Βίλα Β/0/Νάξος, 692']);
   assert.deepEqual(read('1\tΒίλα Α\ta@b.gr\na@b.gr\tΒίλα Β'), ['Βίλα Α/0/1, a@b.gr', 'Βίλα Β/0/a@b.gr']);
   assert.deepEqual(read('Βίλα Α\tθέλει δείγμα\tτον Μάιο\nΒίλα Β\tΝα πάω\t\n\nΣκέτο'), ['Βίλα Α/2/τον Μάιο', 'Βίλα Β/0/', 'Σκέτο/0/']);
+  assert.deepEqual(read('Κατάλυμα Μαρία\t6912345678\nΒίλα Ελένη\t6912345679'), ['Κατάλυμα Μαρία/0/6912345678', 'Βίλα Ελένη/0/6912345679']);
+  assert.deepEqual(read('Α/Α\tΤίτλος\tΠόλη\n1\tΒίλα Α\tΧανιά\n\t\t22860 12345'), ['Βίλα Α/0/1, Χανιά', '22860 12345/0/']);
 });
