@@ -160,3 +160,9 @@ test('every rule of the house has its box on the page and its words in four lang
 test('every page colours the bar of the browser like its header', () => {
   for (const [f, s] of [...pages, ['404.html', text('404.html')]]) assert.match(s, /<meta name="theme-color" content="#13263d">/, f);
 });
+
+test('on paper every colour a look sets has a dark or white value, so nothing prints pale', () => {
+  const s = text('p/view.css'), print = s.slice(s.indexOf('@media print')), looks = [...s.slice(0, s.indexOf('@media print')).matchAll(/^\[data-look=\w+\]\{(.*)\}/gm)].map(m => m[1]);
+  assert.ok(looks.length > 2);
+  for (const l of looks) for (const [, v] of l.matchAll(/(--[a-z]+):#/g)) assert.ok(v === '--tint' || print.includes(v + ':#'), v);
+});
