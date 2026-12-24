@@ -1,7 +1,7 @@
 // Shared by every page: menu, contact details from me.js, counting, partner links and the window with a message ready to send.
 globalThis.SITE = (() => {
 const base = new URL('../', document.currentScript.src).href, api = (ME.api || base + 'api/').replace(/\/?$/, '/'), digits = v => v.replace(/[^+\d]/g, '');
-const eur = n => n.toLocaleString('el-GR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + ' €';
+const eur = n => n.toLocaleString('el-GR', { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }) + '\u00a0€';
 const store = { get(k, or = null) { try { return JSON.parse(localStorage.getItem('kato-' + k)) ?? or; } catch { return or; } }, set(k, v) { try { v === null ? localStorage.removeItem('kato-' + k) : localStorage.setItem('kato-' + k, JSON.stringify(v)); return true; } catch { return false; } } };
 
 // {status, data}; data is null when there is no server behind the site (GitHub Pages) or no connection. status 0 = no connection

@@ -18,7 +18,7 @@ const AL = {
 };
 let doc, mark = false, by = '', lang = 'el', slug = '', w = W.el;
 const T = o => o?.[lang] ?? o?.en ?? o?.el ?? Object.values(o ?? {})[0] ?? '';
-const eur = n => { const s = n.toLocaleString(LOC[lang], { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); return lang === 'en' ? '€' + s : s + ' €'; };
+const eur = n => { const s = n.toLocaleString(LOC[lang], { minimumFractionDigits: n % 1 ? 2 : 0, maximumFractionDigits: 2 }); return lang === 'en' ? '€' + s : s + '\u00a0€'; };
 // two numbers in one field: the first whole one is called
 const digits = s => (s.split(/[,;/]| ή /).find(x => x.replace(/\D/g, '').length >= 10) ?? s).replace(/[^+\d]/g, ''), tel = s => { const d = digits(s); return /^\d{10}$/.test(d) ? '+30' + d : d; }, intl = s => { const d = digits(s); return d.startsWith('+') ? d.slice(1) : d.startsWith('00') ? d.slice(2) : d.length === 10 ? '30' + d : d; };
 // a text that stayed in Greek on a foreign page is read in Greek
