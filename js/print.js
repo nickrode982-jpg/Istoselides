@@ -66,7 +66,7 @@ function draw() {
 }
 // a design that came with a link does not take the place of the visitor's own until they change something
 // «#k=rules» alone only says which sheet: the name and the colour kept here stay
-const given = location.hash.includes('=') ? location.hash.slice(1) : ''; let own = !given; const start = /^k=\w+$/.test(given) ? `${store.get('print', '')}&${given}` : given || store.get('print', ''); const has = Object.hasOwn;
+const given = location.hash.includes('=') ? location.hash.slice(1) : ''; let own = !given; const start = /^k=\w+$/.test(given) ? `${store.get('print', '')}&${given}` : given ? `${new URLSearchParams(given).get('n') === null ? store.get('print', '') + '&' : ''}${given}` : store.get('print', ''); const has = Object.hasOwn;
 for (const [k, v] of new URLSearchParams(start)) if (['k', 'n', 'look', 's', 'p', 'u', 'h', 'from', 'to', 'x', 'qa', 'qb', 'qc'].includes(k) && (k !== 'k' || has(KINDS, v)) && (k !== 'look' || has(LOOK, v))) F.elements[k].value = v.slice(0, 9000);
 { const r = new URLSearchParams(start).get('r'); if (r !== null) for (const b of F.elements.r) b.checked = r.split(' ').includes(b.value); }
 // the link and the last line belong to one kind of sheet: a review card must not open the menu
@@ -76,7 +76,8 @@ if (/^k=\w+$/.test(given) && was !== last) for (const n of ['u', 'x']) F.element
 // whoever comes from their own page lands on their card, not on the introduction
 if (/^#k=/.test(location.hash)) $('sxedio').scrollIntoView({ behavior: 'instant' });
 // what came by link and was then changed is yours: a reload must not bring the link's version back
-F.oninput = () => { if (given) history.replaceState(null, '', location.pathname + location.search); own = true; draw(); }; F.onsubmit = e => e.preventDefault();
+// looking at the other kinds of sheet changes nothing yet
+F.oninput = e => { if (!own && e?.target.name === 'k') { draw(); return; } if (given) history.replaceState(null, '', location.pathname + location.search); own = true; draw(); }; F.onsubmit = e => e.preventDefault();
 $('pr').onclick = () => { hit('print'); print(); };
 $('po').onclick = () => { const T = TXT[kind()], st = state(); if (kind() === 'wifi') st.set('p', '…'); order({ title: `${T.n} ${T.unit}, ${eur(T.price)}`, lead: 'Σας στέλνω πρώτα εικόνα για έγκριση. Πληρώνετε πριν τυπωθούν, με κατάθεση ή IRIS.', kind: 'Παραγγελία εκτύπωσης', text: `Καλησπέρα σας. Θέλω τυπωμένα: ${T.n} ${T.unit}, «${T.t}» (${eur(T.price)}).\n\nΌνομα πάνω: ${val('n')}\nΣχέδιο: ${location.href.split('#')[0]}#${st}${kind() === 'wifi' && val('p') ? '\nΟ κωδικός του Wi-Fi δεν γράφεται εδώ: θα σας τον πω στο τηλέφωνο.' : ''}\nΔιεύθυνση αποστολής: ` }); };
 draw();

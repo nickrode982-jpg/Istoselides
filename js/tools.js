@@ -11,11 +11,11 @@ if ($('com-f')) {
   const run = () => {
     const v = num('v', 0, 5e6), c = num('c', 0, 40), n = num('n', 1, 20000), d = num('d', 0, 100), com = v * c / 100, avg = v / n, moved = com * d / 100, card = v * d / 100 * .02, save = moved - card, first = 550 + 30 * 12, eq = avg ? Math.round(com / avg) : 0, years = save > 360 ? Math.ceil(550 / (save - 360) * 10) / 10 : Infinity;
     $('d-v').textContent = d + '%'; if (![...'vcn'].every(i => /\d/.test($(i).value))) { for (const i of ['o-com', 'o-save']) $(i).textContent = '–'; $('o-n').textContent = '– βράδια'; $('o-pay').textContent = ''; return; }
-    $('o-com').textContent = round(com); $('o-n').textContent = eq === 1 ? '1 βράδυ' : `${eq.toLocaleString('el-GR')} βράδια`; $('o-save').textContent = round(save);
+    $('o-com').textContent = round(com); $('o-n').textContent = eq === 1 ? '1 βράδυ' : `${eq.toLocaleString('el-GR')} βράδια`; $('o-save').textContent = round(Math.max(0, save));
     $('o-pay').textContent = save <= 0 ? '' : save >= first ? `Μια ιστοσελίδα με όλα κοστίζει ${eur(first)} τον πρώτο χρόνο. Με αυτά τα νούμερα βγαίνει μέσα στον χρόνο${save - first < 1 ? '' : ` και περισσεύουν ${round(save - first)}`}.` : years <= 5 ? `Μια ιστοσελίδα με όλα κοστίζει ${eur(first)} τον πρώτο χρόνο και 360 € κάθε επόμενο. Με αυτά τα νούμερα καλύπτεται σε περίπου ${years <= 1 ? 'έναν χρόνο' : years.toLocaleString('el-GR') + ' χρόνια'}.` : `Με αυτά τα νούμερα μια ιστοσελίδα με όλα (30 € τον μήνα) δεν βγαίνει μόνο από την προμήθεια. Δείτε το ημερολόγιο με 99 € τον χρόνο ή μια απλή σελίδα.`;
   };
   // what is written in the box is what the sum uses
-  $('com-f').onchange = () => { for (const [i, lo, hi] of [['c', 0, 40], ['n', 1, 20000]]) if (/\d/.test($(i).value)) $(i).value = String(num(i, lo, hi)).replace('.', i === 'c' ? ',' : '.'); run(); };
+  $('com-f').onchange = () => { for (const [i, lo, hi] of [['c', 0, 40], ['n', 1, 20000]]) if (/\d/.test($(i).value)) $(i).value = String(num(i, lo, hi)).replace('.', i === 'c' ? ',' : '.'); if (/\d/.test($('v').value)) $('v').value = Math.round(num('v', 0, 5e6)).toLocaleString('el-GR'); run(); };
   $('com-f').oninput = run; /* after «back» the browser fills the boxes by itself */ addEventListener('pageshow', run); $('com-f').onsubmit = e => e.preventDefault(); run(); copier('com-c', link);
 }
 
