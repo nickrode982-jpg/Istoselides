@@ -138,7 +138,7 @@ test('a known dish with known things in it is translated', () => {
   assert.equal(of('Λουκουμάδες με μέλι και κανέλα')[0], 'Loukoumades with honey and cinnamon');
   assert.deepEqual(of('Μπιφτέκι με πατάτες').slice(0, 2), ['Bifteki (grilled minced meat patty) with potatoes', 'Bifteki (gegrilltes Hacksteak), Kartoffeln']);
   assert.equal(of('Γεμιστά με ρύζι')[0], undefined);
-  for (const [x, en] of [['Αρνί (½ κιλό)', 'Lamb (½ kg)'], ['Αρνί (1/4 κιλό)', 'Lamb (¼ kg)'], ['Αρνί (1 κιλό)', 'Lamb (1 kg)'], ['Κρασί (½ λίτρο)', 'Wine (½ l)'], ['Χοιρινό 1 τεμ', 'Pork (1 piece)'], ['Σουβλάκι χοιρινό τεμ', 'Pork souvlaki skewer (per piece)']]) assert.equal(of(x)[0], en, 'half a portion is never sold as a whole one');
+  for (const [x, en] of [['Αρνί (½ κιλό)', 'Lamb (½ kg)'], ['Αρνί (1/4 κιλό)', 'Lamb (¼ kg)'], ['Αρνί (1 κιλό)', 'Lamb (1 kg)'], ['Κρασί (½ λίτρο)', 'Wine (½ l)'], ['Χοιρινό 1 τεμ', 'Pork (1 piece)'], ['Σουβλάκι χοιρινό τεμ', 'Pork souvlaki (per piece)']]) assert.equal(of(x)[0], en, 'half a portion is never sold as a whole one');
   assert.equal(of('Χωριάτικο')[0], 'Country bread', 'the bread, not the salad');
   assert.equal(of('Χωριάτικη')[0].slice(0, 11), 'Greek salad');
   assert.deepEqual(of('Ομελέτα με κάτι άγνωστο'), [undefined, undefined, undefined]);
