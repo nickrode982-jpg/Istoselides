@@ -166,3 +166,9 @@ test('on paper every colour a look sets has a dark or white value, so nothing pr
   assert.ok(looks.length > 2);
   for (const l of looks) for (const [, v] of l.matchAll(/(--[a-z]+):#/g)) assert.ok(v === '--tint' || print.includes(v + ':#'), v);
 });
+
+test('a full stop, a bracket or a star behind a shared link is not part of it', () => {
+  const re = new RegExp(text('p/view.js').match(/location\.hash\.slice\(1\)\.match\(\/(.+?)\/\)/)[1]);
+  for (const x of ['.', ')', '*', '%20', '"', '&fbclid=abc', ',']) assert.equal(`zAb-c_1234567${x}`.match(re)[0], 'zAb-c_1234567', x);
+  assert.equal(''.match(re)[0], '');
+});
