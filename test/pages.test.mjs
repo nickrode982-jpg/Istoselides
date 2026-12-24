@@ -15,7 +15,7 @@ test('every link and file opens, and every #place exists', () => {
   for (const [f, s] of [...pages, ['404.html', text('404.html').replace('"/Istoselides/', '"')]]) for (const u of [...s.matchAll(/(?:href|src|srcset)="([^"]+)"/g)].flatMap(m => m[1].split(', ').map(x => x.replace(/ \d+w$/, '')))) {
     if (/^(https?:|mailto:|tel:|viber:|data:)/.test(u)) continue;
     const [path, id] = u.split('#'), to = normalize(join(f, '..', path.split('?')[0])), file = path === '' ? f : to === '.' || path.endsWith('/') ? join(to, 'index.html') : to;
-    assert.ok(existsSync(join(root, file)), `${f}: ${u}`); if (id) assert.ok(text(file).includes(`id="${id}"`), `${f}: ${u}`);
+    assert.ok(existsSync(join(root, file)), `${f}: ${u}`); const kind = id?.match(/^k=(\w+)$/)?.[1]; if (id) assert.ok(text(file).includes(kind ? `value="${kind}"` : `id="${id}"`), `${f}: ${u}`);
   }
 });
 test('the menu and the footer are the same everywhere', () => {
@@ -149,6 +149,12 @@ test('a phone in the note of a place can be called, any other number not', () =>
   assert.equal(phone('Νάξος, 698 123 4567'), '698 123 4567'); assert.equal(phone('+30 22860-12345, μετά τις 5'), '+30 22860-12345'); assert.equal(phone('00306981234567'), '00306981234567');
   for (const [t, n] of [['(22860) 71234', '2286071234'], ['691.234.5678', '6912345678'], ['691/2345678', '6912345678'], ['στις 12/5/2027, 22860 12345', '2286012345']]) assert.equal(phone(t).replace(/\D/g, ''), n);
   for (const t of ['ραντεβού 2027-05-12 10:30', '', '123456789012345', 'τον Μάιο 2027', '698 123', '+44 2071234567']) assert.equal(phone(t), undefined, t);
+});
+
+test('every rule of the house has its box on the page and its words in four languages', () => {
+  const s = text('js/print.js'), RULES = new Function(`${s.slice(s.indexOf('const RULES'), s.indexOf('const ticks'))} return RULES;`)();
+  assert.deepEqual([...text('ektyposi/index.html').matchAll(/name="r" value="(\w+)"/g)].map(m => m[1]), Object.keys(RULES));
+  for (const [k, t] of Object.entries(RULES)) { assert.equal(t.length, 4, k); const hours = x => (x.match(/\{.\}/g) || []).join(); for (const x of t) { assert.ok(x.trim(), k); assert.equal(hours(x), hours(t[0]), k); assert.ok(!/[<&]/.test(x), k); } }
 });
 
 test('every page colours the bar of the browser like its header', () => {
