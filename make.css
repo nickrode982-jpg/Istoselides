@@ -33,7 +33,7 @@ main>.sec.sec:first-child{padding-top:clamp(32px,4vw,52px)}
 @media(hover:hover){.steps a:hover{text-decoration:underline}}
 .form>section{margin-bottom:16px;padding:clamp(20px,2.6vw,32px);border:1px solid var(--line);border-radius:var(--r);background:#fff}.form>section:last-child{margin-bottom:0}
 .form>section>h2{counter-increment:s;display:flex;align-items:center;gap:12px;font-size:min(clamp(1.5rem,2.2vw,1.75rem),12.5vw);line-height:1.15}
-.form>section>h2::before{content:counter(s);flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--night);color:#fff;font-family:'Inter',system-ui,sans-serif;font-size:1.0625rem;letter-spacing:0;line-height:1}
+.form>section>h2::before{content:counter(s);flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:var(--night);color:#fff;font-family:'Google Sans',system-ui,sans-serif;font-size:1.0625rem;letter-spacing:0;line-height:1}
 #dimosieysi .lnk[data-a=nokey]{margin-right:28px}.form #dimosieysi{border:2px solid var(--night)}#dimosieysi>h2::before{background:var(--lamp);color:#22190a}
 .form h3{margin-top:28px}#b-extra>h3{margin-top:32px;padding-top:28px;border-top:1px solid var(--line)}.form .acts{margin-top:16px}
 .side{position:sticky;top:calc(var(--nav) + 20px)}
