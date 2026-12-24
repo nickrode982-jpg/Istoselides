@@ -52,7 +52,7 @@ $('out').onclick = out;
 $('c-f').onsubmit = async e => { e.preventDefault(); const f = e.target.elements, r = await patch({ codes: { t: f.t.value, n: Math.round(+f.n.value), by: f.by.value.trim() } }); if (r) { $('c-new').hidden = false; $('c-new').value = handover(r.codes, f.t.value, f.by.value.trim()); load(); } };
 
 // invitations: every name on a line becomes a link that opens the home page with that name already on it
-const ROOMS = /δωματ|στουντιο|studio|διαμερισμ|apart|σουιτ|suite|rooms|καταλυμ|κατοικι/;
+const ROOMS = /δωματ|στουντιο|studio|διαμερισμ|apart|σουιτ|suite|(?:^|[^a-z])rooms|καταλυμ|κατοικι(?!δ)/;
 const kindOf = s => { const p = DOC.plain(s); return /βιλ|vil/.test(p) ? 'vila' : /ξενων|hotel|ξενοδ|πανσιον/.test(p) ? 'xenonas' : ROOMS.test(p) ? 'domatia' : /φουρν|αρτο|ζαχαρ/.test(p) ? 'fournos' : /ταβερν|εστιατ|μεζεδ|ουζερ|ψησταρ|tavern/.test(p) ? 'taverna' : /καφε|cafe|μπαρ|bar/.test(p) ? 'kafe' : 'domatia'; };
 // the places to visit, kept on this device alone: where each one stands, a note, and a card to leave there
 const STEP = ['Να πάω', 'Το έδειξα', 'Θέλει δείγμα', 'Συμφωνήσαμε', 'Όχι τώρα']; let L = [], shown = '';
@@ -75,9 +75,9 @@ const rows = s => {
   const NAME = /^(?:ονομα|ονομασια|επωνυμια|επιχειρηση|καταλυμα|μαγαζι|πελατης|τιτλος|name)(?![a-zα-ω])/, MORE = /^(?:(?:[αa]\/[αa]|#|νο|no|αρ|αριθμος|πολη|νησι|χωρα|τηλ|site|web|website)\.?$|(?:περιοχη|τοποθεσια|διευθυνση|τηλεφων[οα]|κινητο|phone|e-?mail|σελιδα|σημειωσ(?:η|εις)|σχολι[οα]|κατασταση|πως παει|ειδος|τυπος|υπευθυνος)(?![α-ω]))/;
   const head = (R[0] || []).map(DOC.plain), titled = /^(?:ονομα|ονοματα|επωνυμια|μαγαζια?|καταλυμα(?:τα)?|επιχειρησ(?:η|εις)|πελατ(?:ης|ες))$/.test(head.join('')) || (!head.some(x => /\d{3}/.test(x) || STEP.some(y => DOC.plain(y) === x)) && head.filter(x => NAME.test(x) || MORE.test(x)).length > 1), title = titled ? head.findIndex(x => NAME.test(x)) : -1; if (titled) R = R.slice(1);
   const wide = R.filter(c => c.length > 1), own = i => { const v = wide.map(c => c[i]).filter(word); return v.length > wide.length / 2 && new Set(v).size > v.length * .7; };
-  const PLACE = /^(?:βιλ|vil|ξενων|ξενοδ|hotel|πανσιον|δωματ|στουντιο|studio|διαμερισμ|apart|σουιτ|suite|rooms|καταλυμ|κατοικι|ταβερν|εστιατ|μεζεδ|ουζερ|ψησταρ|καφε|cafe|φουρν|αρτοπ|ζαχαρ|μπαρ|bar|σουβλ|πιτσαρ|pizz|κομμωτ)/;
-  // «Νάξος, Βίλα Δ»: the column where names begin with what the place is comes before the others
-  const cols = Array.from({ length: Math.max(0, ...wide.map(c => c.length)) }, (x, i) => i), say = i => R.filter(c => PLACE.test(DOC.plain(c[i] || ''))).length, best = cols.reduce((a, i) => (say(i) > say(a) ? i : a), 0);
+  const PLACE = /^(?:βιλ|vil|ξενων|ξενοδ|hotel|πανσιον|δωματ|στουντιο|studio|διαμερισμ|apart|σουιτ|suite|rooms|καταλυμ|κατοικι|ταβερν|εστιατ|μεζεδ|ουζερ|ψησταρ|καφε|cafe|φουρν|αρτοπ|ζαχαρ|μπαρ|bar|σουβλ|πιτσαρ|pizz|κομμωτ)\S*\s+\S/;
+  // «Νάξος, Βίλα Δ»: the column where most names begin with what the place is comes before the others. «Ταβέρνα» alone is a kind, not a name
+  const cols = Array.from({ length: Math.max(0, ...wide.map(c => c.length)) }, (x, i) => i), say = i => R.filter(c => PLACE.test(DOC.plain(c[i] || ''))).length, best = cols.reduce((a, i) => (say(i) > say(a) && say(i) > R.length / 2 ? i : a), 0);
   const at = title >= 0 ? title : best || Math.max(0, say(0) ? 0 : cols.findIndex(own));
   return Object.assign(R.map(c => {
     const k = word(c[at]) ? at : c.findIndex(word) >= 0 ? c.findIndex(word) : c.findIndex(Boolean), n = c[k], rest = c.filter((x, i) => x && i !== k), st = rest.findIndex(x => STEP.some(y => DOC.plain(y) === DOC.plain(x)));

@@ -149,3 +149,16 @@ test('a dish that was read as something else is told to the owner, and a good me
   assert.deepEqual(m('Καρμπονάρα 8\nΓαριδομακαρονάδα\nΨΑΡΙΑ\nΤσιπούρα 9'), ['Γαριδομακαρονάδα']); assert.deepEqual(m('Γλυκά\nΚουλουράκια 8\nΚέικ σοκολάτας\nΠαγωτό'), ['Κέικ σοκολάτας', 'Παγωτό']); assert.deepEqual(m('ΤΑΒΕΡΝΑ Ο ΓΙΩΡΓΟΣ\nΤηλ. 22860 12345\nΟρεκτικά\nΤζατζίκι 4\nΚαλή σας όρεξη!'), []);
   for (const [name, raw] of CASES) if (!/set menu has in it/.test(name)) assert.deepEqual(m(raw), [], name);
 });
+
+test('prices and codes: what cannot be told apart is pointed out, never decided in silence', () => {
+  const read = raw => { const g = DISHES.parse('Κατάλογος\n' + raw), o = DISHES.odd(g); return g.flatMap(c => c.i).map(x => `${x.n.el} ${x.p}${x.kg ? '/kg' : ''}${x.d.el ? ', ' + x.d.el : ''}${o.includes(x) ? ' ?' : ''}`); };
+  for (const [raw, want] of [
+    ['Πίτα 0,50 € 1', ['Πίτα 0.5, ή 1 €']], ['Χυμός 0,33 €28', ['Χυμός 0,33lt 28']], ['Τσιπούρα 4⁵⁰', ['Τσιπούρα 4.5']],
+    ['Κρασί 5€ 14', ['Κρασί 5, ή 14 €']], ['Μουσακάς 14€ 7', ['Μουσακάς 14']],
+    ['Μαργαρίτα 7 9 12\nΚρέπα 5 1 3', ['Μαργαρίτα 7 9 12 ?', 'Κρέπα 5']], ['Φάβα 9 1 3\nΣαγανάκι 8 1 7\nΜουσακάς 11 1 3 7\nΤζατζίκι 4 7 9', ['Φάβα 9', 'Σαγανάκι 8', 'Μουσακάς 11', 'Τζατζίκι 4']],
+    ['Μαργαρίτα 9 12 16', ['Μαργαρίτα 9, ή 12 € ή 16 €']], ['Μπύρα 330 4 5', ['Μπύρα 330 4 5 ?']],
+    ['Εσπρέσο 2 - 3 - 7', ['Εσπρέσο 2 - 3 7 ?']], ['Μαργαρίτα 8 - 11 - 15', ['Μαργαρίτα 8, ή 11 € ή 15 €']],
+    ['Παϊδάκια 1½ κιλό 45', ['Παϊδάκια 1½ κιλό 45']], ['Burger 4 E 8', ['Burger 4 E 8']], ['Ρόκα 4 Ε (1,7)', ['Ρόκα 4']],
+  ]) assert.deepEqual(read(raw), want, raw);
+  assert.match(DISHES.look('Κρασί (½ κιλό)').en, /½/); assert.match(DISHES.look('Αρνί ½').en, /½/);
+});
