@@ -60,12 +60,13 @@ function draw() {
   $('one').innerHTML = card(); if (big) fit($('one').firstChild); $('sheet').className = big ? 'full' : k === 'menu' ? 'four' : 'eight'; $('sheet').innerHTML = big ? $('one').innerHTML : card().repeat(T.per);
   const back = k === 'closed' && val('from') && val('to') && val('to') <= val('from'), ok = big ? !!(k === 'hours' ? val('h') : k === 'rules' ? ruled().length : val('to')) && !back && (!val('u') || (!!data() && data().length < 1000)) : !!data() && data().length < 1000; $('pr').disabled = !ok; $('po').disabled = !ok; $('po').hidden = big; $('per').textContent = big ? 'Ένα φύλλο A4' : `${T.per} σε κάθε φύλλο A4${kind() === 'menu' ? ', να τα κόψετε και να τα βάλετε σε διάφανη θήκη' : ''}`; if (!big) $('po').textContent = `Παραγγείλτε ${T.n} ${T.unit}, ${eur(T.price)}`;
   $('pm').textContent = back ? 'Η μέρα που ανοίγετε πρέπει να είναι μετά τη μέρα που κλείνετε.' : k === 'closed' && !val('to') ? 'Διαλέξτε τη μέρα που ανοίγετε ξανά.' : k === 'rules' && ticks().some(x => !timed(x)) ? `Βάλτε ώρα: ${[...F.elements.r].filter(b => b.checked && !timed(b.value)).map(b => `«${b.nextElementSibling.textContent}»`).join(', ')}. Χωρίς ώρα δεν τυπώνεται.` : k === 'rules' && !ticks().length ? 'Διαλέξτε τουλάχιστον έναν κανόνα.' : k === 'hours' && lines().length > LINES ? `Χωράνε ${LINES} γραμμές. Οι υπόλοιπες δεν τυπώνονται.` : val('u') && (!data() || data().length >= 1000) && k !== 'wifi' ? (data() ? 'Ο σύνδεσμος είναι πολύ μεγάλος για QR. Πάρτε σύντομη διεύθυνση.' : secret(val('u')) || 'Αυτός ο σύνδεσμος δεν είναι σωστός.') : '';
-  if (own) store.set('print', state().toString());
+  // what another kind of sheet had stays: the Wi-Fi is not typed again after a notice
+  if (own) { const all = new URLSearchParams(store.get('print', '')); for (const [k, v] of state()) all.set(k, v); store.set('print', all.toString()); }
 }
 // a design that came with a link does not take the place of the visitor's own until they change something
 // «#k=rules» alone only says which sheet: the name and the colour kept here stay
 const given = location.hash.includes('=') ? location.hash.slice(1) : ''; let own = !given; const start = /^k=\w+$/.test(given) ? `${store.get('print', '')}&${given}` : given || store.get('print', ''); const has = Object.hasOwn;
-for (const [k, v] of new URLSearchParams(start)) if (['k', 'n', 'look', 's', 'p', 'u', 'h', 'from', 'to', 'x', 'qa', 'qb', 'qc'].includes(k) && (k !== 'k' || has(KINDS, v)) && (k !== 'look' || has(LOOK, v))) F.elements[k].value = v.slice(0, 1000);
+for (const [k, v] of new URLSearchParams(start)) if (['k', 'n', 'look', 's', 'p', 'u', 'h', 'from', 'to', 'x', 'qa', 'qb', 'qc'].includes(k) && (k !== 'k' || has(KINDS, v)) && (k !== 'look' || has(LOOK, v))) F.elements[k].value = v.slice(0, 9000);
 { const r = new URLSearchParams(start).get('r'); if (r !== null) for (const b of F.elements.r) b.checked = r.split(' ').includes(b.value); }
 // whoever comes from their own page lands on their card, not on the introduction
 if (/^#k=/.test(location.hash)) $('sxedio').scrollIntoView({ behavior: 'instant' });

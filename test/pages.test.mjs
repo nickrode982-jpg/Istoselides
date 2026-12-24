@@ -172,3 +172,8 @@ test('a full stop, a bracket or a star behind a shared link is not part of it', 
   for (const x of ['.', ')', '*', '%20', '"', '&fbclid=abc', ',']) assert.equal(`zAb-c_1234567${x}`.match(re)[0], 'zAb-c_1234567', x);
   assert.equal(''.match(re)[0], '');
 });
+
+test('no field for a link cuts it in silence: what is too long is said, not printed as a QR that opens nothing', () => {
+  for (const [f, h] of pages) for (const [i] of h.matchAll(/<input[^>]*inputmode="url"[^>]*>/g)) assert.ok(+i.match(/maxlength="(\d+)"/)?.[1] >= 2000, f + i);
+  for (const f of ['qr/index.html', 'ektyposi/index.html']) assert.match(text(f), /maxlength="9000"/, f);
+});

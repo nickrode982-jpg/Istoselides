@@ -14,7 +14,7 @@ const draw = () => {
   $('q-card').href = `../ektyposi/#${new URLSearchParams({ k: 'direct', u: kind === 'link' || kind === 'wa' ? t : '' })}`; $('q-card').hidden = !mark || (kind !== 'link' && kind !== 'wa');
   SITE.store.set('qr', { kind, ink, ...Object.fromEntries([...KINDS, 'say'].map(k => [k, $('q-' + k).value])) });
 };
-for (const k of [...KINDS, 'say']) if (typeof kept[k] === 'string') $('q-' + k).value = kept[k].slice(0, 1000);
+for (const k of [...KINDS, 'say']) if (typeof kept[k] === 'string') $('q-' + k).value = kept[k].slice(0, 9000);
 document.querySelectorAll('[data-k]').forEach(b => { b.onclick = () => { kind = b.dataset.k; draw(); }; }); document.querySelectorAll('[data-ink]').forEach(b => { b.onclick = () => { ink = b.dataset.ink; draw(); }; });
 $('q-f').oninput = draw; $('q-f').onsubmit = e => e.preventDefault();
 $('q-png').onclick = async () => { SITE.hit('print'); SITE.save('qr.png', await SITE.png(mark, 2000)); }; $('q-svg').onclick = () => { SITE.hit('print'); SITE.save('qr.svg', new Blob([mark], { type: 'image/svg+xml' })); };
