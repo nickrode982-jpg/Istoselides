@@ -8,9 +8,9 @@ const what = () => { const v = $('q-' + kind).value.trim(); if (kind === 'link')
 const BAD = { link: 'Αυτός ο σύνδεσμος δεν είναι σωστός.', tel: 'Γράψτε και τα 10 ψηφία, από 2 ή 6. Αν δεν είναι ελληνικό, αρχίστε με + και τον κωδικό της χώρας. Αριθμοί 800, 801 και σύντομοι δεν μπαίνουν.', wa: 'Γράψτε ολόκληρο το κινητό. Αν δεν είναι ελληνικό, αρχίστε με + και τον κωδικό της χώρας.', text: '' };
 const draw = () => {
   document.querySelectorAll('[data-k]').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === kind)); document.querySelectorAll('[data-for]').forEach(e => { e.hidden = e.dataset.for !== kind; }); document.querySelectorAll('[data-ink]').forEach(b => b.setAttribute('aria-pressed', b.dataset.ink === ink));
-  const t = what(), v = $('q-' + kind).value, long = new TextEncoder().encode(t).length; mark = t && long <= 1000 ? SITE.svg(t).replace('/><path d=', `/><path fill="${DARK[ink]}" d=`) : '';
+  const t = what(), v = $('q-' + kind).value, long = new TextEncoder().encode(t).length; mark = t && long < 1000 ? SITE.svg(t).replace('/><path d=', `/><path fill="${DARK[ink]}" d=`) : '';
   $('q-out').innerHTML = mark || '<p>Εδώ θα φανεί το QR</p>'; $('q-png').disabled = $('q-svg').disabled = !mark; let read = t; try { read = decodeURI(t); } catch {} $('q-has').textContent = mark ? read : '';
-  $('q-msg').textContent = v.trim() && !t ? (SITE.secret(v) || BAD[kind]) : long > 1000 ? (kind === 'link' ? 'Ο σύνδεσμος είναι πολύ μεγάλος για QR. Βάλτε έναν σύντομο, ολόκληρο.' : 'Είναι πολύ μεγάλο για QR. Γράψτε λιγότερα.') : long > 150 ? 'Όσο πιο πολλά γράφει, τόσο πιο πυκνό γίνεται. Τυπώστε το μεγαλύτερο.' : '';
+  $('q-msg').textContent = v.trim() && !t ? (SITE.secret(v) || BAD[kind]) : long >= 1000 ? (kind === 'link' ? 'Ο σύνδεσμος είναι πολύ μεγάλος για QR. Βάλτε έναν σύντομο, ολόκληρο.' : 'Είναι πολύ μεγάλο για QR. Γράψτε λιγότερα.') : long > 150 ? 'Όσο πιο πολλά γράφει, τόσο πιο πυκνό γίνεται. Τυπώστε το μεγαλύτερο.' : '';
   $('q-card').href = `../ektyposi/#${new URLSearchParams({ k: 'direct', u: kind === 'link' || kind === 'wa' ? t : '' })}`; $('q-card').hidden = !mark || (kind !== 'link' && kind !== 'wa');
   SITE.store.set('qr', { kind, ink, ...Object.fromEntries([...KINDS, 'say'].map(k => [k, $('q-' + k).value])) });
 };

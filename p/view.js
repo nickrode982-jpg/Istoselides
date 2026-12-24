@@ -140,6 +140,8 @@ async function load() {
     navigator.sendBeacon?.(api + 'hit', JSON.stringify({ v: slug }));
   } catch { say(w.off, '', true); }
 }
+// on paper nothing can be tapped open: every part of the guide is printed, and closes again after
+let shut = []; addEventListener('beforeprint', () => { shut = [...page.querySelectorAll('details:not([open])')]; shut.forEach(d => { d.open = true; }); }); addEventListener('afterprint', () => shut.forEach(d => { d.open = false; }));
 if (/&embed\b/.test(location.search)) { document.body.classList.add('embed'); new ResizeObserver(tellSize).observe(page); }
 if (location.search === '?preview') {
   addEventListener('message', e => { if (e.source !== parent || e.origin !== location.origin) return; const d = DOC.clean(e.data?.doc); if (!d) return; const fresh = !doc || doc.t !== d.t; doc = d; mark = true; if (e.data.lang) lang = e.data.lang; if (fresh || !doc.langs.includes(lang)) lang = doc.langs.includes(lang) ? lang : doc.langs[0]; const y = scrollY; draw(); scrollTo({ top: y, behavior: 'instant' }); });

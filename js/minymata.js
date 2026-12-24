@@ -43,7 +43,7 @@ globalThis.GUEST = { M, L, say, used, sum };
 
 if (globalThis.document?.getElementById('msg-f')) {
   const $ = i => document.getElementById(i), F = [...'nsadiomtlrwpxeu'], OWN = [...'siomtlrw'], q = s => [...document.querySelectorAll(s)], kept = SITE.store.get('minymata') || {};
-  const ask = new URLSearchParams(location.search), asked = ask.get('m'); let kind = Object.hasOwn(M, asked) ? asked : 'yes', lang = 'en'; OWN.forEach(k => { if (typeof kept[k] === 'string') $('g-' + k).value = kept[k].slice(0, 2000); }); $('g-platform').checked = kept.platform === true;
+  const ask = new URLSearchParams(location.search), asked = ask.get('m'); let kind = Object.hasOwn(M, asked) ? asked : 'yes', lang = 'en'; OWN.forEach(k => { if (typeof kept[k] === 'string') $('g-' + k).value = kept[k].slice(0, 9000); }); $('g-platform').checked = kept.platform === true;
   // what telos/ worked out
   for (const k of ['a', 'd']) $('g-' + k).value = ask.get(k) || ''; if (sum(ask.get('x'))) $('g-x').value = ask.get('x').slice(0, 12);
   const offer = v => ['p', 'x', 'e'].some(k => v[k] && !sum(v[k])) ? 'Γράψτε τα ποσά με αριθμούς, π.χ. 480.' : !v.p ? 'Βάλτε την τιμή για να μπει στο μήνυμα.' : !v.platform && sum(v.e) > sum(v.p) ? 'Η προκαταβολή είναι μεγαλύτερη από την τιμή.' : v.u && v.u < new Date().toLocaleDateString('sv') ? 'Η μέρα που λήγει η προσφορά έχει περάσει.' : v.u && v.a && v.u > v.a ? 'Η προσφορά λήγει μετά την άφιξη.' : v.a && v.a < new Date().toLocaleDateString('sv') ? 'Η άφιξη που γράψατε έχει περάσει.' : '';

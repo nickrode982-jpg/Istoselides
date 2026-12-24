@@ -165,7 +165,8 @@ test('every page colours the bar of the browser like its header', () => {
 test('on paper every colour a look sets has a dark or white value, so nothing prints pale', () => {
   const s = text('p/view.css'), print = s.slice(s.indexOf('@media print')), looks = [...s.slice(0, s.indexOf('@media print')).matchAll(/^\[data-look=\w+\]\{(.*)\}/gm)].map(m => m[1]);
   assert.ok(looks.length > 2);
-  for (const l of looks) for (const [, v] of l.matchAll(/(--[a-z]+):#/g)) assert.ok(v === '--tint' || print.includes(v + ':#'), v);
+  for (const l of looks) for (const [, v] of l.matchAll(/(--[a-z]+):#/g)) assert.ok(print.includes(v + ':#'), v);
+  assert.match(text('p/view.js'), /'beforeprint'.*open = true/, 'closed parts of a guide are printed too');
 });
 
 test('a full stop, a bracket or a star behind a shared link is not part of it', () => {
@@ -176,5 +177,5 @@ test('a full stop, a bracket or a star behind a shared link is not part of it', 
 
 test('no field for a link cuts it in silence: what is too long is said, not printed as a QR that opens nothing', () => {
   for (const [f, h] of pages) for (const [i] of h.matchAll(/<input[^>]*inputmode="url"[^>]*>/g)) assert.ok(+i.match(/maxlength="(\d+)"/)?.[1] >= 2000, f + i);
-  for (const f of ['qr/index.html', 'ektyposi/index.html']) assert.match(text(f), /maxlength="9000"/, f);
+  for (const f of ['qr/index.html', 'ektyposi/index.html', 'minymata/index.html']) assert.match(text(f), /maxlength="9000"/, f);
 });
