@@ -240,3 +240,12 @@ test('headings with sizes stop at the next section, and only rising prices are s
   assert.equal(DISHES.odd(parse('Κρασί (μισό κιλό)\nΛευκό 5 / 5,50')).length, 1);
   for (const x of ['Προζυμένιο ψωμί φέτα', 'Ζαμπόν γαλοπούλα', 'Κολοκύθι πίτα', 'Τυρί κρέμα', 'Βούτυρο φιστίκι']) assert.equal(DISHES.look(x), undefined, x);
 });
+test('narrow rules: bottles and kilos, half kilos, prices under a name, what a pizza has on it', () => {
+  const read = raw => parse(raw).flatMap(c => c.i).map(d => `${d.n.el} ${d.p}${d.kg ? '/kg' : ''}`);
+  for (const [raw, ...want] of [
+    ['Κρασί μπουκάλι 12 κιλό 8', 'Κρασί (μπουκάλι) 12', 'Κρασί (κιλό) 8'], ['Πατάτες 0,5 κιλό 1 1 κιλό 2', 'Πατάτες (0,5kg) 1', 'Πατάτες (1 κιλό) 2'], ['Ντομάτες 0,50 κιλό 1', 'Ντομάτες 0,50kg 1'],
+    ['Φάβα 5\nΚατσικάκι λαδορίγανη\n14/18\nΧόρτα 4', 'Φάβα 5', 'Κατσικάκι λαδορίγανη 14', 'Χόρτα 4'], ['Ταβέρνα Ο Νίκος\n12.00/24.00\nΦάβα 5', 'Φάβα 5'], ['Ταβέρνα Ο Νίκος\n12/24\nΦάβα 5', 'Φάβα 5'],
+    ...['με μοτσαρέλα και βασιλικό', 'πλούσιο τυρί', 'Σάλτσα σπιτική, μοτσαρέλα', 'Με μοτσαρέλα'].map(d => [`Πίτσες (μικρή / μεγάλη)\nΜαργαρίτα 8 / 11\n${d}\nΣπέσιαλ 9 / 13`, 'Μαργαρίτα (μικρή) 8', 'Μαργαρίτα (μεγάλη) 11', 'Σπέσιαλ (μικρή) 9', 'Σπέσιαλ (μεγάλη) 13']),
+  ]) assert.deepEqual(read(raw), want, raw);
+  const raw = 'Ορεκτικά\n*Γαρίδες 14€\nΦάβα 5€\n*κατεψυγμένο', g = parse(raw); assert.deepEqual([g.note, DISHES.missed(raw, g)], [undefined, ['*κατεψυγμένο']]);
+});

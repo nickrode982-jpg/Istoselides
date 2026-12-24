@@ -69,6 +69,8 @@ test('the asterisk of frozen dishes goes through the table of allergens to the m
   await import('../js/doc.js'); await import('../js/dishes.js'); await import('../js/allergens.js'); const { read, menu } = globalThis.ALLERGENS;
   const r = read('Θαλασσινά\nΓαύρος τηγανητός 8€ *\nΚαλαμάρι* 9€\n*Φάβα 5€*\n*κατεψυγμένο'), m = menu('Κύμα', r.yes.map(x => ({ ...x, a: [], no: true })), r.star);
   assert.deepEqual([r.yes.map(x => x.n), r.no.length, r.star], [['Γαύρος τηγανητός*', 'Καλαμάρι*', 'Φάβα'], 0, true]); assert.match(m.note.el, /αστερίσκο/);
+  // a dish that begins with an asterisk is a dish; a legend with no marked dish is asked about
+  for (const [t, yes, no] of [['Φάβα 5€\n* Κατεψυγμένα καλαμαράκια 9€\nΧόρτα 4€', ['Φάβα', 'Κατεψυγμένα καλαμαράκια', 'Χόρτα'], 0], ['Φάβα\n*Κατεψυγμένες γαρίδες', ['Φάβα', 'Κατεψυγμένες γαρίδες'], 0], ['*Γαρίδες 14€\nΦάβα 5€\n* κατεψυγμένα', ['Γαρίδες', 'Φάβα'], 1], ['Γαρίδες** 14€\n* κατεψυγμένα', ['Γαρίδες*'], 0]]) { const x = read(t); assert.deepEqual([x.yes.map(y => y.n), x.no.length], [yes, no], t); }
   assert.equal(menu('Κύμα', read('Φάβα 5€').yes.map(x => ({ ...x, a: [], no: true })), false).note?.el || '', '');
 });
 test('no line of a pasted menu disappears from the table of allergens', async () => {
