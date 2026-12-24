@@ -5,11 +5,13 @@ const $ = i => document.getElementById(i), esc = s => String(s ?? '').replace(/[
 const AL = [['Γλουτένη', 'Gluten'], ['Καρκινοειδή', 'Crustaceans'], ['Αυγά', 'Eggs'], ['Ψάρι', 'Fish'], ['Αράπικα φιστίκια', 'Peanuts'], ['Σόγια', 'Soya'], ['Γάλα', 'Milk'], ['Ξηροί καρποί', 'Nuts'], ['Σέλινο', 'Celery'], ['Μουστάρδα', 'Mustard'], ['Σουσάμι', 'Sesame'], ['Θειώδη', 'Sulphites'], ['Λούπινο', 'Lupin'], ['Μαλάκια', 'Molluscs']];
 // what is pasted, line by line: yes = dishes, no = lines to ask about. A title is taken for one without a question only when a dish stands right under it
 const one = l => DISHES.groups[0].i.find(d => DOC.plain(d.el) === DOC.plain(l.replace(/[:\s]+$/, '')))?.el || (/^κυριως:?$/.test(DOC.plain(l)) ? 'Κυρίως' : undefined), name = l => one(l) || (/ (?:και|&) /i.test(l) && l.split(/ (?:και|&) /i).every(one) ? l.replace(/[:\s]+$/, '') : undefined), bare = s => DOC.plain(s).replace(/ευρω|[^α-ωa-z]/g, '');
-const read = raw => { const all = raw.split('\n').map(x => x.replace(/^[\s\-–•*·=_#]+|[\s*=_#]+$/g, '')), lines = all.filter(x => /[α-ωa-z]{2}/i.test(DOC.plain(x))), no = [], row = (n, g, w = DISHES.find(n) || {}) => ({ n: n.trim().slice(0, 100), g, e: w.en || '', de: w.de || '', fr: w.fr || '' }); let g = '', at = 0;
+// «*κατεψυγμένο» at the foot says what the asterisk beside a dish means: it is no dish, and the asterisk stays. Around a whole line («*Σαλάτες*») it is only bold
+const LEGEND = /^\s*\(?\*+\)?\s*[:=]?\s*(?:τα\s+)?κατεψ/;
+const read = raw => { const rows = raw.split('\n'), star = rows.some(x => LEGEND.test(DOC.plain(x))), all = rows.filter(x => !LEGEND.test(DOC.plain(x))).map(x => x.replace(/^\s*\*.*\*\s*$/.test(x) || !/\*\s*$/.test(x) || !star ? /^[\s\-–•*·=_#]+|[\s*=_#]+$/g : /^[\s\-–•*·=_#]+|[\s=_#]+$/g, '')), lines = all.filter(x => /[α-ωa-z]{2}/i.test(DOC.plain(x))), no = [], row = (n, g, w = DISHES.find(n) || {}) => ({ n: n.trim().slice(0, 100), g, e: w.en || '', de: w.de || '', fr: w.fr || '' }); let g = '', at = 0;
   // «Τοστ» over «Φάβα» may be a toast without its price; over «Τοστ με τυρί» it is a title
   const heads = (l, next) => next && !name(next) && !(DISHES.isDish(l) && !bare(next).includes(bare(l).slice(0, 4)) && DISHES.find(next.replace(/\s*\d.*$/, '')));
   const found = /\d/.test(raw) ? DISHES.parse(all.join('\n')).flatMap(x => x.i.map(i => ({ ...row(i.n.el, x.n.el === 'Κατάλογος' ? '' : x.n.el, i.n), d: i.d, p: i.p, kg: i.kg === true }))).filter(x => x.n) : [];
-  if (!found.length) { const yes = []; lines.forEach((l, i) => { if (!name(l)) return yes.push(row(l, g)); if (!heads(l, lines[i + 1])) no.push(row(l, g)); g = name(l); }); return { yes, no }; }
+  if (!found.length) { const yes = []; lines.forEach((l, i) => { if (!name(l)) return yes.push(row(l, g)); if (!heads(l, lines[i + 1])) no.push(row(l, g)); g = name(l); }); return { yes, no, star }; }
   // a line with a number holds the dish whose name is in it, unless a later line is that very name; without a number it has to be the name itself, or «Φέτα ψητή» would hide behind «Φέτα 4»
   const same = (l, x) => bare(l) === bare(x.n), from = (l, x) => { const c = bare(x.n.replace(/\s*\([^)]*\)$/, '')); return same(l, x) || (/\d/.test(l) && !!c && bare(l).includes(c)); };
   lines.forEach((l, n) => { const rest = lines.slice(n + 1); let k = found.findIndex((x, i) => i >= at && from(l, x)); if (k >= 0 && !same(l, found[k]) && rest.some(m => same(m, found[k]))) k = -1;
@@ -17,19 +19,19 @@ const read = raw => { const all = raw.split('\n').map(x => x.replace(/^[\s\-–�
     if (k >= 0 && !/\d/.test(l)) { const x = found[k], later = rest.filter(m => /\d/.test(m) && same(m, x)).length; if (later && later >= found.slice(k).filter(y => bare(y.n) === bare(x.n)).length) k = -1; }
     if (k < 0) { const title = name(l) && heads(l, lines[n + 1]); if (!title) no.push(row(l, g)); g = found.slice(at).find(x => bare(x.g) && bare(x.g) === bare(l))?.g || (title ? name(l) : g); return; }
     g = found[k].g; at = k + 1; while (found[at] && /\d/.test(l) && found[at].g === g && from(l, found[at]) && !rest.some(m => from(m, found[at]))) at++; });
-  return { yes: found, no }; };
+  return { yes: found, no, star }; };
 // the same dishes, prices and ticks as a menu for the builder, which counts the fourteen from 1
-const menu = (n, list) => { const g = []; for (const x of list) { if (!g.length || g.at(-1).k !== x.g) { const el = x.g || (g.length ? 'Άλλα' : 'Κατάλογος'); g.push({ k: x.g, n: { ...(DISHES.find(el, true) || (x.g ? {} : { en: 'More', de: 'Weiteres', fr: 'Autres' })), el }, i: [] }); } g.at(-1).i.push({ n: { el: x.n, en: x.e, de: x.de, fr: x.fr }, d: x.d, p: x.p, kg: x.kg, al: x.a.map(i => i + 1) }); }
-  return DOC.clean({ t: 'menu', n, langs: DOC.LANGS, g }); };
+const menu = (n, list, star) => { const g = []; for (const x of list) { if (!g.length || g.at(-1).k !== x.g) { const el = x.g || (g.length ? 'Άλλα' : 'Κατάλογος'); g.push({ k: x.g, n: { ...(DISHES.find(el, true) || (x.g ? {} : { en: 'More', de: 'Weiteres', fr: 'Autres' })), el }, i: [] }); } g.at(-1).i.push({ n: { el: x.n, en: x.e, de: x.de, fr: x.fr }, d: x.d, p: x.p, kg: x.kg, al: x.a.map(i => i + 1) }); }
+  return DOC.clean({ t: 'menu', n, langs: DOC.LANGS, g, ...(star && { note: DISHES.parse('Φάβα 5\n*κατεψυγμένο').note }) }); };
 globalThis.ALLERGENS = { read, menu, AL };
 
 if (globalThis.document?.getElementById('a-f')) {
-const MAX = 120, KEY = 'allergens'; let list = [], out = [], open = 0;
+const MAX = 120, KEY = 'allergens'; let list = [], out = [], open = 0, star = false;
 // out = lines that were pasted and are not in the table: the owner says for each whether it is a dish, and until then nothing is printed
 const load = () => { const k = SITE.store.get(KEY) || {}, row = x => ({ n: x.n.slice(0, 100), g: typeof x.g === 'string' ? x.g.slice(0, 80) : '', ...Object.fromEntries(['e', 'de', 'fr'].map(l => [l, typeof x[l] === 'string' ? x[l].slice(0, 160) : ''])), d: x.d && typeof x.d === 'object' ? x.d : {}, p: Number.isFinite(x.p) ? x.p : null, kg: x.kg === true }), all = a => Array.isArray(a) ? a.filter(x => x && typeof x.n === 'string') : [];
-  list = all(k.list).slice(0, MAX).map(x => ({ ...row(x), a: Array.isArray(x.a) ? x.a.filter(i => AL[i]) : [], no: x.no === true })); out = all(k.out).slice(0, 300).map(row); $('a-n').value = typeof k.name === 'string' ? k.name.slice(0, 60) : ''; };
+  list = all(k.list).slice(0, MAX).map(x => ({ ...row(x), a: Array.isArray(x.a) ? x.a.filter(i => AL[i]) : [], no: x.no === true })); out = all(k.out).slice(0, 300).map(row); star = k.star === true; $('a-n').value = typeof k.name === 'string' ? k.name.slice(0, 60) : ''; };
 const done = x => x.no || x.a.length > 0, says = x => x.no ? 'Κανένα από τα 14' : x.a.length ? AL.filter((_, i) => x.a.includes(i)).map(a => a[0]).join(', ') : 'Δεν το έχετε σημειώσει';
-const save = () => SITE.store.set(KEY, list.length || out.length || $('a-n').value ? { name: $('a-n').value, list, out } : null);
+const save = () => SITE.store.set(KEY, list.length || out.length || $('a-n').value ? { name: $('a-n').value, list, out, star } : null);
 function sheet() {
   const left = list.filter(x => !done(x)).length; $('a-tools').hidden = !list.length; $('a-pr').disabled = $('a-menu').disabled = !list.length || left > 0 || out.length > 0;
   $('a-out').hidden = !out.length; $('a-out').innerHTML = out.length ? `<h3>Είναι πιάτα κι αυτά;</h3><p class="hint">Δεν είχαν τιμή ή μοιάζουν με τίτλο. Πατήστε όσα είναι πιάτα.</p><div class="chips">${out.map((x, k) => `<button type="button" class="pill" data-o="${k}">${esc(x.n)}</button>`).join('')}</div><div class="acts"><button type="button" class="btn o" data-rest>${out.length === 1 ? 'Δεν είναι πιάτο' : 'Τα υπόλοιπα δεν είναι πιάτα'}</button></div>` : '';
@@ -49,10 +51,10 @@ $('a-list').onclick = e => { const d = row(e); if (!d) return; const k = +d.data
   if (e.target.matches('[data-del]')) { list.splice(k, 1); open = Math.min(k, list.length - 1); save(); draw(); ($('a-list').children[open]?.querySelector('summary') || $('a-t')).focus(); } };
 // what is pasted is added; a dish that is already there keeps its ticks. The same name in two sections is two dishes
 const key = x => DOC.plain(x.g + '|' + x.n);
-$('a-add').onclick = () => { if (list.length && !$('a-t').value.trim()) return $('a-t').focus(); const { yes, no } = read($('a-t').value), names = new Set(list.map(x => DOC.plain(x.n))), have = new Set(list.map(key)), fresh = yes.filter(x => !have.has(key(x)) && (x.g || !names.has(DOC.plain(x.n))) && have.add(key(x))), room = fresh.slice(0, MAX - list.length), was = new Set([...have, ...out.map(key)]), ask = no.filter(x => !was.has(key(x)) && was.add(key(x)));
+$('a-add').onclick = () => { if (list.length && !$('a-t').value.trim()) return $('a-t').focus(); const { yes, no, star: said } = read($('a-t').value), names = new Set(list.map(x => DOC.plain(x.n))), have = new Set(list.map(key)), fresh = yes.filter(x => !have.has(key(x)) && (x.g || !names.has(DOC.plain(x.n))) && have.add(key(x))), room = fresh.slice(0, MAX - list.length), was = new Set([...have, ...out.map(key)]), ask = no.filter(x => !was.has(key(x)) && was.add(key(x)));
   if (fresh.length > room.length) { $('a-msg').textContent = `Χωράνε ως ${MAX} πιάτα και αυτά είναι ${list.length + fresh.length}. Κάντε δύο πίνακες, π.χ. φαγητά και ποτά.`; return; }
   if (!room.length && !ask.length) { $('a-msg').textContent = yes.length ? 'Τα έχετε ήδη στη λίστα.' : 'Γράψτε ένα πιάτο σε κάθε γραμμή.'; return; }
-  open = list.length; list.push(...room.map(x => ({ ...x, a: [], no: false }))); out.push(...ask); $('a-t').value = ''; $('a-msg').textContent = `${room.length === 1 ? 'Μπήκε 1 πιάτο' : `Μπήκαν ${room.length} πιάτα`}.${yes.length > fresh.length ? ` ${yes.length - fresh.length === 1 ? 'Το 1 υπήρχε' : `Τα ${yes.length - fresh.length} υπήρχαν`} ήδη.` : ''}${ask.length ? ` Για ${ask.length === 1 ? 'μία γραμμή' : ask.length + ' γραμμές'} σας ρωτάω πιο κάτω.` : ''}`; save(); draw();
+  star ||= said; open = list.length; list.push(...room.map(x => ({ ...x, a: [], no: false }))); out.push(...ask); $('a-t').value = ''; $('a-msg').textContent = `${room.length === 1 ? 'Μπήκε 1 πιάτο' : `Μπήκαν ${room.length} πιάτα`}.${yes.length > fresh.length ? ` ${yes.length - fresh.length === 1 ? 'Το 1 υπήρχε' : `Τα ${yes.length - fresh.length} υπήρχαν`} ήδη.` : ''}${ask.length ? ` Για ${ask.length === 1 ? 'μία γραμμή' : ask.length + ' γραμμές'} σας ρωτάω πιο κάτω.` : ''}`; save(); draw();
   const to = ask.length ? $('a-out') : $('a-list').children[open]; (ask.length ? to.querySelector('.pill') : to.querySelector('summary')).focus({ preventScroll: true }); to.scrollIntoView({ block: 'center' }); };
 // a line that turns out to be a dish goes after the others of its section
 // If it had been taken for the title of the dishes under it, they lose that title
@@ -63,8 +65,8 @@ addEventListener('storage', e => { if (e.key === 'kato-' + KEY || e.key === null
 $('a-n').oninput = () => { save(); sheet(); }; $('a-f').onsubmit = e => e.preventDefault();
 $('a-pr').onclick = () => { SITE.hit('print'); print(); };
 // a new draft in the menu builder, beside whatever is already there
-$('a-menu').onclick = e => { e.target.disabled = true; const id = '~' + Date.now(); if (SITE.store.set('draft-menu-' + id, { doc: menu($('a-n').value, list), page: null, dirty: false }) === false) { e.target.disabled = false; return; } SITE.store.set('now-menu', id); try { sessionStorage.setItem('kato-now-menu', id); } catch {} location.href = '../katalogos/#build'; };
-let sure; $('a-0').onclick = e => { if (!sure) { e.target.textContent = 'Σίγουρα; Πατήστε ξανά'; sure = setTimeout(() => { sure = 0; e.target.textContent = 'Σβήστε τα όλα'; }, 4000); return; } clearTimeout(sure); sure = 0; e.target.textContent = 'Σβήστε τα όλα'; list = []; out = []; save(); draw(); $('a-t').focus(); };
+$('a-menu').onclick = e => { e.target.disabled = true; const id = '~' + Date.now(); if (SITE.store.set('draft-menu-' + id, { doc: menu($('a-n').value, list, star), page: null, dirty: false }) === false) { e.target.disabled = false; return; } SITE.store.set('now-menu', id); try { sessionStorage.setItem('kato-now-menu', id); } catch {} location.href = '../katalogos/#build'; };
+let sure; $('a-0').onclick = e => { if (!sure) { e.target.textContent = 'Σίγουρα; Πατήστε ξανά'; sure = setTimeout(() => { sure = 0; e.target.textContent = 'Σβήστε τα όλα'; }, 4000); return; } clearTimeout(sure); sure = 0; e.target.textContent = 'Σβήστε τα όλα'; list = []; out = []; star = false; save(); draw(); $('a-t').focus(); };
 load(); draw();
 }
 }

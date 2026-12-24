@@ -201,7 +201,7 @@ test('sizes said once in the heading, a plus before the price, names made of wha
 });
 test('no long odd line keeps the page waiting', () => {
   const start = performance.now();
-  for (const u of ['(½)2 ', '5 / ','5€ / ', '(μικρή) 5 ', 'μικρή / ', 'μισό 5 κιλό ', '0,75 λίτρο ', '8 11 ', '(1,3) ', 'ζαμπόν τυρί ']) for (const n of [30, 45]) for (const end of ['x', '5€']) parse(`Πίτσες (μικρή / μεγάλη)\nΠίτσες ${u.repeat(n)}${end}\nΦάβα 5`);
+  for (const u of ['(½)2 ', 'μισό κιλό ', '5 / ','5€ / ', '(μικρή) 5 ', 'μικρή / ', 'μισό 5 κιλό ', '0,75 λίτρο ', '8 11 ', '(1,3) ', 'ζαμπόν τυρί ']) for (const n of [30, 45]) for (const end of ['x', '5€']) parse(`Πίτσες (μικρή / μεγάλη)\nΠίτσες ${u.repeat(n)}${end}\nΦάβα 5`);
   assert.ok(performance.now() - start < 5000);
 });
 test('numbered menus keep the asterisk of frozen dishes, and €3/€5 is two prices', () => {
@@ -212,7 +212,7 @@ test('numbered menus keep the asterisk of frozen dishes, and €3/€5 is two pr
 test('kinds and sizes with a price each: kilo, grams, pieces and codes stay what they are', () => {
   const read = t => { const raw = `Ορεκτικά\n${t}\nΤζατζίκι 4€`, g = parse(raw); return g.flatMap(c => c.i).slice(0, -1).map(d => `${d.n.el} ${d.p}${d.kg ? '/kg' : ''}`); };
   for (const [t, ...out] of [
-    ['Ψάρι (φρέσκο) 60€ (κατεψυγμένο) 40€ το κιλό', 'Ψάρι (φρέσκο) 60/kg', 'Ψάρι (κατεψυγμένο) 40/kg'], ['Παϊδάκια (μερίδα) 12€ (κιλό) 34€', 'Παϊδάκια (μερίδα) 12', 'Παϊδάκια (κιλό) 34'],
+    ['Ψάρι (φρέσκο) 60€ (κατεψυγμένο) 40€ το κιλό', 'Ψάρι (φρέσκο) 60', 'Ψάρι (κατεψυγμένο) 40/kg'], ['Παϊδάκια (μερίδα) 12€ (κιλό) 34€', 'Παϊδάκια (μερίδα) 12', 'Παϊδάκια (κιλό) 34'],
     ['Λουκουμάδες 1.000 τεμ 300€', 'Λουκουμάδες 1.000 τεμ 300'], ['Κοτόπουλο μισό 6 ολόκληρο 11', 'Κοτόπουλο (μισό) 6', 'Κοτόπουλο (ολόκληρο) 11'], ['Πίτσα ατομική 7 οικογενειακή 14', 'Πίτσα (ατομική) 7', 'Πίτσα (οικογενειακή) 14'],
     ['Τσιπούρα 300γρ 14 500γρ 20', 'Τσιπούρα (300γρ) 14', 'Τσιπούρα (500γρ) 20'], ['Burger 180g 9 200g 11', 'Burger (180g) 9', 'Burger (200g) 11'], ['Σουβλάκι τεμ 2 μερίδα 8', 'Σουβλάκι (τεμ) 2', 'Σουβλάκι (μερίδα) 8'],
     ['Κρασί ¾ 7 ½ 5', 'Κρασί (3/4) 7', 'Κρασί (½) 5'], ['Μπριζόλα 28 κιλό (4)', 'Μπριζόλα 28/kg'], ['Μπριζόλα 28,50 κιλό 4', 'Μπριζόλα 28.5/kg'], ['Μπριζόλα 28€ κιλό (4)', 'Μπριζόλα 28/kg'], ['Κρασί 1 κιλό 8', 'Κρασί 8/kg'],
@@ -225,4 +225,17 @@ test('one line that cannot be read does not take the menu with it, and is shown 
   try { String.prototype.match = function (re) { if (/κρακατ/i.test(this)) throw new TypeError('planted'); return match.call(this, re); };
     const g = parse(raw); assert.deepEqual(g.flatMap(c => c.i).map(d => `${d.n.el} ${d.p}`), ['Φάβα 5', 'Τζατζίκι 4']); assert.deepEqual(DISHES.missed(raw, g), ['Κρακατούκα 7']); assert.equal(DISHES.look('Κρακατούκα'), undefined);
   } finally { String.prototype.match = match; }
+});
+test('headings with sizes stop at the next section, and only rising prices are sizes', () => {
+  const read = raw => parse(raw).map(c => [c.n.el, ...c.i.map(d => `${d.n.el} ${d.p}${d.kg ? '/kg' : ''}`)]);
+  for (const [raw, ...want] of [
+    ['Πίτσες (μικρή / μεγάλη)\nΜαργαρίτα 8 / 11\nΚαφέδες, ροφήματα\nΕσπρέσο 2 / 3', ['Πίτσες', 'Μαργαρίτα (μικρή) 8', 'Μαργαρίτα (μεγάλη) 11'], ['Καφέδες, ροφήματα', 'Εσπρέσο 2']],
+    ['Κρασιά (ποτήρι / μπουκάλι)\nΑσύρτικο 5 / 22\nΡετσίνα 500 5', ['Κρασιά', 'Ασύρτικο (ποτήρι) 5', 'Ασύρτικο (μπουκάλι) 22', 'Ρετσίνα 500 5']],
+    ['πίτσες (μικρή / μεγάλη)\nμαργαρίτα 8 / 11\nσαλάτες\nρόκα 5 / 9', ['πίτσες', 'μαργαρίτα (μικρή) 8', 'μαργαρίτα (μεγάλη) 11'], ['σαλάτες', 'ρόκα 5']],
+    ['Ταβέρνα Ο Νίκος\n5/12\nΦάβα 5', ['5/12', 'Φάβα 5']], ['Ορεκτικά\nΤσίπουρο 0,05 λίτρα 2\nΜπύρα 0,45 λίτρα 5\nΚαρπούζι 0,80 κιλό 1', ['Ορεκτικά', 'Τσίπουρο 0,05lt 2', 'Μπύρα 0,45lt 5', 'Καρπούζι 0.8/kg']],
+    ['Ορεκτικά\nΑστακός (με μακαρόνια) 25€ (ψητός) 90€ το κιλό\nΚρασί (½, 1lt) 5/9 (12)', ['Ορεκτικά', 'Αστακός (με μακαρόνια) 25', 'Αστακός (ψητός) 90/kg', 'Κρασί (½) 5', 'Κρασί (1lt) 9']],
+  ]) assert.deepEqual(read(raw), want, raw);
+  assert.equal(DISHES.odd(parse('Ορεκτικά\nΨωμί (φέτα) 1€ (καρβέλι) 4€ το κιλό')).length, 1);
+  assert.equal(DISHES.odd(parse('Κρασί (μισό κιλό)\nΛευκό 5 / 5,50')).length, 1);
+  for (const x of ['Προζυμένιο ψωμί φέτα', 'Ζαμπόν γαλοπούλα', 'Κολοκύθι πίτα', 'Τυρί κρέμα', 'Βούτυρο φιστίκι']) assert.equal(DISHES.look(x), undefined, x);
 });
