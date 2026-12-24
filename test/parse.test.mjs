@@ -138,7 +138,7 @@ test('a known dish with known things in it is translated', () => {
   assert.equal(of('Λουκουμάδες με μέλι και κανέλα')[0], 'Loukoumades with honey and cinnamon');
   assert.deepEqual(of('Μπιφτέκι με πατάτες').slice(0, 2), ['Bifteki (grilled minced meat patty) with potatoes', 'Bifteki (gegrilltes Hacksteak), Kartoffeln']);
   assert.equal(of('Γεμιστά με ρύζι')[0], undefined);
-  for (const [x, en] of [['Αρνί (½ κιλό)', 'Lamb (½ kg)'], ['Αρνί (1/4 κιλό)', 'Lamb (¼ kg)'], ['Αρνί (1 κιλό)', 'Lamb (1 kg)'], ['Κρασί (½ λίτρο)', 'Wine (½ l)'], ['Χοιρινό 1 τεμ', 'Pork (1 piece)']]) assert.equal(of(x)[0], en, 'half a portion is never sold as a whole one');
+  for (const [x, en] of [['Αρνί (½ κιλό)', 'Lamb (½ kg)'], ['Αρνί (1/4 κιλό)', 'Lamb (¼ kg)'], ['Αρνί (1 κιλό)', 'Lamb (1 kg)'], ['Κρασί (½ λίτρο)', 'Wine (½ l)'], ['Χοιρινό 1 τεμ', 'Pork (1 piece)'], ['Σουβλάκι χοιρινό τεμ', 'Pork souvlaki skewer (per piece)']]) assert.equal(of(x)[0], en, 'half a portion is never sold as a whole one');
   assert.equal(of('Χωριάτικο')[0], 'Country bread', 'the bread, not the salad');
   assert.equal(of('Χωριάτικη')[0].slice(0, 11), 'Greek salad');
   assert.deepEqual(of('Ομελέτα με κάτι άγνωστο'), [undefined, undefined, undefined]);
@@ -168,4 +168,9 @@ test('a menu in capitals, or typed without accents, is read like the same menu w
   for (const r of ['Κατάλογος\nΧωριάτικη μικρή 5 μεγάλη 8', 'Κατάλογος\nΑρνί τέταρτο κιλό 8€\nΠαϊδάκια 30€ το κιλό', 'Κατάλογος\nΚρασί ποτήρι 4€ καράφα 9€ μπουκάλι 18€\nΚρασί μισό λίτρο 5€ 1 λίτρο 9€', 'Κατάλογος\nΛουκουμάδες 6 τεμάχια 4€ 12 τεμάχια 7€\nΠαγωτό 1 μπάλα 2€ 2 μπάλες 3,50€', 'Κατάλογος\nΤσιπούρα για 2 άτομα 30€\nΚαλαμαράκια κατεψυγμένα 9€', 'Ψάρια\nΤσιπούρα 14\nΚρέατα\nΜπριζόλα χοιρινή 9']) {
     const want = read(r), bare = DOC.plain(r).normalize('NFC'); assert.ok(want.every(x => x.split(',')[1]), r); assert.deepEqual(read(bare), want, bare); assert.deepEqual(read(bare.toUpperCase()), want, bare.toUpperCase());
   }
+});
+
+test('what stands at the foot of a menu is no dish, in capitals either', () => {
+  for (const x of ['Οι τιμές συμπεριλαμβάνουν ΦΠΑ', 'Τηλ. 22850 12345', 'Αγορανομικός υπεύθυνος: Ιωάννης Π.', 'Καλή όρεξη', 'Το κατάστημα διαθέτει δελτία παραπόνων', 'Ευχαριστούμε', 'Διεύθυνση: Παραλία 3'])
+    for (const t of [x, x.toUpperCase(), DOC.plain(x).normalize('NFC').toUpperCase(), DOC.plain(x)]) { const raw = `Ορεκτικά\nΦάβα 5\n${t}`, g = parse(raw); assert.deepEqual([g.flatMap(c => c.i).length, g[0].i[0].d.el, DISHES.missed(raw, g)], [1, undefined, []], t); }
 });
