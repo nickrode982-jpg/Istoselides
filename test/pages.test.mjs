@@ -140,3 +140,9 @@ test('rows pasted from a spreadsheet: the name is found in any column, and nothi
   assert.deepEqual(read('Κατάλυμα Μαρία\t6912345678\nΒίλα Ελένη\t6912345679'), ['Κατάλυμα Μαρία/0/6912345678', 'Βίλα Ελένη/0/6912345679']);
   assert.deepEqual(read('Α/Α\tΤίτλος\tΠόλη\n1\tΒίλα Α\tΧανιά\n\t\t22860 12345'), ['Βίλα Α/0/1, Χανιά', '22860 12345/0/']);
 });
+
+test('a phone in the note of a place can be called, any other number not', () => {
+  const phone = new Function(`${text('js/office.js').match(/const phone = .*/)[0]} return phone;`)();
+  assert.equal(phone('Νάξος, 698 123 4567'), '698 123 4567'); assert.equal(phone('+30 22860-12345, μετά τις 5'), '+30 22860-12345'); assert.equal(phone('00306981234567'), '00306981234567');
+  for (const t of ['', '123456789012345', 'τον Μάιο 2027', '698 123', '+44 2071234567']) assert.equal(phone(t), undefined, t);
+});
