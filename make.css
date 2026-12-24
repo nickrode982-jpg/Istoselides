@@ -147,3 +147,6 @@ body.prints #sheet.alt{display:block;width:186mm;margin:0;outline:0;color:#000;f
 #o-msg{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:9;margin:0;width:max-content;max-width:calc(100vw - 32px);padding:14px 22px;border-radius:10px;background:var(--night);color:#fff}#o-msg:empty{padding:0}
 #read:focus,#b-body:focus,#office:focus{outline:0}.wrong{display:block;margin-top:8px;color:var(--shut);font-weight:600}
 @media(forced-colors:active){.chip input:checked+span,.pill[aria-pressed=true],.days [aria-pressed=true],.looks [aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText}}
+/* what a new customer sends */
+.facts .pair{margin-top:20px;row-gap:0}.facts h3{margin-top:36px}.facts .pair>div:first-child>h3:first-child{margin-top:0}.facts .acts{margin-top:32px}
+@media(min-width:861px){.facts .pair>div>h3:first-child{margin-top:0}}
