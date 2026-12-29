@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ηχώ: μια φωνή που κρεμιέται στον τοίχο</title>
+<meta name="description" content="Ένα ηχητικό μήνυμα γίνεται σχέδιο για τον τοίχο. Το σκανάρεις και η φωνή ακούγεται ξανά. 24 €.">
+<meta property="og:title" content="Ηχώ: μια φωνή που κρεμιέται στον τοίχο">
+<meta property="og:description" content="Ένα ηχητικό μήνυμα γίνεται σχέδιο. Το σκανάρεις και η φωνή ακούγεται ξανά.">
+<meta property="og:image" content="/icho/share.png">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+<section class="water" id="water"><canvas id="pool" aria-hidden="true"></canvas>
+<header><a class="brand" href="./">Ηχώ</a><a href="#pos">Πώς γίνεται</a></header>
+<div class="say"><h1>Μια φωνή που θέλεις να κρατήσεις</h1><p>Το «καλημέρα» της μαμάς, το πρώτο γέλιο, ένα μήνυμα που δεν έσβησες ποτέ. Γίνεται σχέδιο για τον τοίχο, και όποιος το σκανάρει την ακούει.</p>
+<div class="ways"><label class="way">Άνοιξε ένα ηχητικό<input type="file" id="file" accept="audio/*,video/mp4,.ogg,.opus,.m4a,.mp3,.wav,.aac"></label><button type="button" class="way" id="rec">Γράψε τώρα</button><button type="button" class="way quiet" id="demo">Άκουσε ένα δείγμα</button></div>
+<p class="bad" id="fb" role="alert"></p><p class="calm">Μένει στη συσκευή σου ώσπου να παραγγείλεις.</p></div></section>
+<section class="desk" id="desk" hidden tabindex="-1" aria-label="Το σχέδιό σου">
+<div class="paper"><div id="view"></div></div>
+<form id="f" novalidate>
+<h2>Αυτή είναι η φωνή</h2>
+<div class="row"><button type="button" id="play">Παίξε</button><span id="len"></span></div>
+<div id="cut"><label>Από<input type="range" id="from" min="0" max="1" step="0.001" value="0"></label><label>Έως<input type="range" id="to" min="0" max="1" step="0.001" value="1"></label><p class="note" id="cutn"></p></div>
+<fieldset><legend>Σχέδιο</legend><div class="hands" id="hands"></div></fieldset>
+<fieldset><legend>Χρώμα</legend><div class="dyes" id="dyes"></div></fieldset>
+<label>Τίτλος<input id="n" maxlength="40" placeholder="Μαμά"></label>
+<label>Μια γραμμή από κάτω<input id="line" maxlength="110" placeholder="«Πάρε με όταν φτάσεις», 3 Μαΐου 2019"></label>
+<label>Τι λέει η φωνή<textarea id="said" rows="2" maxlength="400"></textarea></label><p class="note">Προαιρετικό. Εμφανίζεται όταν παίζει, για όποιον δεν ακούει καλά.</p>
+<div id="buy"><label class="tick"><input type="checkbox" id="agree"><span>Η φωνή είναι δική μου ή έχω άδεια να τη χρησιμοποιήσω. Θέλω τα αρχεία αμέσως και ξέρω ότι μόλις τα πάρω δεν μπορώ να υπαναχωρήσω. <a href="../oroi/">Όροι</a></span></label><button type="button" class="big" id="go">Κράτησέ την, 24 €</button></div>
+<p class="bad" id="bad" role="alert"></p><div id="done" tabindex="-1" hidden></div>
+</form></section>
+<section class="how" id="pos"><h2>Κάθε γραμμή είναι μια στιγμή της</h2><div class="three" id="three"></div>
+<dl><dt>Πώς βγάζω το ηχητικό από το Viber ή το WhatsApp;</dt><dd>Κράτα πατημένο το μήνυμα, πάτα κοινοποίηση ή αποθήκευση και μετά άνοιξέ το εδώ. Αν δεν ανοίγει, βάλ’ το να παίζει και πάτα «Γράψε τώρα» από άλλη συσκευή.</dd>
+<dt>Πόσο μεγάλο μπορεί να είναι;</dt><dd>Έως ένα λεπτό. Αν είναι μεγαλύτερο, διαλέγεις το κομμάτι.</dd>
+<dt>Για πόσο θα παίζει;</dt><dd>Τρία χρόνια από την αγορά. Παίρνεις και το αρχείο του ήχου, για να το έχεις για πάντα.</dd>
+<dt>Τι παίρνω με τα 24 €;</dt><dd>PDF 50 × 70, 30 × 40, A4 και κάρτα Α5, έτοιμα για τύπωμα, και τη σελίδα που παίζει τη φωνή.</dd>
+<dt>Ποιος την ακούει;</dt><dd>Όποιος σκανάρει το σχέδιο ή έχει τον σύνδεσμο. Δεν τη βρίσκει μηχανή αναζήτησης και τη σβήνουμε όποτε το ζητήσεις.</dd></dl></section>
+</main>
+<footer><a href="../oroi/">Όροι και προσωπικά δεδομένα</a><span id="who"></span></footer>
+<script src="../products.js"></script><script src="../me.js"></script><script src="../api.js"></script><script src="../ink.js"></script><script src="echo.js"></script><script src="../shop.js"></script><script src="app.js"></script>
+</body>
+</html>

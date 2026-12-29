@@ -1,7 +1,7 @@
 // Shared by the functions: the store, the owner's login, the records and the checks at the trust boundary.
 // Every record is "<kind>/<id>" = {doc, key (hash), made, until, paid, pays, cs}; whatever belongs to it is under "x/<kind>/<id>/".
 import { getStore } from '@netlify/blobs';
-import { createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from 'node:crypto';
 import '../public/products.js';
 
 export const { PRODUCTS } = globalThis;
@@ -17,12 +17,15 @@ export const word = n => Array.from(randomBytes(n), b => ABC[b % ABC.length]).jo
 export const bearer = req => (req.headers.get('authorization') || '').replace(/^Bearer /, '');
 export const owns = (rec, req) => !!rec && !!bearer(req) && same(hash(bearer(req)), rec.key);
 
-const sign = (exp, key) => createHmac('sha256', key).update(String(exp)).digest('base64url');
-export const tokenFor = (key, now = Date.now()) => { const exp = now + 30 * DAY; return `${exp}.${sign(exp, key)}`; };
+// the token is signed with a key that takes long to derive, so a stolen token does not help anyone guess the password behind it
+const keys = new Map(), slow = pw => keys.get(pw) || (keys.clear(), keys.set(pw, scryptSync(pw, 'grafeio', 32)).get(pw)), sign = (exp, pw) => createHmac('sha256', slow(pw)).update(String(exp)).digest('base64url');
+export const tokenFor = (key, now = Date.now()) => { const exp = now + 7 * DAY; return `${exp}.${sign(exp, key)}`; };
 export const authed = req => {
   const key = process.env.ADMIN_PASSWORD || '', [exp, mac] = bearer(req).split('.');
-  return key.length >= 12 && +exp > Date.now() && !!mac && same(mac, sign(exp, key));
+  return key.length >= 12 && /^\d{13}$/.test(exp) && +exp > Date.now() && !!mac && same(mac, sign(exp, key));
 };
+// whatever goes wrong inside, a visitor hears only that it did; the details stay in the log
+export const safe = fn => async (...a) => { try { return await fn(...a); } catch (e) { console.error(e); return json({ error: 'try again' }, 503); } };
 
 // read, change, write; if someone else wrote in between, start again from what they wrote. change() returns the new value, or null to leave it
 export const update = async (store, name, change) => {
@@ -55,7 +58,7 @@ export const until = (kind, rec) => {
 export const extend = (kind, rec) => {
   const p = PRODUCTS[kind], next = { ...rec, paid: rec.paid || today() };
   if (p.years) { const d = new Date(Math.max(Date.now(), rec.paid ? Date.parse(rec.until) : 0)); d.setUTCFullYear(d.getUTCFullYear() + p.years); next.until = today(+d); }
-  else if (kind === 'nyxta') next.until = today(Date.now() + 365 * DAY);
+  else if (p.files) next.until = today(Date.now() + 365 * (p.keep || 1) * DAY);
   return { ...next, until: until(kind, next) };
 };
 // everything of a record goes, except the money received, which the owner's books need
@@ -66,4 +69,4 @@ export const erase = async (store, kind, id) => {
   await Promise.all(blobs.map(b => store.delete(b.key)));
   await store.delete(`${kind}/${id}`);
 };
-export const title = d => d.n || [d.a, d.b].filter(Boolean).join(' & ') || d.title || '–';
+export const title = d => d.n || d.name || [d.a, d.b].filter(Boolean).join(' & ') || d.title || '–';

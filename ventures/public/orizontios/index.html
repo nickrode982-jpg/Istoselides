@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Οριζοντίως: σταυρόλεξο με τη δική του ζωή</title>
+<meta name="description" content="Γράψε πράγματα που ξέρεις μόνο εσύ για κάποιον και γίνονται σταυρόλεξο με κρυμμένο μήνυμα. Τυπώνεται, κρεμιέται και λύνεται στο κινητό. 14 €.">
+<meta property="og:title" content="Οριζοντίως: σταυρόλεξο με τη δική του ζωή">
+<meta property="og:description" content="Γράψε πράγματα που ξέρεις μόνο εσύ για κάποιον και γίνονται σταυρόλεξο με κρυμμένο μήνυμα.">
+<meta property="og:image" content="/orizontios/share.png">
+<link rel="icon" href="icon.svg">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="./" aria-label="Οριζοντίως"><span>Ο</span><span>Ρ</span><span>Ι</span><span>Ζ</span><span>Ο</span><span>Ν</span><span>Τ</span><span>Ι</span><span>Ω</span><span>Σ</span></a><nav aria-label="Σελίδα"><a href="#ftiakse">Φτιάξε ένα</a><a href="#pairneis">Τι παίρνεις</a><a href="#timi">Τιμή</a></nav></header>
+<main>
+<section class="hero"><div><h1>Μια ζωή σε τετραγωνάκια</h1><p>Γράφεις όσα ξέρεις για κάποιον: τη γάτα του, το χωριό του, εκείνη την ιστορία με το πλοίο. Εμείς τα δένουμε σε σταυρόλεξο, με ένα μήνυμα κρυμμένο μέσα.</p><a class="cta" href="#ftiakse">Φτιάξε ένα τώρα</a></div>
+<div class="puz" id="demo"></div></section>
+<section class="make" id="ftiakse"><h2>Τι ξέρεις για αυτόν τον άνθρωπο;</h2>
+<div class="desk"><form id="f" novalidate>
+<p>Πέντε λέξεις αρκούν, με δώδεκα γίνεται γερό. Για αρχή, πάρε ένα έτοιμο και άλλαξέ το:</p>
+<div class="row" id="sets"></div>
+<ul class="words" id="words"></ul>
+<div class="row" style="margin-top:1rem"><button type="button" id="add">Κι άλλη λέξη</button><button type="button" id="idea">Δώσε μου ιδέα</button><button type="button" id="mix">Άλλαξε τη διάταξη</button></div>
+<p class="hint" id="say" role="status"></p>
+<label class="t" for="hide">Το κρυμμένο μήνυμα</label><input class="in" id="hide" maxlength="24" aria-describedby="hh"><p class="hint" id="hh"></p>
+<label class="t" for="n">Τίτλος</label><input class="in" id="n" maxlength="40">
+<label class="t" for="line">Δυο λόγια από εσένα</label><textarea class="in" id="line" rows="2" maxlength="160"></textarea>
+<label class="t" id="pl">Με τι στυλό;</label><fieldset class="pens" aria-labelledby="pl"><label style="--p:#1f3fd1"><input type="radio" name="c" value="0" checked aria-label="Μπλε"></label><label style="--p:#c2185b"><input type="radio" name="c" value="1" aria-label="Φούξια"></label><label style="--p:#00695c"><input type="radio" name="c" value="2" aria-label="Πράσινο"></label><label style="--p:#d84315"><input type="radio" name="c" value="3" aria-label="Πορτοκαλί"></label></fieldset>
+<div id="buy"><label class="tick"><input type="checkbox" id="agree"><span>Θέλω τα αρχεία αμέσως. Ξέρω ότι μόλις τα πάρω δεν μπορώ να υπαναχωρήσω, όπως ισχύει για το ψηφιακό περιεχόμενο. <a href="../oroi/">Όροι</a></span></label><button type="button" class="big" id="go">Πάρε το, 14 €</button></div>
+<p class="bad" id="bad" role="alert"></p><div id="done" tabindex="-1" hidden></div>
+</form>
+<div class="preview"><div class="row tabs" id="tabs"><button type="button" data-v="a4" aria-pressed="true">Για λύσιμο</button><button type="button" data-v="poster" aria-pressed="false">Για τον τοίχο</button><button type="button" data-v="play" aria-pressed="false">Λύσε το</button></div><div id="view"></div></div>
+</div></section>
+<section class="get" id="pairneis"><h2>Λύνεται, κρεμιέται, παίζεται</h2><p>Με μία πληρωμή παίρνεις και τα τρία.</p>
+<div class="three"><figure><div id="g1"></div><figcaption><b>Φύλλο Α4 και η λύση του</b>Το τυπώνεις σπίτι, το διπλώνεις στην κάρτα και δίνεις μαζί ένα στυλό.</figcaption></figure><figure><div id="g2"></div><figcaption><b>Λυμένο, για κορνίζα</b>PDF 30 × 40 cm για το φωτοτυπείο της γειτονιάς. Τα γράμματα μένουν καθαρά σε όποιο μέγεθος κι αν τυπωθεί.</figcaption></figure><figure><div class="phone puz" id="g3" aria-hidden="true" inert></div><figcaption><b>Σύνδεσμος για το κινητό</b>Το λύνει και όποιος είναι μακριά. Όταν μπει το τελευταίο γράμμα, γιορτάζει.</figcaption></figure></div></section>
+<section class="ask" id="timi"><div><p class="price">14 €</p><p>Μία φορά, για ένα σταυρόλεξο. Αλλάζεις λέξεις και τα ξανακατεβάζεις για έναν χρόνο.</p></div><dl>
+<dt>Χωράνε όλες μου οι λέξεις;</dt><dd>Σχεδόν πάντα. Αν κάποια δεν δένει με τις άλλες, σου το λέμε την ώρα που γράφεις. Λέξεις με κοινά γράμματα δένουν πιο εύκολα.</dd>
+<dt>Οι τόνοι;</dt><dd>Γράψε όπως μιλάς. Οι τόνοι και τα κενά φεύγουν μόνα τους μέσα στα τετραγωνάκια, όπως σε κάθε σταυρόλεξο.</dd>
+<dt>Για ποιον είναι;</dt><dd>Για γενέθλια, επέτειο, συνταξιοδότηση, αποχαιρετισμό από τη δουλειά, για τα τραπέζια ενός γάμου. Και για δάσκαλο: λέξεις του μαθήματος, έτοιμο φύλλο σε ένα λεπτό.</dd>
+<dt>Βλέπει κανείς τι έγραψα;</dt><dd>Όποιος έχει τον σύνδεσμο για το κινητό, και κανείς άλλος. Δεν μπαίνει σε μηχανές αναζήτησης.</dd></dl></section>
+</main>
+<footer><a href="../oroi/">Όροι και προσωπικά δεδομένα</a><span id="who"></span></footer>
+<script src="../products.js"></script><script src="../me.js"></script><script src="../api.js"></script><script src="../ink.js"></script><script src="cross.js"></script><script src="play.js"></script><script src="../shop.js"></script><script src="app.js"></script>
+</body>
+</html>

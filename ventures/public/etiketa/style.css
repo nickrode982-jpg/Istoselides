@@ -1,0 +1,43 @@
+/* The page wears the label: every colour comes from the palette on the bottle. */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #ff7448; }
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #2a0d45; }
+:root { --bg: #ff7448; --ink: #2a0d45; --a: #ffd84d; --on: #2a0d45; transition: --bg .7s, --ink .7s; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 500 1.28rem/1.42 Narrow, sans-serif; letter-spacing: .006em; }
+a { color: inherit; text-underline-offset: .16em; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+.split { display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); }
+.stage { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; display: grid; grid-template-rows: 1fr auto; order: 2; }
+.stage::before { content: ""; position: absolute; left: 50%; bottom: 8.4%; width: 46%; height: 7%; translate: -50% 0; border-radius: 50%; background: radial-gradient(closest-side, rgb(0 0 0 / .42), rgb(0 0 0 / 0)); }
+#b3 { position: relative; width: 100%; height: 100%; min-height: 0; display: block; cursor: grab; touch-action: pan-y; } #b3:active { cursor: grabbing; } #b3:focus-visible { outline-offset: -6px; }
+#flat { padding: 5vh 1.5rem 0; align-self: center; position: relative; } #flat svg { display: block; width: 100%; height: auto; } #flat p { margin: .8rem 0 0; }
+.flat::before { display: none; } .flat #b3 { display: none; }
+.turn { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem; padding: 0 1rem 1.4rem; }
+main { padding: 0 clamp(1.1rem, 4.4vw, 4.4rem) 3rem; min-width: 0; }
+header { display: flex; justify-content: space-between; align-items: center; padding: 1.3rem 0; font-weight: 700; } header a:last-child { padding: .5rem 0; }
+.brand { font: 400 1.35rem/1 Oi, serif; text-decoration: none; padding: .5rem 0; }
+h1 { font: 400 clamp(2.15rem, 4.5vw, 4.5rem)/1.02 Oi, serif; margin: clamp(1rem, 7vh, 5rem) 0 1.6rem; text-wrap: balance; letter-spacing: -.01em; }
+h2 { font: 900 clamp(2.2rem, 3.6vw, 3.3rem)/.95 Narrow, sans-serif; margin: 0 0 1.2rem; }
+.lead { font-size: 1.5rem; line-height: 1.32; max-width: 34rem; margin: 0; }
+form section, .faq { padding-top: clamp(3rem, 8vh, 5rem); }
+button, .big { font: 700 1.2rem/1.1 Narrow, sans-serif; color: var(--ink); background: transparent; border: 2px solid var(--ink); border-radius: 99px; padding: .62rem 1.05rem; cursor: pointer; min-height: 2.9rem; }
+button:hover { background: color-mix(in srgb, var(--ink) 14%, transparent); } button[aria-pressed=true] { background: var(--ink); color: var(--bg); } button:disabled { opacity: .5; }
+.big { background: var(--ink); color: var(--bg); font-size: 1.6rem; padding: 1.05rem 1.8rem; } .big:hover { background: var(--ink); filter: brightness(1.25); }
+.pick { display: flex; flex-wrap: wrap; gap: .5rem; margin-bottom: .8rem; }
+.arts { display: grid; grid-template-columns: repeat(4, 1fr); gap: .6rem; margin-bottom: 1rem; }
+.arts button { padding: 0; border-radius: 0; border: 0; min-height: 0; background: none; text-align: left; font-weight: 500; } .arts svg { display: block; width: 100%; height: auto; margin-bottom: .3rem; outline: 2px solid var(--ink); outline-offset: -2px; } .arts button[aria-pressed=true] { background: none; color: var(--ink); font-weight: 800; } .arts button[aria-pressed=true] svg { outline-width: 6px; outline-offset: 0; } .arts button:hover svg { transform: rotate(-1.5deg) scale(1.03); }
+.dyes { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0 0 1rem; } .dyes button { width: 3.6rem; height: 3.6rem; padding: 0; border-radius: 50%; border: 3px solid var(--ink); background: conic-gradient(var(--x) 0 50%, var(--y) 0 75%, var(--z) 0); } .dyes button[aria-pressed=true] { box-shadow: 0 0 0 4px var(--bg), 0 0 0 8px var(--ink); }
+#fonts button:nth-child(1) { font-family: Oi; font-weight: 400; font-size: 1rem; } #fonts button:nth-child(3) { font-family: Display; font-weight: 800; } #fonts button:nth-child(4) { font-family: Geologica; font-weight: 600; font-size: 1.05rem; }
+label, legend { display: block; font-weight: 700; margin-bottom: 1.1rem; } fieldset { border: 0; padding: 0; margin: 1.5rem 0 0; min-width: 0; } legend { font-size: 1.45rem; padding: 0; }
+input:not([type=checkbox]), textarea, select { display: block; width: 100%; margin-top: .3rem; font: 500 1.3rem/1.35 Narrow, sans-serif; padding: .7rem .85rem; border: 2px solid var(--on); border-radius: 0; background: #fff; color: #1a1a1a; min-height: 3.1rem; } ::placeholder { color: #666; opacity: 1; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 0 1rem; align-items: end; } .nu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0 1rem; align-items: end; }
+.tick { display: grid; grid-template-columns: 1.6rem 1fr; gap: .8rem; font-weight: 500; } .tick input { width: 1.6rem; height: 1.6rem; margin: .1rem 0 0; accent-color: var(--on); }
+.note { font-size: 1.12rem; margin: 0 0 1.1rem; max-width: 36rem; }
+#law { list-style: none; padding: 0; margin: 0 0 1.5rem; } #law li { display: grid; grid-template-columns: 2.2rem 1fr; gap: .2rem .8rem; padding: .75rem 0; border-top: 2px solid var(--ink); } #law b { font-weight: 800; font-size: 1.35rem; } #law p { margin: 0; grid-column: 2; } #law svg { width: 2rem; height: 2rem; grid-row: span 2; }
+.get { padding-left: 1.2rem; margin: 0 0 1.6rem; } .get li { margin-bottom: .5rem; }
+.bad { font-weight: 700; min-height: 1.4em; } #done { border: 3px solid var(--ink); padding: 1.3rem; } .files { display: flex; flex-wrap: wrap; gap: .5rem; }
+dl { margin: 0; } dt { font-weight: 800; font-size: 1.45rem; } dd { margin: .2rem 0 1.4rem; max-width: 36rem; }
+footer { margin-top: 3rem; padding-top: 1.2rem; border-top: 2px solid var(--ink); display: flex; flex-wrap: wrap; gap: .4rem 1.6rem; font-size: 1.1rem; }
+@media (max-width: 54rem) { .split { grid-template-columns: minmax(0, 1fr); } .stage { order: 0; height: 46vh; height: 46svh; z-index: 2; background: var(--bg); border-bottom: 2px solid var(--ink); } .stage::before { bottom: 15%; height: 5%; } .turn { padding-bottom: .6rem; flex-wrap: nowrap; } .turn button { font-size: 1.05rem; padding: .5rem .7rem; } #flat { padding-top: 1rem; } h1 { margin-top: .6rem; font-size: clamp(1.9rem, 8.6vw, 3.4rem); } :target { scroll-margin-top: 50svh; } input, textarea, select, button { scroll-margin-top: 50svh; } }
+@media (max-width: 30rem) { .arts { grid-template-columns: repeat(2, 1fr); } .nu { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) { :root { transition: none; } .arts button:hover svg { transform: none; } }

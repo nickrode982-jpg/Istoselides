@@ -1,7 +1,7 @@
 // The stamp cards. A card is known only by its random id; it holds no name, phone or email.
 // POST {shop}: the customer's card, a new one or the one their cookie names. GET ?c=shop.id: {doc, s, g}. GET ?shop=slug: the card of the cookie.
 // GET ?shop=slug&find=abcd and PATCH {c, add | gift | undo, sure} are for the staff, with "Authorization: Bearer <staff>". GET ?shop=slug&stats needs the owner's key.
-import { bearer, get, isSlug, json, live, open, owns, read, same, today, update, word } from '../lib/lib.mjs';
+import { bearer, get, isSlug, json, live, open, owns, read, same, today, update, word, safe } from '../lib/lib.mjs';
 
 const ID = /^[a-z0-9]{12}$/, base = shop => `x/dekatos/${shop}/`;
 const staff = (rec, req) => !!bearer(req) && same(bearer(req), rec.staff);
@@ -12,7 +12,7 @@ const show = (shop, id, c) => ({ c: `${shop}.${id}`, s: c.s, g: c.g });
 // per day: [new cards, stamps, gifts]
 const count = (store, shop, i, n) => update(store, base(shop) + 'stat', all => { const d = today(), day = [...(all?.[d] || [0, 0, 0])]; day[i] += n; return { ...Object.fromEntries(Object.entries(all || {}).sort().slice(-400)), [d]: day }; }).catch(e => console.error('stat', e.message));
 
-export default async (req, context, store = open()) => {
+export default safe(async (req, context, store = open()) => {
   const q = new URL(req.url).searchParams, b = req.method === 'GET' ? null : await read(req, 1000);
   const [from, id] = String(q.get('c') || b?.c || '').split('.'), shop = q.get('shop') || b?.shop || from;
   const rec = isSlug(shop) && await get(store, 'dekatos', shop);
@@ -38,6 +38,8 @@ export default async (req, context, store = open()) => {
     const had = cookie(req, shop), old = had && await store.get(file(had), { type: 'json' });
     if (old) return json({ doc, live: live(rec), ...show(shop, had, old) }, 200, keep(shop, had));
     if (!live(rec)) return json({ error: 'ended' }, 410);
+    // no shop hands out this many in a day; it keeps a robot from filling the store
+    if (((await store.get(base(shop) + 'stat', { type: 'json' }))?.[today()]?.[0] || 0) >= 400) return json({ error: 'too many today' }, 429);
     const x = word(12), card = { s: hello, g: 0, made: today(), at: 0 };
     await store.setJSON(file(x), card, { onlyIfNew: true });
     await count(store, shop, 0, 1);
@@ -63,5 +65,5 @@ export default async (req, context, store = open()) => {
     return json({ doc, live: live(rec), ...show(shop, id, next) });
   }
   return json({ error: 'method not allowed' }, 405);
-};
+});
 export const config = { path: '/api/card', rateLimit: { windowLimit: 90, windowSize: 60, aggregateBy: ['ip', 'domain'] } };
