@@ -24,6 +24,8 @@ const wd=n=>new Date(months[st.m][0],months[st.m][1],n).getDay(),price=n=>H[st.h
 const on=(n,w='στις')=>/^1 /.test(date(n))?(w==='στις'?'την':w+' την')+date(n).replace(/^1/,' 1η'):(w==='στις'?w:w+' τις')+' '+date(n),cap=t=>t[0].toUpperCase()+t.slice(1);
 const free=n=>n>st.past&&n<=len&&!booked.has(n),clear=(a,b)=>{for(let n=a;n<b;n++)if(!free(n))return false;return true},span=(a,b)=>{let s=0;for(let n=a;n<b;n++)s+=price(n);return s};
 
+/* the same file the walk has already loaded */
+const photo=()=>`img/spiti-${st.h}${innerWidth>860?'-4k':''}.webp`;
 const C=$('#cols'),B=[null],M3=['','','','Απρ','Μάι','Ιουν','Ιουλ','Αυγ','Σεπ','Οκτ','Νοε'];for(let n=1;n<33;n++){const b=document.createElement('button');b.type='button';b.dataset.n=n;b.style.setProperty('--i',n-1);b.innerHTML='<span></span><i></i>';C.append(b);B.push(b)}
 H.forEach((h,i)=>{const b=document.createElement('button');b.type='button';b.textContent=h.n;b.onclick=()=>i!==st.h&&swap(()=>pick(i));$('#chips').append(b)});
 document.querySelectorAll('[data-h]').forEach(a=>a.onclick=()=>pick(+a.dataset.h));
@@ -33,7 +35,7 @@ function pick(i){st.h=i;st.g=Math.min(st.g,H[i].g);load();if(st.a&&!free(st.a))s
 /* new words fade in */
 function put(e,h){if(e.innerHTML===h)return;e.innerHTML=h;e.animate({opacity:[0,1]},{duration:380,easing:'ease-out'})}
 function paint(t){const h=H[st.h],[y,m]=months[st.m];[...$('#chips').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===st.h));put($('#mon'),`${MONN[m]} ${y}`);$('#mp').disabled=!st.m;$('#mn').disabled=st.m===months.length-1;put($('#gn'),st.g===1?'1 άτομο':st.g+' άτομα');$('#gm').disabled=st.g<2;$('#gp').disabled=st.g>=h.g;
- C.style.setProperty('--n',len+1);C.style.setProperty('--b',[11,4,9,8][st.h]);C.style.setProperty('--ph',`url(img/spiti-${st.h}.webp)`);C.classList.toggle('has',!!st.a);
+ C.style.setProperty('--n',len+1);C.style.setProperty('--b',[11,4,9,8][st.h]);C.style.setProperty('--ph',`url(${photo()})`);C.classList.toggle('has',!!st.a);
  for(let n=1;n<33;n++){const b=B[n],top=n===len+1,f=free(n),end=!f&&st.a&&!st.b&&n>st.a&&clear(st.a,n),sel=st.a&&n>=st.a&&n<=(st.b||st.a);b.hidden=n>len+1;if(b.hidden)continue;
   b.firstChild.innerHTML=`${top?M3[m+1]:WD[wd(n)].slice(0,3)}<b>${top?1:n}</b>${f?price(n)+'€':'&nbsp;'}`;b.className=sel?'in':f?'':end||top?'no end':'no';b.setAttribute('aria-disabled',!(f||end||top));b.setAttribute('aria-pressed',!!sel);b.setAttribute('aria-label',top?`${date(n)}, μόνο για αναχώρηση`:`${WD[wd(n)]} ${date(n)}, ${n<=st.past?'πέρασε':f?price(n)+' € η νύχτα':'κλεισμένη'}`)}
  $('#go').disabled=!st.b;const q=st.b-st.a;put($('#say'),t||(st.b?`<b>${q===1?'1 νύχτα':q+' νύχτες'}, ${span(st.a,st.b)} € όλα μαζί</b>Φτάνετε ${on(st.a)} και φεύγετε ${on(st.b)}.`:st.a?`<b>Φτάνετε ${on(st.a)}</b>Πατήστε τώρα το σκαλί που φεύγετε.`:`<b>Πατήστε το σκαλί που φτάνετε</b>Τα άδεια σκαλιά είναι κλεισμένα. Παρασκευή και Σάββατο έχουν 20 € παραπάνω.`))}
@@ -46,7 +48,7 @@ const turn=d=>()=>{if(!months[st.m+d])return;swap(()=>{st.m+=d;st.a=st.b=0;load(
 
 /* the request: a postcard of the stay and a message */
 const pic=s=>new Promise((ok,no)=>{const i=new Image;i.onload=()=>ok(i);i.onerror=no;i.src=s});
-async function card(){const w=1200,h=800,c=document.createElement('canvas'),x=c.getContext('2d'),q=st.b-st.a,[im,ct]=await Promise.all([pic(`img/spiti-${st.h}.webp`),pic('lamda.svg')]);c.width=w;c.height=h;x.fillStyle='#fff';x.fillRect(0,0,w,h);const k=720/im.height;x.save();x.beginPath();x.rect(40,40,740,720);x.clip();x.drawImage(im,40-(im.width*k-740)*[.85,.7,1,.5][st.h],40,im.width*k,720);x.restore();
+async function card(){const w=1200,h=800,c=document.createElement('canvas'),x=c.getContext('2d'),q=st.b-st.a,[im,ct]=await Promise.all([pic(photo()),pic('lamda.svg')]);c.width=w;c.height=h;x.fillStyle='#fff';x.fillRect(0,0,w,h);const k=720/im.height;x.save();x.beginPath();x.rect(40,40,740,720);x.clip();x.drawImage(im,40-(im.width*k-740)*[.85,.7,1,.5][st.h],40,im.width*k,720);x.restore();
  x.strokeStyle='#0b2c4a';x.lineWidth=3;x.setLineDash([9,7]);x.strokeRect(930,44,222,196);const s=74/ct.width;x.drawImage(ct,1041-ct.width*s/2,142-ct.height*s/2,ct.width*s,ct.height*s);x.fillStyle='#0b2c4a';x.font='92px Didot,serif';x.fillText(String(q),826,392);const o=x.measureText(String(q)).width;x.font='46px Didot,serif';x.fillText(q===1?'σκαλί':'σκαλιά',840+o,392);x.font='400 29px Sofia,sans-serif';[`Το σπίτι ${H[st.h].n.replace(/^./,a=>a.toLowerCase())}`,date(st.a),on(st.b,'ως')].forEach((t,i)=>{x.fillText(t,828,462+i*58,332);x.fillRect(828,478+i*58,332,1.5)});x.font='34px Didot,serif';x.fillText('31 σκαλιά, Οία',828,748,332);return c.toDataURL('image/png')}
 $('#go').onclick=async()=>{const q=st.b-st.a;$('#pc').src=await card();$('#msg').textContent=`Καλησπέρα! Θα ήθελα το σπίτι «${H[st.h].n}», ${on(st.a,'από')} ${on(st.b,'ως')} ${months[st.m][0]}, ${q===1?'1 νύχτα':q+' νύχτες'}, για ${st.g===1?'1 άτομο':st.g+' άτομα'}. Είδα τιμή ${span(st.a,st.b)} €. Είναι ελεύθερο;`;$('#dlg').showModal();$('#dlg').scrollTop=0};
 $('#cp').onclick=async()=>{try{await navigator.clipboard.writeText($('#msg').textContent);$('#note').textContent='Αντιγράφηκε. Η σελίδα είναι δείγμα, οπότε εδώ σταματάει.'}catch{getSelection().selectAllChildren($('#msg'));$('#note').textContent='Το μήνυμα είναι επιλεγμένο. Αντιγράψτε το με το πληκτρολόγιο.'}};
