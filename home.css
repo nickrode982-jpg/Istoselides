@@ -31,8 +31,8 @@
 [data-k=vila] .mid{align-items:center;text-align:center}[data-k=vila] .pg::before{background:linear-gradient(#06212ab8,#06212a4d 30%,#06212a8c 55%,#06212ad9)}
 [data-k=domatia] .mid{justify-content:center}[data-k=domatia] .pg::before{background:linear-gradient(#2a0b1c99,#2a0b1c33 40%,#2a0b1ca8)}[data-k=domatia] .sb{border-radius:24px;background:#ffd27a;color:#3a1220}
 [data-k=xenonas] .mid{align-items:flex-end;text-align:right}[data-k=xenonas] .sb{background:#b83c1a;color:#fff}
-:is([data-k=taverna],[data-k=kafe],[data-k=fournos]) .big{font-weight:700}[data-k=kafe] .big{color:#ffdca6}[data-k=kafe] .sb{border-radius:24px}
-[data-k=taverna] .pg{color:#3a1230;background:#ccd79b}[data-k=taverna] .pg::before{background:linear-gradient(90deg,#d3dfa3b0,#d3dfa300 55%)}[data-k=taverna] .mid{justify-content:center}[data-k=taverna] .mid p{max-width:12em}[data-k=taverna] .sn,[data-k=taverna] .sb{background:#431636;color:#fff}[data-k=taverna] .big{font-weight:700}
+:is([data-k=taverna],[data-k=kafe]) .big{font-weight:400}[data-k=kafe] .big{color:#ffdca6}[data-k=kafe] .sb{border-radius:24px}
+[data-k=taverna] .pg{color:#3a1230;background:#ccd79b}[data-k=taverna] .pg::before{background:linear-gradient(90deg,#d3dfa3b0,#d3dfa300 55%)}[data-k=taverna] .mid{justify-content:center}[data-k=taverna] .mid p{max-width:12em}[data-k=taverna] .sn,[data-k=taverna] .sb{background:#431636;color:#fff}
 [data-k=fournos] .mid{justify-content:flex-start;padding-top:8px}[data-k=fournos] .sb{background:#e2ab5c;color:#20140a}
 @media(max-width:860px){
  .naming{display:flex;flex-direction:column;min-height:0;padding-block:22px 32px}.ask{margin-top:16px;font-size:1rem}#biz{min-height:60px}
@@ -190,3 +190,8 @@
 /* the first letter of the title is our mark; the letter itself stays in the text */
 .kapa{white-space:nowrap}.kapa i{display:inline-block;width:.58em;height:.652em;margin-right:.07em;overflow:hidden;background:url(img/kapa.svg) center/100% 100% no-repeat;color:transparent;font-style:normal}
 @media(forced-colors:active){.kapa i{width:auto;height:auto;margin:0;background:none;color:CanvasText}}
+/* some names carry the mark of the shop in place of a letter: js/home.js chooses which */
+.mk{display:inline-block;overflow:hidden;background:center/100% 100% no-repeat;color:transparent;font-style:normal}
+[data-k=fournos] .big{font-family:Vollkorn,Georgia,serif;font-weight:500}[data-k=fournos] .mk{width:.81em;height:1.1em;margin:-.1em .03em -.1em 0;vertical-align:-.27em;background-image:url(img/mark-fournos.svg)}
+[data-k=kafe] .mk{width:.88em;height:.7em;margin-right:-.1em;vertical-align:-.03em;background-image:url(img/mark-kafe.svg)}
+[data-k=taverna] .mk{width:.62em;height:.52em;margin-left:.04em;vertical-align:-.02em;background-image:url(img/mark-taverna.svg)}

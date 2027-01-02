@@ -54,8 +54,6 @@ button,input,textarea,select{font:inherit;color:inherit}
 @keyframes drop{from{opacity:0;transform:translateY(-8px) scale(.97)}}
 @media(hover:hover){.links a:hover{text-decoration:underline}.links .sub a:hover{text-decoration:none;background:#ffffff14}}
 @container(min-width:60em){.links .sub a:hover{background:#eaf0f6}}
-/* frosted, once the page moves under it. The glass goes on below the bar and is cut there: at its own edge the blur is weak and lets letters through */
-@supports((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.slim .nav{background:none}.slim .nav::before{content:"";position:absolute;z-index:-1;inset:0 0 -32px;clip-path:inset(0 0 32px);pointer-events:none;background:#13263dd6;-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}}
 .slim .nav{box-shadow:0 1px 0 #ffffff1f,0 10px 24px -14px #0c1a2c99}
 @media print{body{padding-top:0}.nav{position:static}.up{display:none!important}.wait{opacity:1!important}}
 
@@ -110,3 +108,8 @@ details p{padding:0 0 20px;max-width:62ch;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}.links .sub{animation:none!important}.btn:active,.up:active{transform:none}}
 /* high contrast takes shadows and backgrounds away: these keep an edge */
 @media(forced-colors:active){.btn:not(:focus-visible),#biz:not(:focus-visible),.bp label:not(:focus-within){outline:1px solid;outline-offset:-1px}}
+/* from page to page: the menu stays, the rest changes softly. Browsers that don't know it just open the page */
+@media(prefers-reduced-motion:no-preference){@view-transition{navigation:auto}
+.nav{view-transition-name:nav}::view-transition-group(nav){z-index:1}
+::view-transition-old(root){animation:leave .16s ease-in both}::view-transition-new(root){animation:come .34s var(--ease) both}
+@keyframes leave{to{opacity:0}}@keyframes come{from{opacity:0;transform:translateY(14px)}}}

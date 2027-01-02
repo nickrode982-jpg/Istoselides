@@ -7,6 +7,10 @@ const root = document.documentElement, all = s => [...document.querySelectorAll(
 const up = document.createElement('button'); up.type = 'button'; up.className = 'up'; up.setAttribute('aria-label', root.lang === 'el' ? 'Πάνω' : 'Back to top');
 up.innerHTML = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 12.5 10 7l5.5 5.5"/></svg>'; document.body.append(up);
 up.onclick = () => { scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }); document.querySelector('.brand').focus({ preventScroll: true }); };
+// the page behind a link is fetched as soon as the mouse or finger reaches it, so it is there when pressed
+const got = new Set();
+addEventListener('pointerover', e => { const a = e.target.closest?.('a[href]'); if (!a || a.origin !== location.origin || a.pathname === location.pathname || got.has(a.pathname)) return; got.add(a.pathname); const l = document.createElement('link'); l.rel = 'prefetch'; l.href = a.pathname; document.head.append(l); }, { passive: true });
+
 const busy = all('#build,#total,.peek'); let last = scrollY, rising = false;
 const place = () => {
   const y = Math.max(0, scrollY), h = innerHeight; if (Math.abs(y - last) > 4) { rising = y < last; last = y; }
