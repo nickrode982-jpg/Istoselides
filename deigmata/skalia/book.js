@@ -1,9 +1,17 @@
 // The walk past the houses, the days on the stairs and the request
 {const $=s=>document.querySelector(s);
-/* each photo comes up over the one before it in the shape of a staircase */
-if(window.gsap&&!matchMedia('(prefers-reduced-motion:reduce)').matches){gsap.registerPlugin(ScrollTrigger);document.documentElement.classList.add('go');const N=9,tl=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'.walk',start:'top top',end:'bottom bottom',scrub:.5}});
- document.querySelectorAll('.lay:not(.base)').forEach((l,k)=>{const s={p:0},im=l.querySelector('img');tl.to(s,{p:1,duration:1,onUpdate(){if(s.p>=1)return void(l.style.clipPath='none');const a=[];for(let i=0;i<N;i++){const q=gsap.utils.clamp(0,1,s.p*1.9-(N-1-i)*.9/(N-1)),y=(100*(1-q)).toFixed(2)+'%';a.push(`${(i*100/N).toFixed(2)}% ${y}`,`${((i+1)*100/N).toFixed(2)}% ${y}`)}l.style.clipPath=`polygon(${a},100% 100%,0 100%)`}},k?'+=.75':'+=.35').fromTo(im,{scale:1.12},{scale:1,duration:1},'<')});tl.to({},{duration:.7});
- gsap.from('.hero div',{y:40,autoAlpha:0,duration:1,ease:'power3.out'})}
+/* each house rises over the one before it, step by step */
+if(window.gsap&&window.Lenis&&!matchMedia('(prefers-reduced-motion:reduce)').matches){gsap.registerPlugin(ScrollTrigger);document.documentElement.classList.add('go');
+ const tl=gsap.timeline({defaults:{ease:'none'},scrollTrigger:{trigger:'.walk',start:'top top',end:'bottom bottom',scrub:.4}});let old='.base .z';
+ document.querySelectorAll('.lay:not(.base)').forEach(l=>{const im=l.querySelector('img'),cut=document.createElement('span'),words=l.querySelector('div');cut.className='cut';cut.setAttribute('role','img');cut.setAttribute('aria-label',im.alt);im.alt='';
+  for(let k=0;k<9;k++){const s=document.createElement('i');s.style.setProperty('--k',k);s.append(im.cloneNode());cut.append(s)}im.replaceWith(cut);
+  tl.to(old,{autoAlpha:0,duration:.35},'+=.45').fromTo(cut.children,{yPercent:101},{yPercent:0,duration:.8,ease:'sine.out',stagger:{each:.06,from:'end'}},'<').fromTo(words,{autoAlpha:0},{autoAlpha:1,duration:.4},'-=.35').fromTo(words.children,{y:36},{y:0,duration:.5,ease:'sine.out',stagger:.04},'<');old=words});
+ tl.to({},{duration:.6});gsap.from('.hero div',{y:40,autoAlpha:0,duration:1,ease:'power3.out'});
+ const len=new Lenis({lerp:.11});len.on('scroll',ScrollTrigger.update);gsap.ticker.add(t=>len.raf(t*1000));gsap.ticker.lagSmoothing(0);
+ /* a near section is scrolled to, a far one fades in instead of racing past everything */
+ document.querySelectorAll('a[href^="#"]').forEach(a=>a.addEventListener('click',e=>{const t=$(a.hash);if(!t)return;e.preventDefault();
+  if(!document.startViewTransition||Math.abs(t.getBoundingClientRect().top)<innerHeight*1.6)return len.scrollTo(t,{duration:1.1});
+  document.startViewTransition(()=>{len.scrollTo(t,{immediate:true,force:true});ScrollTrigger.update();tl.scrollTrigger.getTween()?.progress(1)})}))}
 if(window.ScrollTrigger)ScrollTrigger.create({trigger:'.book',start:'top 90',end:'max',toggleClass:{targets:'.nav',className:'solid'}});
 
 const H=[{n:'Της μπουκαμβίλιας',p:140,g:2},{n:'Της αυλής',p:190,g:4},{n:'Της καμπάνας',p:160,g:3},{n:'Του δειλινού',p:240,g:2}];
@@ -20,13 +28,15 @@ const C=$('#cols'),B=[null],M3=['','','','Απρ','Μάι','Ιουν','Ιουλ'
 H.forEach((h,i)=>{const b=document.createElement('button');b.type='button';b.textContent=h.n;b.onclick=()=>i!==st.h&&swap(()=>pick(i));$('#chips').append(b)});
 document.querySelectorAll('[data-h]').forEach(a=>a.onclick=()=>pick(+a.dataset.h));
 /* the stairs go down, change, and come up again one by one */
-let wait,next;function swap(f){next?.();next=f;clearTimeout(wait);C.classList.add('slow','out');wait=setTimeout(()=>{next();next=null;C.classList.remove('out');wait=setTimeout(()=>C.classList.remove('slow'),1000)},620)}
+let wait,next;function swap(f){next?.();next=f;clearTimeout(wait);C.classList.add('slow','out');wait=setTimeout(()=>{next();next=null;C.classList.remove('out');wait=setTimeout(()=>C.classList.remove('slow'),1000)},440)}
 function pick(i){st.h=i;st.g=Math.min(st.g,H[i].g);load();if(st.a&&!free(st.a))st.a=st.b=0;if(st.b&&!clear(st.a,st.b))st.b=0;paint()}
-function paint(t){const h=H[st.h],[y,m]=months[st.m];[...$('#chips').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===st.h));$('#mon').textContent=`${MONN[m]} ${y}`;$('#mp').disabled=!st.m;$('#mn').disabled=st.m===months.length-1;$('#gn').textContent=st.g===1?'1 άτομο':st.g+' άτομα';$('#gm').disabled=st.g<2;$('#gp').disabled=st.g>=h.g;
+/* new words fade in */
+function put(e,h){if(e.innerHTML===h)return;e.innerHTML=h;e.animate({opacity:[0,1]},{duration:380,easing:'ease-out'})}
+function paint(t){const h=H[st.h],[y,m]=months[st.m];[...$('#chips').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===st.h));put($('#mon'),`${MONN[m]} ${y}`);$('#mp').disabled=!st.m;$('#mn').disabled=st.m===months.length-1;put($('#gn'),st.g===1?'1 άτομο':st.g+' άτομα');$('#gm').disabled=st.g<2;$('#gp').disabled=st.g>=h.g;
  C.style.setProperty('--n',len+1);C.style.setProperty('--b',[11,4,9,8][st.h]);C.style.setProperty('--ph',`url(img/spiti-${st.h}.webp)`);C.classList.toggle('has',!!st.a);
  for(let n=1;n<33;n++){const b=B[n],top=n===len+1,f=free(n),end=!f&&st.a&&!st.b&&n>st.a&&clear(st.a,n),sel=st.a&&n>=st.a&&n<=(st.b||st.a);b.hidden=n>len+1;if(b.hidden)continue;
   b.firstChild.innerHTML=`${top?M3[m+1]:WD[wd(n)].slice(0,3)}<b>${top?1:n}</b>${f?price(n)+'€':'&nbsp;'}`;b.className=sel?'in':f?'':end||top?'no end':'no';b.setAttribute('aria-disabled',!(f||end||top));b.setAttribute('aria-pressed',!!sel);b.setAttribute('aria-label',top?`${date(n)}, μόνο για αναχώρηση`:`${WD[wd(n)]} ${date(n)}, ${n<=st.past?'πέρασε':f?price(n)+' € η νύχτα':'κλεισμένη'}`)}
- $('#go').disabled=!st.b;const q=st.b-st.a;$('#say').innerHTML=t||(st.b?`<b>${q===1?'1 νύχτα':q+' νύχτες'}, ${span(st.a,st.b)} € όλα μαζί</b>Φτάνετε ${on(st.a)} και φεύγετε ${on(st.b)}.`:st.a?`<b>Φτάνετε ${on(st.a)}</b>Πατήστε τώρα το σκαλί που φεύγετε.`:`<b>Πατήστε το σκαλί που φτάνετε</b>Τα άδεια σκαλιά είναι κλεισμένα. Παρασκευή και Σάββατο έχουν 20 € παραπάνω.`)}
+ $('#go').disabled=!st.b;const q=st.b-st.a;put($('#say'),t||(st.b?`<b>${q===1?'1 νύχτα':q+' νύχτες'}, ${span(st.a,st.b)} € όλα μαζί</b>Φτάνετε ${on(st.a)} και φεύγετε ${on(st.b)}.`:st.a?`<b>Φτάνετε ${on(st.a)}</b>Πατήστε τώρα το σκαλί που φεύγετε.`:`<b>Πατήστε το σκαλί που φτάνετε</b>Τα άδεια σκαλιά είναι κλεισμένα. Παρασκευή και Σάββατο έχουν 20 € παραπάνω.`))}
 function shake(n){const c=B[n]?.classList;if(c){c.remove('shake');void B[n].offsetWidth;c.add('shake')}}
 function tap(n){if(st.a&&!st.b&&n>st.a){if(clear(st.a,n)){st.b=n;return paint()}let c=st.a;while(free(c))c++;paint(`<b>${cap(on(c))} είναι κλεισμένο</b>Φύγετε ως τότε ή δείτε άλλο σπίτι.`);return shake(c)}
  if(!free(n)){paint(n>len?'<b>Αυτό είναι μόνο για αναχώρηση</b>Πατήστε πρώτα το σκαλί που φτάνετε.':n<=st.past?'<b>Αυτή η μέρα πέρασε</b>Διαλέξτε πιο ψηλά σκαλί.':`<b>${cap(on(n))} είναι κλεισμένο</b>Διαλέξτε ένα σκαλί με φωτογραφία.`);return shake(n)}
