@@ -31,7 +31,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .nav,.top,.foot{--focus:#fff}
 .nav a{text-decoration:none;white-space:nowrap}
 .brand{display:flex;align-items:center;gap:10px;min-height:44px;margin-right:auto;font-size:1.375em;font-weight:600;font-variation-settings:'FLAR' 100;letter-spacing:-.02em}
-.brand img{flex:none;width:32px;height:32px;border-radius:6px;box-shadow:0 0 0 1px #ffffff40}
+.brand img{flex:none;width:32px;height:32px}
 .nav .nav-cta{flex:none;min-height:44px;padding:6px 18px}
 .burger{flex:none;min-height:44px;padding:0 14px;border:1px solid #ffffff8c;border-radius:10px;background:none;color:inherit;cursor:pointer;font-weight:600}
 .links{display:none;position:absolute;top:100%;left:0;right:0;max-height:calc(100vh - var(--bar));max-height:calc(100dvh - var(--bar));overflow:auto;overscroll-behavior:contain;background:var(--night);border-top:1px solid #ffffff2e;box-shadow:0 24px 32px -16px #0008}
@@ -57,7 +57,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 /* frosted, once the page moves under it. The glass goes on below the bar and is cut there: at its own edge the blur is weak and lets letters through */
 @supports((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.slim .nav{background:none}.slim .nav::before{content:"";position:absolute;z-index:-1;inset:0 0 -32px;clip-path:inset(0 0 32px);pointer-events:none;background:#13263dd6;-webkit-backdrop-filter:blur(14px) saturate(1.5);backdrop-filter:blur(14px) saturate(1.5)}}
 .slim .nav{box-shadow:0 1px 0 #ffffff1f,0 10px 24px -14px #0c1a2c99}
-@media print{body{padding-top:0}.nav{position:static}.up,.ring{display:none!important}.wait{opacity:1!important}}
+@media print{body{padding-top:0}.nav{position:static}.up{display:none!important}.wait{opacity:1!important}}
 
 /* a phone */
 .ph{display:block;position:relative;border-radius:clamp(30px,3.2vw,46px);padding:8px;background:#12171d;box-shadow:0 0 0 1px #3d4650,0 24px 40px -20px #0c1a2c80}
@@ -105,15 +105,8 @@ details p{padding:0 0 20px;max-width:62ch;color:var(--soft)}
 .up{position:fixed;right:max(16px,env(safe-area-inset-right));bottom:max(16px,env(safe-area-inset-bottom));z-index:7;display:grid;place-items:center;width:50px;height:50px;padding:0;border:1px solid #ffffff59;border-radius:50%;background:var(--night);color:#fff;box-shadow:0 10px 24px -10px #0c1a2cb3;cursor:pointer;visibility:hidden;opacity:0;transform:translateY(14px);transition:opacity .25s,transform .35s var(--ease),visibility .25s,background-color .2s}
 .up.on{visibility:visible;opacity:1;transform:none}.up svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2}.up:active{transform:scale(.93)}.up:focus-visible{outline-color:var(--lamp);box-shadow:0 0 0 3px var(--night)}
 @media(hover:hover){.up:hover{background:#20395a}}
-/* the light: a circle on the dark parts, and the edge of every card near the mouse */
-@property --x{syntax:"<length>";inherits:false;initial-value:-999px}
-@property --y{syntax:"<length>";inherits:false;initial-value:-999px}
-.glow.glow{background-image:radial-gradient(440px circle at var(--x,-999px) var(--y,-999px),#f4c87126,#f4c8710d 45%,transparent 72%)!important}
-.lit{position:relative}.lit::before{content:"";position:absolute;inset:0;z-index:1;--x:inherit;--y:inherit;padding:2px;border-radius:inherit;pointer-events:none;background:radial-gradient(240px circle at var(--x,-999px) var(--y,-999px),var(--edge,#f4c871),transparent 75%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude}
+/* the sample phones */
 .leans{transition:transform .35s cubic-bezier(.2,.8,.3,1)}
-.ring{position:fixed;left:-18px;top:-18px;z-index:30;display:grid;place-items:center;width:36px;height:36px;border:2px solid var(--lamp);border-radius:50%;box-shadow:0 0 0 1px #13263d80,inset 0 0 0 1px #13263d80;color:#22190a;font-weight:600;font-size:1rem;line-height:1.1;text-align:center;pointer-events:none;opacity:0;transition:opacity .2s,width .3s var(--ease),height .3s var(--ease),margin .3s var(--ease),background-color .2s}
-.ring.on{opacity:1}.ring.big{width:52px;height:52px;margin:-8px}.ring.see{width:92px;height:92px;margin:-28px;background:var(--lamp)}
-@media(forced-colors:active){.ring{display:none}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}html{scroll-behavior:auto}.links .sub{animation:none!important}.btn:active,.up:active{transform:none}}
 /* high contrast takes shadows and backgrounds away: these keep an edge */
 @media(forced-colors:active){.btn:not(:focus-visible),#biz:not(:focus-visible),.bp label:not(:focus-within){outline:1px solid;outline-offset:-1px}}

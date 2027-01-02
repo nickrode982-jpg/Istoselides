@@ -139,7 +139,7 @@
 .opt em,.extra em{font-style:normal;font-weight:600;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap}
 .opt em{font-size:1.375rem;line-height:1.2}
 .opt span{flex:1 0 100%;font-size:1rem;line-height:1.45;color:var(--soft)}
-@media(hover:hover){.opt:hover{box-shadow:inset 0 0 0 2px var(--night),0 14px 28px -18px #0c1a2c80}}.opt.lit{--edge:#c98a1c}
+@media(hover:hover){.opt:hover{box-shadow:inset 0 0 0 2px var(--night),0 14px 28px -18px #0c1a2c80}}
 .bells .on{background:#fdf2d8;box-shadow:inset 0 0 0 2px var(--night)}
 .bells .on input{border:7px solid var(--night)}
 .extra{border:0;margin:16px 0 0;padding:0;scroll-margin-bottom:150px}.extra legend{font-size:1.1875rem;font-weight:600;padding:0 0 10px}
