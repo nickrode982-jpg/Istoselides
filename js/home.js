@@ -49,10 +49,13 @@ const K={vila:['alismari/img/hero.jpg','Η βίλα  Παροχές  Κρατή�
  fournos:['dentro/img/krouasan.jpg','Ψωμιά  Γλυκά  Ώρες','Το πρώτο ταψί βγαίνει στις 7','Δείτε τι έχει σήμερα',/φουρν|αρτο|ψωμ|bak|ζαχαρ/]};
 const biz=$('biz'),site=$('site'),hero=$('top'),big=$('big'),pen=document.createElement('canvas').getContext('2d');let kind='vila',yours=false,chose=false;
 const {plain}=DOC,web=s=>DOC.web(s)||'to-onoma-sas';
-// the largest size at which the name fills its place, on one line or two
+// a wheat ear in Φ, a cup for Ο, a fish for the last α: the letter stays, its picture is drawn over it
+const MARK={fournos:t=>t.search(/^Φ/),kafe:t=>t.search(/\sΟ\s/)+1||-1,taverna:t=>/\s\S*α$/.test(t)?t.length-1:-1};
+function name(t){const at=MARK[kind]?.(t)??-1;if(at<0)return big.textContent=t;const i=document.createElement('i');i.className='mk';i.textContent=t[at];big.replaceChildren(t.slice(0,at),i,t.slice(at+1))}
+// the largest size at which the name fills its place, on one line or two. The bakery and the café keep one line unless the name is very long
 function fit(){const t=(biz.value.trim()||'Το όνομά σας').replace(/\s+/g,' '),y=getComputedStyle(big),box=site.querySelector('.pg'),w=(box.clientWidth-52)*(kind==='taverna'?.55:1),h=box.clientHeight*(w<400?.33:.40);pen.font=`${y.fontWeight} 100px ${y.fontFamily}`;
- const wide=s=>pen.measureText(s).width/100,size=l=>Math.min(w/Math.max(...l.map(wide)),h/(l.length*1.02),230);let best=[t];const q=t.split(' ');for(let i=1;i<q.length;i++){const l=[q.slice(0,i).join(' '),q.slice(i).join(' ')];if(size(l)>size(best)*1.12)best=l}
- big.style.fontSize=Math.max(20,size(best)*.97)+'px';big.textContent=best.join('\n');$('logo').textContent=t;$('url').textContent=`www.${web(t)}.gr`;site.setAttribute('aria-label',`Παράδειγμα ιστοσελίδας για: ${t}`);
+ const wide=s=>pen.measureText(s).width/100,size=l=>Math.min(w/Math.max(...l.map(wide)),h/(l.length*1.02),230);let best=[t];const q=t.split(' ');for(let i=1;i<q.length;i++){const l=[q.slice(0,i).join(' '),q.slice(i).join(' ')];if(size(l)>size(best)*(['fournos','kafe'].includes(kind)?2.2:1.12))best=l}
+ big.style.fontSize=Math.max(20,size(best)*.97)+'px';name(best.join('\n'));$('logo').textContent=t;$('url').textContent=`www.${web(t)}.gr`;site.setAttribute('aria-label',`Παράδειγμα ιστοσελίδας για: ${t}`);
  // a shop often needs only the menu: the builder opens with the same name
  const n=typed();$('self').hidden=!n||!['taverna','kafe','fournos'].includes(kind);$('self').href=`katalogos/?${new URLSearchParams({n})}`}
 function show(k){kind=k;const [src,menu,tag,b]=K[k];hero.dataset.k=site.dataset.k=k;let im=site.querySelector(`img[data-k=${k}]`);if(!im){im=new Image;im.alt='';im.dataset.k=k;im.src='deigmata/'+src;site.querySelector('.pg').prepend(im)}
@@ -71,7 +74,7 @@ biz.addEventListener('blur',()=>{if(typed().length>2)SITE.hit('named')},{once:tr
 $('want').onclick=()=>{const n=typed();if(n)letter(`Ιστοσελίδα για: ${n}`,`Θα ήθελα ένα δείγμα για: ${n}.\n\nΒρίσκεται: \nΣύνδεσμος ή φωτογραφίες: `,`Δείγμα για «${n}».`)};
 const q=new URLSearchParams(location.search),given=(q.get('n')||'').replace(/\s+/g,' ').trim().slice(0,45);
 if(given){yours=true;biz.value=given;$('share').hidden=false}
-show(Object.hasOwn(K,q.get('k'))?q.get('k'):given&&Object.keys(K).find(k=>K[k][4].test(plain(given)))||'vila');new ResizeObserver(fit).observe(site);document.fonts.ready.then(fit);later(type,3600);
+show(Object.hasOwn(K,q.get('k'))?q.get('k'):given&&Object.keys(K).find(k=>K[k][4].test(plain(given)))||'vila');new ResizeObserver(fit).observe(site);document.fonts.ready.then(fit);document.fonts.addEventListener('loadingdone',fit);later(type,3600);
 new IntersectionObserver(([e])=>{const was=inView;inView=e.isIntersecting;if(inView&&!was&&!yours)later(type,1200)}).observe(hero);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!yours)later(type,1200)});
 
 // a message ready to send, in the email link and in the form
