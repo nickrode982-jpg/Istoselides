@@ -24,14 +24,14 @@
 .sn,.mid{position:relative;z-index:2}
 .sn{display:flex;justify-content:space-between;gap:20px;padding:18px 26px;font-size:1rem;white-space:nowrap}.sn b{overflow:hidden;text-overflow:ellipsis}
 .mid{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 26px clamp(22px,4.5vh,44px)}
-.big{font-family:var(--head);font-weight:600;font-variation-settings:'FLAR' 100;line-height:1;padding-bottom:.1em;white-space:pre;letter-spacing:-.02em}
+.big{font-family:'Alegreya Sans',system-ui,sans-serif;font-weight:300;line-height:1;padding-bottom:.1em;white-space:pre;letter-spacing:-.02em}
 .mid p{font-size:clamp(1.0625rem,1.5vw,1.25rem);line-height:1.4;margin:14px 0 18px}
 .sb{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;background:#fff;color:#10222b;font-weight:600}
 /* every kind of place gets its own design, not only its own photograph */
-[data-k=vila] .mid{align-items:center;text-align:center}[data-k=vila] .pg::before{background:linear-gradient(#06212ab8,#06212a4d 30%,#06212a8c 55%,#06212ad9)}[data-k=vila] .big{font-weight:300}
+[data-k=vila] .mid{align-items:center;text-align:center}[data-k=vila] .pg::before{background:linear-gradient(#06212ab8,#06212a4d 30%,#06212a8c 55%,#06212ad9)}
 [data-k=domatia] .mid{justify-content:center}[data-k=domatia] .pg::before{background:linear-gradient(#2a0b1c99,#2a0b1c33 40%,#2a0b1ca8)}[data-k=domatia] .sb{border-radius:24px;background:#ffd27a;color:#3a1220}
-[data-k=xenonas] .mid{align-items:flex-end;text-align:right}[data-k=xenonas] .big{font-weight:400}[data-k=xenonas] .sb{background:#b83c1a;color:#fff}
-[data-k=kafe] .big,[data-k=fournos] .big{font-family:'Sofia X','Arial Narrow',sans-serif;font-weight:800;line-height:.88;letter-spacing:-.01em}[data-k=kafe] .big{color:#ffdca6}[data-k=kafe] .sb{border-radius:24px}
+[data-k=xenonas] .mid{align-items:flex-end;text-align:right}[data-k=xenonas] .sb{background:#b83c1a;color:#fff}
+:is([data-k=taverna],[data-k=kafe],[data-k=fournos]) .big{font-weight:700}[data-k=kafe] .big{color:#ffdca6}[data-k=kafe] .sb{border-radius:24px}
 [data-k=taverna] .pg{color:#3a1230;background:#ccd79b}[data-k=taverna] .pg::before{background:linear-gradient(90deg,#d3dfa3b0,#d3dfa300 55%)}[data-k=taverna] .mid{justify-content:center}[data-k=taverna] .mid p{max-width:12em}[data-k=taverna] .sn,[data-k=taverna] .sb{background:#431636;color:#fff}[data-k=taverna] .big{font-weight:700}
 [data-k=fournos] .mid{justify-content:flex-start;padding-top:8px}[data-k=fournos] .sb{background:#e2ab5c;color:#20140a}
 @media(max-width:860px){
@@ -187,3 +187,6 @@
 #msg:empty{display:none}#msg span{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,8em),1fr));gap:10px;margin-top:12px}
 @media(max-width:860px){#mail .w{grid-template-columns:minmax(0,1fr)}#mail .w:has(#f:not([hidden]))>#f{grid-column:1;grid-row:auto}}
 @media(max-width:520px){#f{grid-template-columns:minmax(0,1fr)}.me a{padding-inline:14px;font-size:1.0625rem}}
+/* the first letter of the title is our mark; the letter itself stays in the text */
+.kapa{white-space:nowrap}.kapa i{display:inline-block;width:.58em;height:.652em;margin-right:.07em;overflow:hidden;background:url(img/kapa.svg) center/100% 100% no-repeat;color:transparent;font-style:normal}
+@media(forced-colors:active){.kapa i{width:auto;height:auto;margin:0;background:none;color:CanvasText}}
