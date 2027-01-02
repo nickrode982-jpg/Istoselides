@@ -31,14 +31,14 @@ test('every page has its own title and description, valid structured data and la
     const t = s.match(/<title>(.*?)<\/title>/)[1], d = s.match(/name="description" content="([^"]+)"/)[1]; assert.ok(!seen.has(t) && !seen.has(d), f); seen.add(t).add(d);
     assert.equal(s.match(/<h1/g).length, 1, f); for (const [, j] of s.matchAll(/ld\+json">(.*?)<\/script>/gs)) JSON.parse(j);
     for (const [i] of s.matchAll(/<img[^>]*>/g)) assert.match(i, /alt="[^"]*".*width=.*height=|width=.*height=.*alt="/, f);
-    if (!f.startsWith('grafeio')) assert.ok(text('sitemap.xml').includes(`Istoselides/${f.replace('index.html', '')}</loc>`), f);
+    if (!f.startsWith('grafeio')) assert.ok(text('sitemap.xml').includes(`katofli.pages.dev/${f.replace('index.html', '')}</loc>`), f);
   }
 });
 test('the climate fee is the same in the calculator and in both tables', () => {
   const FEE = Function('return ' + text('js/tools.js').match(/const FEE = (\{.*?\});/)[1])(), n = x => Number(x.replace(/[^\d.,]/g, '').replace(',', '.')), sums = f => [...text(f).matchAll(/<td class="n">([^<]+)<\/td><td class="n">([^<]+)<\/td>/g)].map(m => [n(m[1]), n(m[2])]);
   const ids = [...text('climate-fee/index.html').matchAll(/<option value="(\w+)"/g)].map(m => m[1]); assert.deepEqual(sums('climate-fee/index.html'), ids.map(k => FEE[k])); assert.deepEqual(sums('telos/index.html'), ['rooms', 'str', 'house', 'villa', 'h2', 'h3', 'h4', 'h5'].map(k => FEE[k]));
 });
-test('every page has a picture for when it is shared', () => { for (const [f, s] of pages) { const u = s.match(/og:image" content="[^"]*Istoselides\/([^"]+)"/)?.[1]; if (!f.startsWith('grafeio')) assert.ok(u && existsSync(join(root, u)), f); } });
+test('every page has a picture for when it is shared', () => { for (const [f, s] of pages) { const u = s.match(/og:image" content="[^"]*katofli\.pages\.dev\/([^"]+)"/)?.[1]; if (!f.startsWith('grafeio')) assert.ok(u && existsSync(join(root, u)), f); } });
 test('prices in the pages are the ones charged', () => {
   const { menu, guide, cal } = globalThis.PRODUCTS, old = [], want = (f, x) => { const s = text(f + 'index.html'); if (!(x instanceof RegExp ? x.test(s) : s.includes(x))) old.push(`${f}index.html: ${x}`); };
   for (const [name, p, how] of [['Κατάλογος με QR', menu, 'τον χρόνο'], ['Οδηγός επισκέπτη', guide, 'μία φορά'], ['Ημερολόγιο κρατήσεων', cal, 'τον χρόνο']]) {

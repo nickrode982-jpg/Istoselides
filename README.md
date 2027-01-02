@@ -49,10 +49,10 @@ npm run live -- https://Η-ΔΙΕΥΘΥΝΣΗ.netlify.app
 
 Στη δημόσια σελίδα μη βάλετε κλειδί `sk_test_…`: με αυτό μια δοκιμαστική κάρτα δίνει 14 μέρες ακόμα χωρίς να πληρώσει κανείς.
 
-Αν η τελική διεύθυνση δεν είναι `nickrode982-jpg.github.io/Istoselides`, αλλάξτε την σε `canonical`, `og:url`, `og:image`, `sitemap.xml` και `robots.txt`:
+Αν η τελική διεύθυνση δεν είναι `katofli.pages.dev`, αλλάξτε την σε `canonical`, `og:url`, `og:image`, `sitemap.xml` και `robots.txt`:
 
 ```bash
-grep -rl 'nickrode982-jpg.github.io/Istoselides' --include=*.html --include=*.xml --include=robots.txt . | grep -v node_modules | xargs sed -i 's#https://nickrode982-jpg.github.io/Istoselides/#https://ΝΕΑ-ΔΙΕΥΘΥΝΣΗ/#g'
+grep -rl 'katofli.pages.dev' --include=*.html --include=*.xml --include=robots.txt . | grep -v node_modules | xargs sed -i 's#https://katofli.pages.dev/#https://ΝΕΑ-ΔΙΕΥΘΥΝΣΗ/#g'
 ```
 
 ## Δοκιμές
