@@ -1,7 +1,7 @@
 @font-face{font-family:'Sofia X';font-weight:400 900;font-display:swap;src:url(../deigmata/dentro/fonts/sofx-greek.woff2) format('woff2');unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
 @font-face{font-family:'Sofia X';font-weight:400 900;font-display:swap;src:url(../deigmata/dentro/fonts/sofx-latin.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F,U+20AC}
 /* five looks: top = the block with the name, acc = buttons and marks */
-:root{--bg:#fff;--ink:#17222d;--soft:#53616e;--line:#d9e0e6;--tint:#eef3f7;--top:#143f63;--on:#fff;--acc:#143f63;--onacc:#fff;--shut:#a5473c;--head:'Commissioner',system-ui,sans-serif;--hw:600;--hs:.76;--hl:1.12}
+:root{--bg:#fff;--ink:#17222d;--soft:#53616e;--line:#d9e0e6;--tint:#eef3f7;--top:#143f63;--on:#fff;--acc:#143f63;--onacc:#fff;--shut:#a5473c;--head:'Noto Serif Display',Georgia,serif;--hw:600;--hs:.76;--hl:1.12}
 [data-look=avli]{--bg:#fbfcf8;--ink:#1e2a20;--soft:#55634f;--line:#d9e0d2;--tint:#edf2e6;--top:#2c4a34;--acc:#2c4a34}
 [data-look=melani]{--bg:#15171b;--ink:#f2ede4;--soft:#b9b4ab;--line:#383c44;--tint:#22262d;--top:#15171b;--on:#f4c871;--acc:#f4c871;--onacc:#22190a;--shut:#f0968a;color-scheme:dark}
 [data-look=touvlo]{--ink:#231512;--soft:#6b5650;--line:#e8dcd8;--tint:#f8efec;--top:#a8361d;--acc:#a8361d;--head:'Sofia X','Arial Narrow',sans-serif;--hw:800;--hs:.94;--hl:.9}
@@ -9,7 +9,7 @@
 *{box-sizing:border-box;min-width:0}
 /* nothing with the focus hides behind the bar on top or the order below */
 html{scroll-padding:64px 0 90px;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.5 'Commissioner',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1.0625rem/1.5 'Google Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-wrap:anywhere}
 h1,h2,h3,p,ul{margin:0;padding:0}ul{list-style:none}
 h1,h2{font-family:var(--head);font-weight:var(--hw);line-height:var(--hl);text-wrap:balance;letter-spacing:-.015em}
 b,strong{font-weight:600}
@@ -82,7 +82,6 @@ details li,details p{padding:0 0 14px;max-width:60ch;white-space:pre-line}
 .cg .rng{background:var(--tint);border-radius:0}.cg .end{background:var(--acc);color:var(--onacc)}.cg .end small{color:inherit}
 .sumup{margin-top:22px;padding:16px 0;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;align-items:baseline}.sumup b{font:var(--hw) 2rem/1.1 var(--head);font-variant-numeric:lining-nums}.sumup p{color:var(--soft);font-size:1rem}.sumup p:first-child{font-weight:600;color:var(--ink);font-size:1.125rem}
 /* after the font shorthands above, which clear it */
-h1,h2,summary,.tiles b,.sumup b{font-variation-settings:'FLAR' 100}
 /* tiles and days touch each other: the ring stays inside a tile, and on a day it has a clear edge on both sides */
 .tiles>:focus-visible{outline-offset:-6px}.cg button:focus-visible{position:relative;z-index:1;outline-offset:2px;box-shadow:0 0 0 7px var(--bg)}
 .embed #page{min-height:0}.embed header{background:none;color:var(--ink);padding:6px 20px 0}.embed header h1{display:none}.embed footer{border:0;padding-top:0}

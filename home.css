@@ -24,7 +24,7 @@
 .sn,.mid{position:relative;z-index:2}
 .sn{display:flex;justify-content:space-between;gap:20px;padding:18px 26px;font-size:1rem;white-space:nowrap}.sn b{overflow:hidden;text-overflow:ellipsis}
 .mid{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding:0 26px clamp(22px,4.5vh,44px)}
-.big{font-family:var(--head);font-weight:600;font-variation-settings:'FLAR' 100;line-height:1;padding-bottom:.1em;white-space:pre;letter-spacing:-.02em}
+.big{font-family:var(--head);font-weight:600;line-height:1;padding-bottom:.1em;white-space:pre;letter-spacing:-.02em}
 .mid p{font-size:clamp(1.0625rem,1.5vw,1.25rem);line-height:1.4;margin:14px 0 18px}
 .sb{display:inline-flex;align-items:center;min-height:48px;padding:0 22px;background:#fff;color:#10222b;font-weight:600}
 /* every kind of place gets its own design, not only its own photograph */
